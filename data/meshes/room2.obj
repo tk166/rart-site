@@ -1,0 +1,1274 @@
+# vm_room_rect: outer=8.4x6.7 H=3.0 notch=3.806x1.837 side=x-
+# V=147.870 m^3  S=200.200 m^2
+v -4.200000 -3.350000 0.000000
+v -3.150000 -3.350000 0.000000
+v -2.100000 -3.350000 0.000000
+v -1.050000 -3.350000 0.000000
+v 0.000000 -3.350000 0.000000
+v 1.050000 -3.350000 0.000000
+v 2.100000 -3.350000 0.000000
+v 3.150000 -3.350000 0.000000
+v 4.200000 -3.350000 0.000000
+v 4.200000 -2.512500 0.000000
+v 4.200000 -1.675000 0.000000
+v 4.200000 -0.837500 0.000000
+v 4.200000 0.000000 0.000000
+v 4.200000 0.837500 0.000000
+v 4.200000 1.675000 0.000000
+v 4.200000 2.512500 0.000000
+v 4.200000 3.350000 0.000000
+v 3.150000 3.350000 0.000000
+v 2.100000 3.350000 0.000000
+v 1.050000 3.350000 0.000000
+v 0.000000 3.350000 0.000000
+v -1.050000 3.350000 0.000000
+v -2.100000 3.350000 0.000000
+v -3.150000 3.350000 0.000000
+v -4.200000 3.350000 0.000000
+v -4.200000 3.169113 0.000000
+v -4.200000 2.988226 0.000000
+v -4.200000 2.807339 0.000000
+v -4.200000 2.626452 0.000000
+v -4.200000 2.445565 0.000000
+v -4.200000 2.264678 0.000000
+v -4.200000 2.083791 0.000000
+v -4.200000 1.902904 0.000000
+v -3.970417 1.902904 0.000000
+v -3.740833 1.902904 0.000000
+v -3.511250 1.902904 0.000000
+v -3.281667 1.902904 0.000000
+v -3.052083 1.902904 0.000000
+v -2.822500 1.902904 0.000000
+v -2.592917 1.902904 0.000000
+v -2.363333 1.902904 0.000000
+v -2.363333 1.427178 0.000000
+v -2.363333 0.951452 0.000000
+v -2.363333 0.475726 0.000000
+v -2.363333 0.000000 0.000000
+v -2.363333 -0.475726 0.000000
+v -2.363333 -0.951452 0.000000
+v -2.363333 -1.427178 0.000000
+v -2.363333 -1.902904 0.000000
+v -2.592917 -1.902904 0.000000
+v -2.822500 -1.902904 0.000000
+v -3.052083 -1.902904 0.000000
+v -3.281667 -1.902904 0.000000
+v -3.511250 -1.902904 0.000000
+v -3.740833 -1.902904 0.000000
+v -3.970417 -1.902904 0.000000
+v -4.200000 -1.902904 0.000000
+v -4.200000 -2.083791 0.000000
+v -4.200000 -2.264678 0.000000
+v -4.200000 -2.445565 0.000000
+v -4.200000 -2.626452 0.000000
+v -4.200000 -2.807339 0.000000
+v -4.200000 -2.988226 0.000000
+v -4.200000 -3.169113 0.000000
+v -4.200000 -3.350000 3.000000
+v -3.150000 -3.350000 3.000000
+v -2.100000 -3.350000 3.000000
+v -1.050000 -3.350000 3.000000
+v 0.000000 -3.350000 3.000000
+v 1.050000 -3.350000 3.000000
+v 2.100000 -3.350000 3.000000
+v 3.150000 -3.350000 3.000000
+v 4.200000 -3.350000 3.000000
+v 4.200000 -2.512500 3.000000
+v 4.200000 -1.675000 3.000000
+v 4.200000 -0.837500 3.000000
+v 4.200000 0.000000 3.000000
+v 4.200000 0.837500 3.000000
+v 4.200000 1.675000 3.000000
+v 4.200000 2.512500 3.000000
+v 4.200000 3.350000 3.000000
+v 3.150000 3.350000 3.000000
+v 2.100000 3.350000 3.000000
+v 1.050000 3.350000 3.000000
+v 0.000000 3.350000 3.000000
+v -1.050000 3.350000 3.000000
+v -2.100000 3.350000 3.000000
+v -3.150000 3.350000 3.000000
+v -4.200000 3.350000 3.000000
+v -4.200000 3.169113 3.000000
+v -4.200000 2.988226 3.000000
+v -4.200000 2.807339 3.000000
+v -4.200000 2.626452 3.000000
+v -4.200000 2.445565 3.000000
+v -4.200000 2.264678 3.000000
+v -4.200000 2.083791 3.000000
+v -4.200000 1.902904 3.000000
+v -3.970417 1.902904 3.000000
+v -3.740833 1.902904 3.000000
+v -3.511250 1.902904 3.000000
+v -3.281667 1.902904 3.000000
+v -3.052083 1.902904 3.000000
+v -2.822500 1.902904 3.000000
+v -2.592917 1.902904 3.000000
+v -2.363333 1.902904 3.000000
+v -2.363333 1.427178 3.000000
+v -2.363333 0.951452 3.000000
+v -2.363333 0.475726 3.000000
+v -2.363333 0.000000 3.000000
+v -2.363333 -0.475726 3.000000
+v -2.363333 -0.951452 3.000000
+v -2.363333 -1.427178 3.000000
+v -2.363333 -1.902904 3.000000
+v -2.592917 -1.902904 3.000000
+v -2.822500 -1.902904 3.000000
+v -3.052083 -1.902904 3.000000
+v -3.281667 -1.902904 3.000000
+v -3.511250 -1.902904 3.000000
+v -3.740833 -1.902904 3.000000
+v -3.970417 -1.902904 3.000000
+v -4.200000 -1.902904 3.000000
+v -4.200000 -2.083791 3.000000
+v -4.200000 -2.264678 3.000000
+v -4.200000 -2.445565 3.000000
+v -4.200000 -2.626452 3.000000
+v -4.200000 -2.807339 3.000000
+v -4.200000 -2.988226 3.000000
+v -4.200000 -3.169113 3.000000
+v -3.150000 -3.350000 1.000000
+v -4.200000 -3.350000 1.000000
+v -3.150000 -3.350000 2.000000
+v -4.200000 -3.350000 2.000000
+v -2.100000 -3.350000 1.000000
+v -2.100000 -3.350000 2.000000
+v -1.050000 -3.350000 1.000000
+v -1.050000 -3.350000 2.000000
+v 0.000000 -3.350000 1.000000
+v 0.000000 -3.350000 2.000000
+v 1.050000 -3.350000 1.000000
+v 1.050000 -3.350000 2.000000
+v 2.100000 -3.350000 1.000000
+v 2.100000 -3.350000 2.000000
+v 3.150000 -3.350000 1.000000
+v 3.150000 -3.350000 2.000000
+v 4.200000 -3.350000 1.000000
+v 4.200000 -3.350000 2.000000
+v 4.200000 -2.512500 1.000000
+v 4.200000 -2.512500 2.000000
+v 4.200000 -1.675000 1.000000
+v 4.200000 -1.675000 2.000000
+v 4.200000 -0.837500 1.000000
+v 4.200000 -0.837500 2.000000
+v 4.200000 0.000000 1.000000
+v 4.200000 0.000000 2.000000
+v 4.200000 0.837500 1.000000
+v 4.200000 0.837500 2.000000
+v 4.200000 1.675000 1.000000
+v 4.200000 1.675000 2.000000
+v 4.200000 2.512500 1.000000
+v 4.200000 2.512500 2.000000
+v 4.200000 3.350000 1.000000
+v 4.200000 3.350000 2.000000
+v 3.150000 3.350000 1.000000
+v 3.150000 3.350000 2.000000
+v 2.100000 3.350000 1.000000
+v 2.100000 3.350000 2.000000
+v 1.050000 3.350000 1.000000
+v 1.050000 3.350000 2.000000
+v 0.000000 3.350000 1.000000
+v 0.000000 3.350000 2.000000
+v -1.050000 3.350000 1.000000
+v -1.050000 3.350000 2.000000
+v -2.100000 3.350000 1.000000
+v -2.100000 3.350000 2.000000
+v -3.150000 3.350000 1.000000
+v -3.150000 3.350000 2.000000
+v -4.200000 3.350000 1.000000
+v -4.200000 3.350000 2.000000
+v -4.200000 3.169113 1.000000
+v -4.200000 3.169113 2.000000
+v -4.200000 2.988226 1.000000
+v -4.200000 2.988226 2.000000
+v -4.200000 2.807339 1.000000
+v -4.200000 2.807339 2.000000
+v -4.200000 2.626452 1.000000
+v -4.200000 2.626452 2.000000
+v -4.200000 2.445565 1.000000
+v -4.200000 2.445565 2.000000
+v -4.200000 2.264678 1.000000
+v -4.200000 2.264678 2.000000
+v -4.200000 2.083791 1.000000
+v -4.200000 2.083791 2.000000
+v -4.200000 1.902904 1.000000
+v -4.200000 1.902904 2.000000
+v -3.970417 1.902904 1.000000
+v -3.970417 1.902904 2.000000
+v -3.740833 1.902904 1.000000
+v -3.740833 1.902904 2.000000
+v -3.511250 1.902904 1.000000
+v -3.511250 1.902904 2.000000
+v -3.281667 1.902904 1.000000
+v -3.281667 1.902904 2.000000
+v -3.052083 1.902904 1.000000
+v -3.052083 1.902904 2.000000
+v -2.822500 1.902904 1.000000
+v -2.822500 1.902904 2.000000
+v -2.592917 1.902904 1.000000
+v -2.592917 1.902904 2.000000
+v -2.363333 1.902904 1.000000
+v -2.363333 1.902904 2.000000
+v -2.363333 1.427178 1.000000
+v -2.363333 1.427178 2.000000
+v -2.363333 0.951452 1.000000
+v -2.363333 0.951452 2.000000
+v -2.363333 0.475726 1.000000
+v -2.363333 0.475726 2.000000
+v -2.363333 0.000000 1.000000
+v -2.363333 0.000000 2.000000
+v -2.363333 -0.475726 1.000000
+v -2.363333 -0.475726 2.000000
+v -2.363333 -0.951452 1.000000
+v -2.363333 -0.951452 2.000000
+v -2.363333 -1.427178 1.000000
+v -2.363333 -1.427178 2.000000
+v -2.363333 -1.902904 1.000000
+v -2.363333 -1.902904 2.000000
+v -2.592917 -1.902904 1.000000
+v -2.592917 -1.902904 2.000000
+v -2.822500 -1.902904 1.000000
+v -2.822500 -1.902904 2.000000
+v -3.052083 -1.902904 1.000000
+v -3.052083 -1.902904 2.000000
+v -3.281667 -1.902904 1.000000
+v -3.281667 -1.902904 2.000000
+v -3.511250 -1.902904 1.000000
+v -3.511250 -1.902904 2.000000
+v -3.740833 -1.902904 1.000000
+v -3.740833 -1.902904 2.000000
+v -3.970417 -1.902904 1.000000
+v -3.970417 -1.902904 2.000000
+v -4.200000 -1.902904 1.000000
+v -4.200000 -1.902904 2.000000
+v -4.200000 -2.083791 1.000000
+v -4.200000 -2.083791 2.000000
+v -4.200000 -2.264678 1.000000
+v -4.200000 -2.264678 2.000000
+v -4.200000 -2.445565 1.000000
+v -4.200000 -2.445565 2.000000
+v -4.200000 -2.626452 1.000000
+v -4.200000 -2.626452 2.000000
+v -4.200000 -2.807339 1.000000
+v -4.200000 -2.807339 2.000000
+v -4.200000 -2.988226 1.000000
+v -4.200000 -2.988226 2.000000
+v -4.200000 -3.169113 1.000000
+v -4.200000 -3.169113 2.000000
+usemtl Patch_1_Mat_floor
+f 8 9 10
+usemtl Patch_1_Mat_floor
+f 7 8 10
+usemtl Patch_1_Mat_floor
+f 6 7 10
+usemtl Patch_1_Mat_floor
+f 5 6 10
+usemtl Patch_1_Mat_floor
+f 4 5 10
+usemtl Patch_1_Mat_floor
+f 3 4 10
+usemtl Patch_1_Mat_floor
+f 2 3 10
+usemtl Patch_1_Mat_floor
+f 1 2 10
+usemtl Patch_1_Mat_floor
+f 1 10 11
+usemtl Patch_1_Mat_floor
+f 1 11 12
+usemtl Patch_1_Mat_floor
+f 1 12 13
+usemtl Patch_1_Mat_floor
+f 1 13 14
+usemtl Patch_1_Mat_floor
+f 1 14 15
+usemtl Patch_1_Mat_floor
+f 1 15 16
+usemtl Patch_1_Mat_floor
+f 16 17 18
+usemtl Patch_1_Mat_floor
+f 16 18 19
+usemtl Patch_1_Mat_floor
+f 16 19 20
+usemtl Patch_1_Mat_floor
+f 16 20 21
+usemtl Patch_1_Mat_floor
+f 16 21 22
+usemtl Patch_1_Mat_floor
+f 16 22 23
+usemtl Patch_1_Mat_floor
+f 16 23 24
+usemtl Patch_1_Mat_floor
+f 16 24 25
+usemtl Patch_1_Mat_floor
+f 16 25 26
+usemtl Patch_1_Mat_floor
+f 16 26 27
+usemtl Patch_1_Mat_floor
+f 16 27 28
+usemtl Patch_1_Mat_floor
+f 16 28 29
+usemtl Patch_1_Mat_floor
+f 16 29 30
+usemtl Patch_1_Mat_floor
+f 16 30 31
+usemtl Patch_1_Mat_floor
+f 16 31 32
+usemtl Patch_1_Mat_floor
+f 16 32 33
+usemtl Patch_1_Mat_floor
+f 16 33 34
+usemtl Patch_1_Mat_floor
+f 16 34 35
+usemtl Patch_1_Mat_floor
+f 16 35 36
+usemtl Patch_1_Mat_floor
+f 16 36 37
+usemtl Patch_1_Mat_floor
+f 16 37 38
+usemtl Patch_1_Mat_floor
+f 16 38 39
+usemtl Patch_1_Mat_floor
+f 16 39 40
+usemtl Patch_1_Mat_floor
+f 16 40 41
+usemtl Patch_1_Mat_floor
+f 16 41 42
+usemtl Patch_1_Mat_floor
+f 16 42 43
+usemtl Patch_1_Mat_floor
+f 16 43 44
+usemtl Patch_1_Mat_floor
+f 16 44 45
+usemtl Patch_1_Mat_floor
+f 16 45 46
+usemtl Patch_1_Mat_floor
+f 16 46 47
+usemtl Patch_1_Mat_floor
+f 16 47 48
+usemtl Patch_1_Mat_floor
+f 16 48 49
+usemtl Patch_1_Mat_floor
+f 1 16 49
+usemtl Patch_1_Mat_floor
+f 1 49 50
+usemtl Patch_1_Mat_floor
+f 1 50 51
+usemtl Patch_1_Mat_floor
+f 1 51 52
+usemtl Patch_1_Mat_floor
+f 1 52 53
+usemtl Patch_1_Mat_floor
+f 1 53 54
+usemtl Patch_1_Mat_floor
+f 1 54 55
+usemtl Patch_1_Mat_floor
+f 1 55 56
+usemtl Patch_1_Mat_floor
+f 56 57 58
+usemtl Patch_1_Mat_floor
+f 56 58 59
+usemtl Patch_1_Mat_floor
+f 56 59 60
+usemtl Patch_1_Mat_floor
+f 56 60 61
+usemtl Patch_1_Mat_floor
+f 56 61 62
+usemtl Patch_1_Mat_floor
+f 56 62 63
+usemtl Patch_1_Mat_floor
+f 56 63 64
+usemtl Patch_1_Mat_floor
+f 1 56 64
+usemtl Patch_2_Mat_ceiling
+f 72 74 73
+usemtl Patch_2_Mat_ceiling
+f 71 74 72
+usemtl Patch_2_Mat_ceiling
+f 70 74 71
+usemtl Patch_2_Mat_ceiling
+f 69 74 70
+usemtl Patch_2_Mat_ceiling
+f 68 74 69
+usemtl Patch_2_Mat_ceiling
+f 67 74 68
+usemtl Patch_2_Mat_ceiling
+f 66 74 67
+usemtl Patch_2_Mat_ceiling
+f 65 74 66
+usemtl Patch_2_Mat_ceiling
+f 65 75 74
+usemtl Patch_2_Mat_ceiling
+f 65 76 75
+usemtl Patch_2_Mat_ceiling
+f 65 77 76
+usemtl Patch_2_Mat_ceiling
+f 65 78 77
+usemtl Patch_2_Mat_ceiling
+f 65 79 78
+usemtl Patch_2_Mat_ceiling
+f 65 80 79
+usemtl Patch_2_Mat_ceiling
+f 80 82 81
+usemtl Patch_2_Mat_ceiling
+f 80 83 82
+usemtl Patch_2_Mat_ceiling
+f 80 84 83
+usemtl Patch_2_Mat_ceiling
+f 80 85 84
+usemtl Patch_2_Mat_ceiling
+f 80 86 85
+usemtl Patch_2_Mat_ceiling
+f 80 87 86
+usemtl Patch_2_Mat_ceiling
+f 80 88 87
+usemtl Patch_2_Mat_ceiling
+f 80 89 88
+usemtl Patch_2_Mat_ceiling
+f 80 90 89
+usemtl Patch_2_Mat_ceiling
+f 80 91 90
+usemtl Patch_2_Mat_ceiling
+f 80 92 91
+usemtl Patch_2_Mat_ceiling
+f 80 93 92
+usemtl Patch_2_Mat_ceiling
+f 80 94 93
+usemtl Patch_2_Mat_ceiling
+f 80 95 94
+usemtl Patch_2_Mat_ceiling
+f 80 96 95
+usemtl Patch_2_Mat_ceiling
+f 80 97 96
+usemtl Patch_2_Mat_ceiling
+f 80 98 97
+usemtl Patch_2_Mat_ceiling
+f 80 99 98
+usemtl Patch_2_Mat_ceiling
+f 80 100 99
+usemtl Patch_2_Mat_ceiling
+f 80 101 100
+usemtl Patch_2_Mat_ceiling
+f 80 102 101
+usemtl Patch_2_Mat_ceiling
+f 80 103 102
+usemtl Patch_2_Mat_ceiling
+f 80 104 103
+usemtl Patch_2_Mat_ceiling
+f 80 105 104
+usemtl Patch_2_Mat_ceiling
+f 80 106 105
+usemtl Patch_2_Mat_ceiling
+f 80 107 106
+usemtl Patch_2_Mat_ceiling
+f 80 108 107
+usemtl Patch_2_Mat_ceiling
+f 80 109 108
+usemtl Patch_2_Mat_ceiling
+f 80 110 109
+usemtl Patch_2_Mat_ceiling
+f 80 111 110
+usemtl Patch_2_Mat_ceiling
+f 80 112 111
+usemtl Patch_2_Mat_ceiling
+f 80 113 112
+usemtl Patch_2_Mat_ceiling
+f 65 113 80
+usemtl Patch_2_Mat_ceiling
+f 65 114 113
+usemtl Patch_2_Mat_ceiling
+f 65 115 114
+usemtl Patch_2_Mat_ceiling
+f 65 116 115
+usemtl Patch_2_Mat_ceiling
+f 65 117 116
+usemtl Patch_2_Mat_ceiling
+f 65 118 117
+usemtl Patch_2_Mat_ceiling
+f 65 119 118
+usemtl Patch_2_Mat_ceiling
+f 65 120 119
+usemtl Patch_2_Mat_ceiling
+f 120 122 121
+usemtl Patch_2_Mat_ceiling
+f 120 123 122
+usemtl Patch_2_Mat_ceiling
+f 120 124 123
+usemtl Patch_2_Mat_ceiling
+f 120 125 124
+usemtl Patch_2_Mat_ceiling
+f 120 126 125
+usemtl Patch_2_Mat_ceiling
+f 120 127 126
+usemtl Patch_2_Mat_ceiling
+f 120 128 127
+usemtl Patch_2_Mat_ceiling
+f 65 128 120
+usemtl Patch_3_Mat_concrete
+f 1 129 2
+usemtl Patch_3_Mat_concrete
+f 1 130 129
+usemtl Patch_4_Mat_concrete
+f 130 131 129
+usemtl Patch_4_Mat_concrete
+f 130 132 131
+usemtl Patch_5_Mat_concrete
+f 132 66 131
+usemtl Patch_5_Mat_concrete
+f 132 65 66
+usemtl Patch_6_Mat_concrete
+f 2 133 3
+usemtl Patch_6_Mat_concrete
+f 2 129 133
+usemtl Patch_7_Mat_concrete
+f 129 134 133
+usemtl Patch_7_Mat_concrete
+f 129 131 134
+usemtl Patch_8_Mat_concrete
+f 131 67 134
+usemtl Patch_8_Mat_concrete
+f 131 66 67
+usemtl Patch_9_Mat_concrete
+f 3 135 4
+usemtl Patch_9_Mat_concrete
+f 3 133 135
+usemtl Patch_10_Mat_concrete
+f 133 136 135
+usemtl Patch_10_Mat_concrete
+f 133 134 136
+usemtl Patch_11_Mat_concrete
+f 134 68 136
+usemtl Patch_11_Mat_concrete
+f 134 67 68
+usemtl Patch_12_Mat_concrete
+f 4 137 5
+usemtl Patch_12_Mat_concrete
+f 4 135 137
+usemtl Patch_13_Mat_concrete
+f 135 138 137
+usemtl Patch_13_Mat_concrete
+f 135 136 138
+usemtl Patch_14_Mat_concrete
+f 136 69 138
+usemtl Patch_14_Mat_concrete
+f 136 68 69
+usemtl Patch_15_Mat_concrete
+f 5 139 6
+usemtl Patch_15_Mat_concrete
+f 5 137 139
+usemtl Patch_16_Mat_concrete
+f 137 140 139
+usemtl Patch_16_Mat_concrete
+f 137 138 140
+usemtl Patch_17_Mat_concrete
+f 138 70 140
+usemtl Patch_17_Mat_concrete
+f 138 69 70
+usemtl Patch_18_Mat_concrete
+f 6 141 7
+usemtl Patch_18_Mat_concrete
+f 6 139 141
+usemtl Patch_19_Mat_concrete
+f 139 142 141
+usemtl Patch_19_Mat_concrete
+f 139 140 142
+usemtl Patch_20_Mat_concrete
+f 140 71 142
+usemtl Patch_20_Mat_concrete
+f 140 70 71
+usemtl Patch_21_Mat_concrete
+f 7 143 8
+usemtl Patch_21_Mat_concrete
+f 7 141 143
+usemtl Patch_22_Mat_concrete
+f 141 144 143
+usemtl Patch_22_Mat_concrete
+f 141 142 144
+usemtl Patch_23_Mat_concrete
+f 142 72 144
+usemtl Patch_23_Mat_concrete
+f 142 71 72
+usemtl Patch_24_Mat_concrete
+f 8 145 9
+usemtl Patch_24_Mat_concrete
+f 8 143 145
+usemtl Patch_25_Mat_concrete
+f 143 146 145
+usemtl Patch_25_Mat_concrete
+f 143 144 146
+usemtl Patch_26_Mat_concrete
+f 144 73 146
+usemtl Patch_26_Mat_concrete
+f 144 72 73
+usemtl Patch_27_Mat_concrete
+f 9 147 10
+usemtl Patch_27_Mat_concrete
+f 9 145 147
+usemtl Patch_28_Mat_concrete
+f 145 148 147
+usemtl Patch_28_Mat_concrete
+f 145 146 148
+usemtl Patch_29_Mat_concrete
+f 146 74 148
+usemtl Patch_29_Mat_concrete
+f 146 73 74
+usemtl Patch_30_Mat_concrete
+f 10 149 11
+usemtl Patch_30_Mat_concrete
+f 10 147 149
+usemtl Patch_31_Mat_concrete
+f 147 150 149
+usemtl Patch_31_Mat_concrete
+f 147 148 150
+usemtl Patch_32_Mat_concrete
+f 148 75 150
+usemtl Patch_32_Mat_concrete
+f 148 74 75
+usemtl Patch_33_Mat_concrete
+f 11 151 12
+usemtl Patch_33_Mat_concrete
+f 11 149 151
+usemtl Patch_34_Mat_concrete
+f 149 152 151
+usemtl Patch_34_Mat_concrete
+f 149 150 152
+usemtl Patch_35_Mat_concrete
+f 150 76 152
+usemtl Patch_35_Mat_concrete
+f 150 75 76
+usemtl Patch_36_Mat_concrete
+f 12 153 13
+usemtl Patch_36_Mat_concrete
+f 12 151 153
+usemtl Patch_37_Mat_concrete
+f 151 154 153
+usemtl Patch_37_Mat_concrete
+f 151 152 154
+usemtl Patch_38_Mat_concrete
+f 152 77 154
+usemtl Patch_38_Mat_concrete
+f 152 76 77
+usemtl Patch_39_Mat_concrete
+f 13 155 14
+usemtl Patch_39_Mat_concrete
+f 13 153 155
+usemtl Patch_40_Mat_concrete
+f 153 156 155
+usemtl Patch_40_Mat_concrete
+f 153 154 156
+usemtl Patch_41_Mat_concrete
+f 154 78 156
+usemtl Patch_41_Mat_concrete
+f 154 77 78
+usemtl Patch_42_Mat_concrete
+f 14 157 15
+usemtl Patch_42_Mat_concrete
+f 14 155 157
+usemtl Patch_43_Mat_concrete
+f 155 158 157
+usemtl Patch_43_Mat_concrete
+f 155 156 158
+usemtl Patch_44_Mat_concrete
+f 156 79 158
+usemtl Patch_44_Mat_concrete
+f 156 78 79
+usemtl Patch_45_Mat_concrete
+f 15 159 16
+usemtl Patch_45_Mat_concrete
+f 15 157 159
+usemtl Patch_46_Mat_concrete
+f 157 160 159
+usemtl Patch_46_Mat_concrete
+f 157 158 160
+usemtl Patch_47_Mat_concrete
+f 158 80 160
+usemtl Patch_47_Mat_concrete
+f 158 79 80
+usemtl Patch_48_Mat_concrete
+f 16 161 17
+usemtl Patch_48_Mat_concrete
+f 16 159 161
+usemtl Patch_49_Mat_concrete
+f 159 162 161
+usemtl Patch_49_Mat_concrete
+f 159 160 162
+usemtl Patch_50_Mat_concrete
+f 160 81 162
+usemtl Patch_50_Mat_concrete
+f 160 80 81
+usemtl Patch_51_Mat_concrete
+f 17 163 18
+usemtl Patch_51_Mat_concrete
+f 17 161 163
+usemtl Patch_52_Mat_concrete
+f 161 164 163
+usemtl Patch_52_Mat_concrete
+f 161 162 164
+usemtl Patch_53_Mat_concrete
+f 162 82 164
+usemtl Patch_53_Mat_concrete
+f 162 81 82
+usemtl Patch_54_Mat_concrete
+f 18 165 19
+usemtl Patch_54_Mat_concrete
+f 18 163 165
+usemtl Patch_55_Mat_concrete
+f 163 166 165
+usemtl Patch_55_Mat_concrete
+f 163 164 166
+usemtl Patch_56_Mat_concrete
+f 164 83 166
+usemtl Patch_56_Mat_concrete
+f 164 82 83
+usemtl Patch_57_Mat_concrete
+f 19 167 20
+usemtl Patch_57_Mat_concrete
+f 19 165 167
+usemtl Patch_58_Mat_concrete
+f 165 168 167
+usemtl Patch_58_Mat_concrete
+f 165 166 168
+usemtl Patch_59_Mat_concrete
+f 166 84 168
+usemtl Patch_59_Mat_concrete
+f 166 83 84
+usemtl Patch_60_Mat_concrete
+f 20 169 21
+usemtl Patch_60_Mat_concrete
+f 20 167 169
+usemtl Patch_61_Mat_concrete
+f 167 170 169
+usemtl Patch_61_Mat_concrete
+f 167 168 170
+usemtl Patch_62_Mat_concrete
+f 168 85 170
+usemtl Patch_62_Mat_concrete
+f 168 84 85
+usemtl Patch_63_Mat_concrete
+f 21 171 22
+usemtl Patch_63_Mat_concrete
+f 21 169 171
+usemtl Patch_64_Mat_concrete
+f 169 172 171
+usemtl Patch_64_Mat_concrete
+f 169 170 172
+usemtl Patch_65_Mat_concrete
+f 170 86 172
+usemtl Patch_65_Mat_concrete
+f 170 85 86
+usemtl Patch_66_Mat_concrete
+f 22 173 23
+usemtl Patch_66_Mat_concrete
+f 22 171 173
+usemtl Patch_67_Mat_concrete
+f 171 174 173
+usemtl Patch_67_Mat_concrete
+f 171 172 174
+usemtl Patch_68_Mat_concrete
+f 172 87 174
+usemtl Patch_68_Mat_concrete
+f 172 86 87
+usemtl Patch_69_Mat_concrete
+f 23 175 24
+usemtl Patch_69_Mat_concrete
+f 23 173 175
+usemtl Patch_70_Mat_concrete
+f 173 176 175
+usemtl Patch_70_Mat_concrete
+f 173 174 176
+usemtl Patch_71_Mat_concrete
+f 174 88 176
+usemtl Patch_71_Mat_concrete
+f 174 87 88
+usemtl Patch_72_Mat_concrete
+f 24 177 25
+usemtl Patch_72_Mat_concrete
+f 24 175 177
+usemtl Patch_73_Mat_concrete
+f 175 178 177
+usemtl Patch_73_Mat_concrete
+f 175 176 178
+usemtl Patch_74_Mat_concrete
+f 176 89 178
+usemtl Patch_74_Mat_concrete
+f 176 88 89
+usemtl Patch_75_Mat_concrete
+f 25 179 26
+usemtl Patch_75_Mat_concrete
+f 25 177 179
+usemtl Patch_76_Mat_concrete
+f 177 180 179
+usemtl Patch_76_Mat_concrete
+f 177 178 180
+usemtl Patch_77_Mat_concrete
+f 178 90 180
+usemtl Patch_77_Mat_concrete
+f 178 89 90
+usemtl Patch_78_Mat_concrete
+f 26 181 27
+usemtl Patch_78_Mat_concrete
+f 26 179 181
+usemtl Patch_79_Mat_concrete
+f 179 182 181
+usemtl Patch_79_Mat_concrete
+f 179 180 182
+usemtl Patch_80_Mat_concrete
+f 180 91 182
+usemtl Patch_80_Mat_concrete
+f 180 90 91
+usemtl Patch_81_Mat_concrete
+f 27 183 28
+usemtl Patch_81_Mat_concrete
+f 27 181 183
+usemtl Patch_82_Mat_concrete
+f 181 184 183
+usemtl Patch_82_Mat_concrete
+f 181 182 184
+usemtl Patch_83_Mat_concrete
+f 182 92 184
+usemtl Patch_83_Mat_concrete
+f 182 91 92
+usemtl Patch_84_Mat_concrete
+f 28 185 29
+usemtl Patch_84_Mat_concrete
+f 28 183 185
+usemtl Patch_85_Mat_concrete
+f 183 186 185
+usemtl Patch_85_Mat_concrete
+f 183 184 186
+usemtl Patch_86_Mat_concrete
+f 184 93 186
+usemtl Patch_86_Mat_concrete
+f 184 92 93
+usemtl Patch_87_Mat_concrete
+f 29 187 30
+usemtl Patch_87_Mat_concrete
+f 29 185 187
+usemtl Patch_88_Mat_concrete
+f 185 188 187
+usemtl Patch_88_Mat_concrete
+f 185 186 188
+usemtl Patch_89_Mat_concrete
+f 186 94 188
+usemtl Patch_89_Mat_concrete
+f 186 93 94
+usemtl Patch_90_Mat_concrete
+f 30 189 31
+usemtl Patch_90_Mat_concrete
+f 30 187 189
+usemtl Patch_91_Mat_concrete
+f 187 190 189
+usemtl Patch_91_Mat_concrete
+f 187 188 190
+usemtl Patch_92_Mat_concrete
+f 188 95 190
+usemtl Patch_92_Mat_concrete
+f 188 94 95
+usemtl Patch_93_Mat_concrete
+f 31 191 32
+usemtl Patch_93_Mat_concrete
+f 31 189 191
+usemtl Patch_94_Mat_concrete
+f 189 192 191
+usemtl Patch_94_Mat_concrete
+f 189 190 192
+usemtl Patch_95_Mat_concrete
+f 190 96 192
+usemtl Patch_95_Mat_concrete
+f 190 95 96
+usemtl Patch_96_Mat_concrete
+f 32 193 33
+usemtl Patch_96_Mat_concrete
+f 32 191 193
+usemtl Patch_97_Mat_concrete
+f 191 194 193
+usemtl Patch_97_Mat_concrete
+f 191 192 194
+usemtl Patch_98_Mat_concrete
+f 192 97 194
+usemtl Patch_98_Mat_concrete
+f 192 96 97
+usemtl Patch_99_Mat_concrete
+f 33 195 34
+usemtl Patch_99_Mat_concrete
+f 33 193 195
+usemtl Patch_100_Mat_concrete
+f 193 196 195
+usemtl Patch_100_Mat_concrete
+f 193 194 196
+usemtl Patch_101_Mat_concrete
+f 194 98 196
+usemtl Patch_101_Mat_concrete
+f 194 97 98
+usemtl Patch_102_Mat_concrete
+f 34 197 35
+usemtl Patch_102_Mat_concrete
+f 34 195 197
+usemtl Patch_103_Mat_concrete
+f 195 198 197
+usemtl Patch_103_Mat_concrete
+f 195 196 198
+usemtl Patch_104_Mat_concrete
+f 196 99 198
+usemtl Patch_104_Mat_concrete
+f 196 98 99
+usemtl Patch_105_Mat_concrete
+f 35 199 36
+usemtl Patch_105_Mat_concrete
+f 35 197 199
+usemtl Patch_106_Mat_concrete
+f 197 200 199
+usemtl Patch_106_Mat_concrete
+f 197 198 200
+usemtl Patch_107_Mat_concrete
+f 198 100 200
+usemtl Patch_107_Mat_concrete
+f 198 99 100
+usemtl Patch_108_Mat_concrete
+f 36 201 37
+usemtl Patch_108_Mat_concrete
+f 36 199 201
+usemtl Patch_109_Mat_concrete
+f 199 202 201
+usemtl Patch_109_Mat_concrete
+f 199 200 202
+usemtl Patch_110_Mat_concrete
+f 200 101 202
+usemtl Patch_110_Mat_concrete
+f 200 100 101
+usemtl Patch_111_Mat_concrete
+f 37 203 38
+usemtl Patch_111_Mat_concrete
+f 37 201 203
+usemtl Patch_112_Mat_concrete
+f 201 204 203
+usemtl Patch_112_Mat_concrete
+f 201 202 204
+usemtl Patch_113_Mat_concrete
+f 202 102 204
+usemtl Patch_113_Mat_concrete
+f 202 101 102
+usemtl Patch_114_Mat_concrete
+f 38 205 39
+usemtl Patch_114_Mat_concrete
+f 38 203 205
+usemtl Patch_115_Mat_concrete
+f 203 206 205
+usemtl Patch_115_Mat_concrete
+f 203 204 206
+usemtl Patch_116_Mat_concrete
+f 204 103 206
+usemtl Patch_116_Mat_concrete
+f 204 102 103
+usemtl Patch_117_Mat_concrete
+f 39 207 40
+usemtl Patch_117_Mat_concrete
+f 39 205 207
+usemtl Patch_118_Mat_concrete
+f 205 208 207
+usemtl Patch_118_Mat_concrete
+f 205 206 208
+usemtl Patch_119_Mat_concrete
+f 206 104 208
+usemtl Patch_119_Mat_concrete
+f 206 103 104
+usemtl Patch_120_Mat_concrete
+f 40 209 41
+usemtl Patch_120_Mat_concrete
+f 40 207 209
+usemtl Patch_121_Mat_concrete
+f 207 210 209
+usemtl Patch_121_Mat_concrete
+f 207 208 210
+usemtl Patch_122_Mat_concrete
+f 208 105 210
+usemtl Patch_122_Mat_concrete
+f 208 104 105
+usemtl Patch_123_Mat_concrete
+f 41 211 42
+usemtl Patch_123_Mat_concrete
+f 41 209 211
+usemtl Patch_124_Mat_concrete
+f 209 212 211
+usemtl Patch_124_Mat_concrete
+f 209 210 212
+usemtl Patch_125_Mat_concrete
+f 210 106 212
+usemtl Patch_125_Mat_concrete
+f 210 105 106
+usemtl Patch_126_Mat_concrete
+f 42 213 43
+usemtl Patch_126_Mat_concrete
+f 42 211 213
+usemtl Patch_127_Mat_concrete
+f 211 214 213
+usemtl Patch_127_Mat_concrete
+f 211 212 214
+usemtl Patch_128_Mat_concrete
+f 212 107 214
+usemtl Patch_128_Mat_concrete
+f 212 106 107
+usemtl Patch_129_Mat_concrete
+f 43 215 44
+usemtl Patch_129_Mat_concrete
+f 43 213 215
+usemtl Patch_130_Mat_concrete
+f 213 216 215
+usemtl Patch_130_Mat_concrete
+f 213 214 216
+usemtl Patch_131_Mat_concrete
+f 214 108 216
+usemtl Patch_131_Mat_concrete
+f 214 107 108
+usemtl Patch_132_Mat_concrete
+f 44 217 45
+usemtl Patch_132_Mat_concrete
+f 44 215 217
+usemtl Patch_133_Mat_concrete
+f 215 218 217
+usemtl Patch_133_Mat_concrete
+f 215 216 218
+usemtl Patch_134_Mat_concrete
+f 216 109 218
+usemtl Patch_134_Mat_concrete
+f 216 108 109
+usemtl Patch_135_Mat_concrete
+f 45 219 46
+usemtl Patch_135_Mat_concrete
+f 45 217 219
+usemtl Patch_136_Mat_concrete
+f 217 220 219
+usemtl Patch_136_Mat_concrete
+f 217 218 220
+usemtl Patch_137_Mat_concrete
+f 218 110 220
+usemtl Patch_137_Mat_concrete
+f 218 109 110
+usemtl Patch_138_Mat_concrete
+f 46 221 47
+usemtl Patch_138_Mat_concrete
+f 46 219 221
+usemtl Patch_139_Mat_concrete
+f 219 222 221
+usemtl Patch_139_Mat_concrete
+f 219 220 222
+usemtl Patch_140_Mat_concrete
+f 220 111 222
+usemtl Patch_140_Mat_concrete
+f 220 110 111
+usemtl Patch_141_Mat_concrete
+f 47 223 48
+usemtl Patch_141_Mat_concrete
+f 47 221 223
+usemtl Patch_142_Mat_concrete
+f 221 224 223
+usemtl Patch_142_Mat_concrete
+f 221 222 224
+usemtl Patch_143_Mat_concrete
+f 222 112 224
+usemtl Patch_143_Mat_concrete
+f 222 111 112
+usemtl Patch_144_Mat_concrete
+f 48 225 49
+usemtl Patch_144_Mat_concrete
+f 48 223 225
+usemtl Patch_145_Mat_concrete
+f 223 226 225
+usemtl Patch_145_Mat_concrete
+f 223 224 226
+usemtl Patch_146_Mat_concrete
+f 224 113 226
+usemtl Patch_146_Mat_concrete
+f 224 112 113
+usemtl Patch_147_Mat_concrete
+f 49 227 50
+usemtl Patch_147_Mat_concrete
+f 49 225 227
+usemtl Patch_148_Mat_concrete
+f 225 228 227
+usemtl Patch_148_Mat_concrete
+f 225 226 228
+usemtl Patch_149_Mat_concrete
+f 226 114 228
+usemtl Patch_149_Mat_concrete
+f 226 113 114
+usemtl Patch_150_Mat_concrete
+f 50 229 51
+usemtl Patch_150_Mat_concrete
+f 50 227 229
+usemtl Patch_151_Mat_concrete
+f 227 230 229
+usemtl Patch_151_Mat_concrete
+f 227 228 230
+usemtl Patch_152_Mat_concrete
+f 228 115 230
+usemtl Patch_152_Mat_concrete
+f 228 114 115
+usemtl Patch_153_Mat_concrete
+f 51 231 52
+usemtl Patch_153_Mat_concrete
+f 51 229 231
+usemtl Patch_154_Mat_concrete
+f 229 232 231
+usemtl Patch_154_Mat_concrete
+f 229 230 232
+usemtl Patch_155_Mat_concrete
+f 230 116 232
+usemtl Patch_155_Mat_concrete
+f 230 115 116
+usemtl Patch_156_Mat_concrete
+f 52 233 53
+usemtl Patch_156_Mat_concrete
+f 52 231 233
+usemtl Patch_157_Mat_concrete
+f 231 234 233
+usemtl Patch_157_Mat_concrete
+f 231 232 234
+usemtl Patch_158_Mat_concrete
+f 232 117 234
+usemtl Patch_158_Mat_concrete
+f 232 116 117
+usemtl Patch_159_Mat_concrete
+f 53 235 54
+usemtl Patch_159_Mat_concrete
+f 53 233 235
+usemtl Patch_160_Mat_concrete
+f 233 236 235
+usemtl Patch_160_Mat_concrete
+f 233 234 236
+usemtl Patch_161_Mat_concrete
+f 234 118 236
+usemtl Patch_161_Mat_concrete
+f 234 117 118
+usemtl Patch_162_Mat_concrete
+f 54 237 55
+usemtl Patch_162_Mat_concrete
+f 54 235 237
+usemtl Patch_163_Mat_concrete
+f 235 238 237
+usemtl Patch_163_Mat_concrete
+f 235 236 238
+usemtl Patch_164_Mat_concrete
+f 236 119 238
+usemtl Patch_164_Mat_concrete
+f 236 118 119
+usemtl Patch_165_Mat_concrete
+f 55 239 56
+usemtl Patch_165_Mat_concrete
+f 55 237 239
+usemtl Patch_166_Mat_concrete
+f 237 240 239
+usemtl Patch_166_Mat_concrete
+f 237 238 240
+usemtl Patch_167_Mat_concrete
+f 238 120 240
+usemtl Patch_167_Mat_concrete
+f 238 119 120
+usemtl Patch_168_Mat_concrete
+f 56 241 57
+usemtl Patch_168_Mat_concrete
+f 56 239 241
+usemtl Patch_169_Mat_concrete
+f 239 242 241
+usemtl Patch_169_Mat_concrete
+f 239 240 242
+usemtl Patch_170_Mat_concrete
+f 240 121 242
+usemtl Patch_170_Mat_concrete
+f 240 120 121
+usemtl Patch_171_Mat_concrete
+f 57 243 58
+usemtl Patch_171_Mat_concrete
+f 57 241 243
+usemtl Patch_172_Mat_concrete
+f 241 244 243
+usemtl Patch_172_Mat_concrete
+f 241 242 244
+usemtl Patch_173_Mat_concrete
+f 242 122 244
+usemtl Patch_173_Mat_concrete
+f 242 121 122
+usemtl Patch_174_Mat_concrete
+f 58 245 59
+usemtl Patch_174_Mat_concrete
+f 58 243 245
+usemtl Patch_175_Mat_concrete
+f 243 246 245
+usemtl Patch_175_Mat_concrete
+f 243 244 246
+usemtl Patch_176_Mat_concrete
+f 244 123 246
+usemtl Patch_176_Mat_concrete
+f 244 122 123
+usemtl Patch_177_Mat_concrete
+f 59 247 60
+usemtl Patch_177_Mat_concrete
+f 59 245 247
+usemtl Patch_178_Mat_concrete
+f 245 248 247
+usemtl Patch_178_Mat_concrete
+f 245 246 248
+usemtl Patch_179_Mat_concrete
+f 246 124 248
+usemtl Patch_179_Mat_concrete
+f 246 123 124
+usemtl Patch_180_Mat_concrete
+f 60 249 61
+usemtl Patch_180_Mat_concrete
+f 60 247 249
+usemtl Patch_181_Mat_concrete
+f 247 250 249
+usemtl Patch_181_Mat_concrete
+f 247 248 250
+usemtl Patch_182_Mat_concrete
+f 248 125 250
+usemtl Patch_182_Mat_concrete
+f 248 124 125
+usemtl Patch_183_Mat_concrete
+f 61 251 62
+usemtl Patch_183_Mat_concrete
+f 61 249 251
+usemtl Patch_184_Mat_concrete
+f 249 252 251
+usemtl Patch_184_Mat_concrete
+f 249 250 252
+usemtl Patch_185_Mat_concrete
+f 250 126 252
+usemtl Patch_185_Mat_concrete
+f 250 125 126
+usemtl Patch_186_Mat_concrete
+f 62 253 63
+usemtl Patch_186_Mat_concrete
+f 62 251 253
+usemtl Patch_187_Mat_concrete
+f 251 254 253
+usemtl Patch_187_Mat_concrete
+f 251 252 254
+usemtl Patch_188_Mat_concrete
+f 252 127 254
+usemtl Patch_188_Mat_concrete
+f 252 126 127
+usemtl Patch_189_Mat_concrete
+f 63 255 64
+usemtl Patch_189_Mat_concrete
+f 63 253 255
+usemtl Patch_190_Mat_concrete
+f 253 256 255
+usemtl Patch_190_Mat_concrete
+f 253 254 256
+usemtl Patch_191_Mat_concrete
+f 254 128 256
+usemtl Patch_191_Mat_concrete
+f 254 127 128
+usemtl Patch_192_Mat_concrete
+f 64 130 1
+usemtl Patch_192_Mat_concrete
+f 64 255 130
+usemtl Patch_193_Mat_concrete
+f 255 132 130
+usemtl Patch_193_Mat_concrete
+f 255 256 132
+usemtl Patch_194_Mat_concrete
+f 256 65 132
+usemtl Patch_194_Mat_concrete
+f 256 128 65

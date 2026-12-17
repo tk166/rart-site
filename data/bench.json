@@ -1,0 +1,75 @@
+{
+ "note": "同一份 OBJ、同一份材质表、同样 40 点/m² 与 2000 射线；raves 用 multiprocess（pool=10），RART 用 rayon 全核。",
+ "cpu": "Apple M4",
+ "cores": 10,
+ "rows": [
+  {
+   "scene": "sb1",
+   "n_patch": 6,
+   "n_triangle": 12,
+   "bands": 6,
+   "pool": 10,
+   "raves_art": 8.85,
+   "raves_modart": 0.21,
+   "rart_art": 4.02,
+   "rart_bake": 0.4,
+   "reps": 3,
+   "raw": {
+    "raves_art": [
+     8.11,
+     8.85,
+     8.92
+    ],
+    "rart_art": [
+     4.02,
+     3.96,
+     4.12
+    ]
+   },
+   "speedup_art": 2.2,
+   "speedup_total": 2.05,
+   "rart_t60": [
+    1.681,
+    1.667,
+    2.016,
+    2.023,
+    2.213,
+    1.709
+   ]
+  },
+  {
+   "scene": "sb2",
+   "n_patch": 24,
+   "n_triangle": 48,
+   "bands": 6,
+   "pool": 10,
+   "raves_art": 118.3,
+   "raves_modart": 0.42,
+   "rart_art": 19.85,
+   "rart_bake": 0.54,
+   "reps": 3,
+   "raw": {
+    "raves_art": [
+     106.29,
+     118.3,
+     125.58
+    ],
+    "rart_art": [
+     19.85,
+     20.14,
+     19.5
+    ]
+   },
+   "speedup_art": 5.96,
+   "speedup_total": 5.82,
+   "rart_t60": [
+    1.681,
+    1.667,
+    2.016,
+    2.023,
+    2.213,
+    1.708
+   ]
+  }
+ ]
+}

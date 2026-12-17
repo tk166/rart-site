@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh"
+  data-title-zh="工程架构与开源仓库 · RART — Rust Acoustic Radiance Transfer"
+  data-title-en="Engineering &amp; Repositories · RART — Rust Acoustic Radiance Transfer">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工程架构与开源仓库 · RART — Rust Acoustic Radiance Transfer</title>
+<meta name="description" content="RART 三大开源仓库（rart-core、rart-baker、rart-spatial-renderer）、编译期隔离架构、自动化门禁与运行指南。">
+<script>
+(function(){try{var l=localStorage.getItem("rart_site_lang")||localStorage.getItem("rart_theory_lang");if(l==="en"||l==="zh"){document.documentElement.dataset.lang=l;document.documentElement.lang=l==="en"?"en":"zh-CN";}}catch(e){}})();
+</script>
+<link rel="stylesheet" href="assets/site.css?v=12">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html" title="Rust Acoustic Radiance Transfer">
+      <span class="brand-math" data-tex="\mathbb{RART}"></span>
+      <span class="brand-name">Rust Acoustic Radiance Transfer</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html"><span data-lang="zh">总览</span><span data-lang="en">Overview</span></a>
+      <a href="rooms.html"><span data-lang="zh">声学基准测试</span><span data-lang="en">Benchmarks</span></a>
+      <a href="theory.html"><span data-lang="zh">原理</span><span data-lang="en">Theory</span></a>
+      <a href="engineering.html"><span data-lang="zh">工程</span><span data-lang="en">Engineering</span></a>
+    </div>
+    <div class="nav-lang" role="group" aria-label="Language switch">
+      <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section>
+    <div class="hero-meta">
+      <span class="pill pill-green">GNU GPL-3.0-or-later</span>
+      <span class="pill pill-cyan">383 Automated Tests · 0 Warnings</span>
+      <span class="pill pill-amber">Zero-Alloc Audio Hot Path</span>
+    </div>
+    <h1><span data-lang="zh">工程架构与开源仓库</span><span data-lang="en">Engineering &amp; Open-Source Repositories</span></h1>
+    <p class="lead" data-lang="zh">
+      RART 将离线房间声学烘焙与实时低延迟双耳渲染彻底解耦：二者仅通过标准化的
+      <code>.sabundle v1.1</code> 声学产物文件衔接，在编译期通过 Cargo Feature 单向依赖
+      <code>rart-core</code>，并由自动化单元/回归/零分配门禁守护每一条关键不变量。
+    </p>
+    <p class="lead" data-lang="en">
+      RART strictly decouples offline room acoustics baking from hard real-time binaural rendering: both communicate solely through the portable
+      <code>.sabundle v1.1</code> contract, depend unidirectionally on isolated Cargo feature lanes of
+      <code>rart-core</code>, and are guarded by automated unit, regression, and zero-allocation gates.
+    </p>
+    <div class="grid grid-4">
+      <div class="card metric">
+        <div class="k"><span data-lang="zh">自动化测试</span><span data-lang="en">Automated Tests</span></div>
+        <div class="v ok">383</div>
+        <div class="n"><span data-lang="zh">core 313 · baker 26 · spatial 44（全组合 0 告警）</span><span data-lang="en">core 313 · baker 26 · spatial 44 (0 warnings)</span></div>
+      </div>
+      <div class="card metric">
+        <div class="k"><span data-lang="zh">实时渲染依赖</span><span data-lang="en">Runtime FFI Surface</span></div>
+        <div class="v ok">0 FFI</div>
+        <div class="n"><span data-lang="zh">默认 release 仅链系统 libSystem，100% 纯 Rust</span><span data-lang="en">Default release links libSystem only (100% pure Rust)</span></div>
+      </div>
+      <div class="card metric">
+        <div class="k"><span data-lang="zh">音频回调分配</span><span data-lang="en">Audio Callback Allocs</span></div>
+        <div class="v ok">0 <small>allocs</small></div>
+        <div class="n"><span data-lang="zh">单源 / 多声源共享 FDN 转头交叉全程零堆分配</span><span data-lang="en">Zero heap allocations under rotation &amp; multi-source FDN</span></div>
+      </div>
+      <div class="card metric">
+        <div class="k"><span data-lang="zh">开源协议</span><span data-lang="en">License</span></div>
+        <div class="v">GPLv3</div>
+        <div class="n"><span data-lang="zh">GPL-3.0-or-later 强传染性开源许可</span><span data-lang="en">GPL-3.0-or-later strong copyleft license</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ THREE REPOSITORIES ═══════════════ -->
+  <section>
+    <h2><span data-lang="zh">三个核心开源仓库</span><span data-lang="en">Three Core Repositories</span></h2>
+    <div class="grid grid-3">
+
+      <!-- Repo 1: rart-core -->
+      <article class="repo-card">
+        <div class="repo-head">
+          <div class="repo-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+              <rect x="3" y="3" width="8" height="8" rx="2" stroke="#93c5fd" stroke-width="1.8"/>
+              <rect x="15" y="3" width="8" height="8" rx="2" stroke="#e0a94a" stroke-width="1.8"/>
+              <rect x="3" y="15" width="8" height="8" rx="2" stroke="#22d3ee" stroke-width="1.8"/>
+              <rect x="15" y="15" width="8" height="8" rx="2" stroke="#4ade80" stroke-width="1.8"/>
+              <path d="M11 7h4M7 11v4M19 11v4M11 19h4" stroke="#64748b" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="repo-title">rart-core</h3>
+            <div class="repo-sub"><span data-lang="zh">共享空间声学与 DSP 核心算法库</span><span data-lang="en">Shared Acoustics &amp; Spatial DSP Core</span></div>
+          </div>
+        </div>
+        <p class="small" data-lang="zh">
+          所有声学几何、辐射度传递、HRTF 卷积、头追姿态融合与 <code>.sabundle</code> 契约的唯一真源，无 UI、无硬件驱动，通过 Cargo Feature 在编译期实现烘焙侧与实时侧隔离。
+        </p>
+        <p class="small" data-lang="en">
+          Single source of truth for room geometry, ART/MoD-ART, HRTF convolution, head-pose fusion, and the <code>.sabundle</code> format. Pure algorithmic crate with strict compile-time feature isolation.
+        </p>
+        <ul class="repo-list" data-lang="zh">
+          <li><code>geom</code> / <code>room</code>：拓扑逐分量法向、ART 积分、MoD-ART/EDC、FEM 低频模态</li>
+          <li><code>render</code> / <code>hrtf</code>：6 路流式引擎、16 路正交 FDN、UTD/BTM 衍射、sinc 重采样</li>
+          <li><code>pose</code> / <code>runtime</code>：软门控融合、单通道 <code>YawAnchor</code>、无锁 SPSC 队列</li>
+        </ul>
+        <ul class="repo-list" data-lang="en">
+          <li><code>geom</code> / <code>room</code>: topological ray-parity normals, ART, MoD-ART/EDC, FEM modes</li>
+          <li><code>render</code> / <code>hrtf</code>: 6-path streaming DSP, 16-ch orthogonal FDN, UTD/BTM, sinc resampler</li>
+          <li><code>pose</code> / <code>runtime</code>: soft-gated Fusion, single-channel <code>YawAnchor</code>, lock-free SPSC queue</li>
+        </ul>
+        <div class="repo-foot">
+          <span class="badge ok">313 tests · 0 warn</span>
+          <a class="repo-link" href="https://github.com/tk166/rart-core" target="_blank" rel="noopener">tk166/rart-core ↗</a>
+        </div>
+      </article>
+
+      <!-- Repo 2: rart-baker -->
+      <article class="repo-card">
+        <div class="repo-head">
+          <div class="repo-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+              <polygon points="13,3 23,8.5 23,17.5 13,23 3,17.5 3,8.5" stroke="#e0a94a" stroke-width="1.8" fill="rgba(224,169,74,0.08)"/>
+              <path d="M13 3v20M3 8.5l10 5 10-5" stroke="#e0a94a" stroke-opacity="0.6" stroke-width="1.4"/>
+              <circle cx="13" cy="13.5" r="2.2" fill="#4ade80"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="repo-title">rart-baker</h3>
+            <div class="repo-sub"><span data-lang="zh">离线房间声学烘焙 CLI 与 QA 门禁</span><span data-lang="en">Offline Room Baking CLI &amp; QA Gates</span></div>
+          </div>
+        </div>
+        <p class="small" data-lang="zh">
+          将 3D 建筑网格（<code>.obj</code>）与频变材质表（<code>.csv</code>）烘焙为可移植的 <code>.sabundle v1.1</code>，自带预检、7 项出库门禁与 ISO 3382-1 结构化报告。
+        </p>
+        <p class="small" data-lang="en">
+          Converts 3D architectural meshes (<code>.obj</code>) and frequency-dependent material tables (<code>.csv</code>) into validated <code>.sabundle v1.1</code> assets with preflight checks, 7 QA gates, and ISO 3382-1 reports.
+        </p>
+        <ul class="repo-list" data-lang="zh">
+          <li>12 条生产子命令（<code>build</code> / <code>inspect</code> / <code>gate</code> / <code>report</code> 等）</li>
+          <li>内存直传 <code>pipeline::build</code> API，可直接接入桌面 GUI 与 CI</li>
+          <li>可选 <code>--features eval</code> 启用独立基准验证工具 <code>rart-eval</code></li>
+        </ul>
+        <ul class="repo-list" data-lang="en">
+          <li>12 production subcommands (<code>build</code>, <code>inspect</code>, <code>gate</code>, <code>report</code>, …)</li>
+          <li>Typed in-memory <code>pipeline::build</code> API ready for desktop GUI &amp; CI</li>
+          <li>Optional <code>--features eval</code> builds separate <code>rart-eval</code> benchmark suite</li>
+        </ul>
+        <div class="repo-foot">
+          <span class="badge warn">room + metrics</span>
+          <a class="repo-link" href="https://github.com/tk166/rart-baker" target="_blank" rel="noopener">tk166/rart-baker ↗</a>
+        </div>
+      </article>
+
+      <!-- Repo 3: rart-spatial-renderer -->
+      <article class="repo-card">
+        <div class="repo-head">
+          <div class="repo-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+              <path d="M5 14a8 8 0 0 1 16 0" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round"/>
+              <rect x="3" y="13" width="4" height="7" rx="2" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-width="1.6"/>
+              <rect x="19" y="13" width="4" height="7" rx="2" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-width="1.6"/>
+              <circle cx="13" cy="15" r="3" stroke="#4ade80" stroke-width="1.6"/>
+              <path d="M13 6v3" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="repo-title">rart-spatial-renderer</h3>
+            <div class="repo-sub"><span data-lang="zh">实时双耳声学渲染与开放头追宿主</span><span data-lang="en">Real-Time Binaural Renderer &amp; Tracker</span></div>
+          </div>
+        </div>
+        <p class="small" data-lang="zh">
+          加载 <code>.sabundle</code> 与 <code>.sahrf</code> HRTF，以严格零堆分配的音频回调渲染单源 / 多声源共享房间混响，支持离线 WAV 与实时头追试听。
+        </p>
+        <p class="small" data-lang="en">
+          Loads <code>.sabundle</code> rooms and <code>.sahrf</code> HRTFs to render single- or multi-source spatial audio in strictly zero-allocation callbacks, supporting offline WAV export and live head-tracked playback.
+        </p>
+        <ul class="repo-list" data-lang="zh">
+          <li><code>BinauralEngine</code> &amp; 共享 FDN <code>MultiSourceEngine</code>（含 <code>f_x</code> 交叉）</li>
+          <li>开放 <code>HeadTrackerBackend</code>（RP2040 IMU / JSONL / AirPods）与 3 步标定向导</li>
+          <li>默认 100% 纯 Rust 零 FFI，<code>--features realtime</code> 启用 <code>cpal</code> 实时播放</li>
+        </ul>
+        <ul class="repo-list" data-lang="en">
+          <li><code>BinauralEngine</code> &amp; shared-FDN <code>MultiSourceEngine</code> with <code>f_x</code> crossover</li>
+          <li>Open <code>HeadTrackerBackend</code> (RP2040 IMU / JSONL / AirPods) &amp; 3-step calibration wizard</li>
+          <li>100% pure Rust 0-FFI default build; <code>--features realtime</code> enables live <code>cpal</code> audio</li>
+        </ul>
+        <div class="repo-foot">
+          <span class="badge ok">0 FFI · 0 allocs</span>
+          <a class="repo-link" href="https://github.com/tk166/rart-spatial-renderer" target="_blank" rel="noopener">tk166/rart-spatial-renderer ↗</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════ ARCHITECTURE SVG ═══════════════ -->
+  <section>
+    <h2><span data-lang="zh">系统架构与数据流</span><span data-lang="en">System Architecture &amp; Dataflow</span></h2>
+    <p class="small dim" style="margin-bottom:14px">
+      <span data-lang="zh">依赖严格单向（<code>rart-baker → rart-core ← rart-spatial-renderer</code>）：离线烘焙侧按需启用求解器，实时渲染侧保持纯 Rust 零 FFI。</span>
+      <span data-lang="en">Strictly unidirectional dependencies (<code>rart-baker → rart-core ← rart-spatial-renderer</code>): offline baking enables numerical solvers on demand while the real-time renderer stays 100% pure Rust with zero FFI.</span>
+    </p>
+    <div class="arch-box">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 462" role="img" aria-label="RART Three-Repository Architecture and Dataflow">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f1520"/>
+            <stop offset="100%" stop-color="#0b0f17"/>
+          </linearGradient>
+          <linearGradient id="bakerGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1c2434"/>
+            <stop offset="100%" stop-color="#141a26"/>
+          </linearGradient>
+          <linearGradient id="spatialGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#162632"/>
+            <stop offset="100%" stop-color="#121b26"/>
+          </linearGradient>
+          <linearGradient id="coreGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#191f2e"/>
+            <stop offset="50%" stop-color="#17202c"/>
+            <stop offset="100%" stop-color="#14232c"/>
+          </linearGradient>
+          <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e0a94a"/>
+          </marker>
+          <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#22d3ee"/>
+          </marker>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4ade80"/>
+          </marker>
+        </defs>
+
+        <!-- Canvas Frame -->
+        <rect x="1" y="1" width="1078" height="460" rx="14" fill="url(#bgGrad)" stroke="#232c3b" stroke-width="1.5"/>
+
+        <!-- Subtle horizontal divider -->
+        <line x1="0" y1="268" x2="1080" y2="268" stroke="#18202e" stroke-width="1" stroke-dasharray="4 6" opacity="0.7"/>
+
+        <!-- Section Tag -->
+        <text x="28" y="29" fill="#66738a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="1.2">
+          <tspan data-lang="zh">三仓数据流与编译期特性隔离 · GNU GPL-3.0-or-later</tspan>
+          <tspan data-lang="en">DATAFLOW &amp; COMPILE-TIME FEATURE ISOLATION · GNU GPL-3.0-or-later</tspan>
+        </text>
+
+        <!-- ═══════════════ LEFT CARD: rart-baker ═══════════════ -->
+        <rect x="28" y="46" width="374" height="202" rx="12" fill="url(#bakerGrad)" stroke="#e0a94a" stroke-opacity="0.55" stroke-width="1.5"/>
+        <rect x="28" y="46" width="374" height="34" rx="12" fill="#e0a94a" fill-opacity="0.10"/>
+        <text x="44" y="68" fill="#f3c66f" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">rart-baker</text>
+        <rect x="254" y="54" width="134" height="19" rx="9.5" fill="#231f16" stroke="#e0a94a" stroke-opacity="0.45"/>
+        <text x="321" y="67" text-anchor="middle" fill="#e0a94a" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="600">
+          <tspan data-lang="zh">离线声学烘焙 CLI</tspan>
+          <tspan data-lang="en">Offline Baking CLI</tspan>
+        </text>
+
+        <!-- Pipeline pills inside baker -->
+        <g font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12">
+          <rect x="44" y="94" width="104" height="44" rx="8" fill="#101520" stroke="#2c374b"/>
+          <text x="96" y="113" text-anchor="middle" fill="#e6ebf2" font-weight="600">
+            <tspan data-lang="zh">网格 + 材质</tspan>
+            <tspan data-lang="en">Mesh + CSV</tspan>
+          </text>
+          <text x="96" y="129" text-anchor="middle" fill="#8899aa" font-size="10.5">OBJ · α / s · T / RH</text>
+
+          <line x1="148" y1="116" x2="165" y2="116" stroke="#e0a94a" stroke-width="1.6" marker-end="url(#arrowAmber)"/>
+
+          <rect x="169" y="94" width="104" height="44" rx="8" fill="#101520" stroke="#2c374b"/>
+          <text x="221" y="113" text-anchor="middle" fill="#e6ebf2" font-weight="600">
+            <tspan data-lang="zh">预检 + ART</tspan>
+            <tspan data-lang="en">Preflight + ART</tspan>
+          </text>
+          <text x="221" y="129" text-anchor="middle" fill="#8899aa" font-size="10.5">
+            <tspan data-lang="zh">射线法向 · 形状因子</tspan>
+            <tspan data-lang="en">Ray-Parity · Form F.</tspan>
+          </text>
+
+          <line x1="273" y1="116" x2="290" y2="116" stroke="#e0a94a" stroke-width="1.6" marker-end="url(#arrowAmber)"/>
+
+          <rect x="294" y="94" width="92" height="44" rx="8" fill="#101520" stroke="#2c374b"/>
+          <text x="340" y="113" text-anchor="middle" fill="#e6ebf2" font-weight="600">MoD / FEM</text>
+          <text x="340" y="129" text-anchor="middle" fill="#8899aa" font-size="10.5">
+            <tspan data-lang="zh">EDC · 极点</tspan>
+            <tspan data-lang="en">EDC · Poles</tspan>
+          </text>
+        </g>
+
+        <g font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#9aa7b8">
+          <text x="44" y="162">
+            <tspan data-lang="zh">• 12 条生产命令（build / inspect / gate / report）</tspan>
+            <tspan data-lang="en">• 12 production commands (build / inspect / gate / report)</tspan>
+          </text>
+          <text x="44" y="182">
+            <tspan data-lang="zh">• 可选 --features eval 启用独立基准验证工具 rart-eval</tspan>
+            <tspan data-lang="en">• Optional --features eval → rart-eval benchmark suite</tspan>
+          </text>
+          <text x="44" y="202">
+            <tspan data-lang="zh">• 内存直传 pipeline::build 与 7 项出库 QA 门禁</tspan>
+            <tspan data-lang="en">• Typed in-memory pipeline::build &amp; 7-rule QA gates</tspan>
+          </text>
+          <text x="44" y="222">
+            <tspan data-lang="zh">• 结构化 ISO 3382-1 报告（T30 / EDT / 缺带校验）</tspan>
+            <tspan data-lang="en">• Structured ISO 3382-1 report (T30 / EDT / band guard)</tspan>
+          </text>
+        </g>
+
+        <!-- ═══════════════ CENTER CONTRACT: .sabundle ═══════════════ -->
+        <line x1="402" y1="147" x2="454" y2="147" stroke="#4ade80" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+
+        <rect x="460" y="88" width="160" height="118" rx="12" fill="#10201a" stroke="#4ade80" stroke-opacity="0.7" stroke-width="1.6"/>
+        <text x="540" y="112" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700">.sabundle v1.1</text>
+        <text x="540" y="130" text-anchor="middle" fill="#93c5ab" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5">
+          <tspan data-lang="zh">烘焙 ↔ 渲染唯一契约</tspan>
+          <tspan data-lang="en">Sole Baker ↔ Runtime Contract</tspan>
+        </text>
+        <line x1="478" y1="140" x2="602" y2="140" stroke="#1f3a2e"/>
+        <text x="540" y="158" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10.5">patches.bin · geom_hash</text>
+        <text x="540" y="174" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10.5">materials + poles / EDC</text>
+        <text x="540" y="190" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10.5">optional fem_modes.bin</text>
+
+        <line x1="620" y1="147" x2="672" y2="147" stroke="#4ade80" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+
+        <!-- ═══════════════ RIGHT CARD: rart-spatial-renderer ═══════════════ -->
+        <rect x="678" y="46" width="374" height="202" rx="12" fill="url(#spatialGrad)" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.5"/>
+        <rect x="678" y="46" width="374" height="34" rx="12" fill="#22d3ee" fill-opacity="0.10"/>
+        <text x="694" y="68" fill="#67e8f9" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">rart-spatial-renderer</text>
+        <rect x="904" y="54" width="134" height="19" rx="9.5" fill="#11222c" stroke="#22d3ee" stroke-opacity="0.45"/>
+        <text x="971" y="67" text-anchor="middle" fill="#22d3ee" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="600">
+          <tspan data-lang="zh">实时双耳渲染</tspan>
+          <tspan data-lang="en">Real-Time Binaural</tspan>
+        </text>
+
+        <g font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12">
+          <rect x="694" y="94" width="106" height="44" rx="8" fill="#0f1722" stroke="#26394d"/>
+          <text x="747" y="113" text-anchor="middle" fill="#e6ebf2" font-weight="600">
+            <tspan data-lang="zh">HRTF + 位姿</tspan>
+            <tspan data-lang="en">HRTF + Pose</tspan>
+          </text>
+          <text x="747" y="129" text-anchor="middle" fill="#8899aa" font-size="10.5">.sahrf · IMU / JSONL</text>
+
+          <line x1="800" y1="116" x2="817" y2="116" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+
+          <rect x="821" y="94" width="112" height="44" rx="8" fill="#0f1722" stroke="#26394d"/>
+          <text x="877" y="113" text-anchor="middle" fill="#e6ebf2" font-weight="600">
+            <tspan data-lang="zh">六路 + FDN</tspan>
+            <tspan data-lang="en">6-Path + FDN</tspan>
+          </text>
+          <text x="877" y="129" text-anchor="middle" fill="#8899aa" font-size="10.5">
+            <tspan data-lang="zh">早期 · 模态 · 晚场</tspan>
+            <tspan data-lang="en">Early · Modal · Tail</tspan>
+          </text>
+
+          <line x1="933" y1="116" x2="950" y2="116" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arrowCyan)"/>
+
+          <rect x="954" y="94" width="82" height="44" rx="8" fill="#0f1722" stroke="#26394d"/>
+          <text x="995" y="113" text-anchor="middle" fill="#e6ebf2" font-weight="600">
+            <tspan data-lang="zh">双耳输出</tspan>
+            <tspan data-lang="en">Binaural</tspan>
+          </text>
+          <text x="995" y="129" text-anchor="middle" fill="#4ade80" font-size="10.5">0 allocs</text>
+        </g>
+
+        <g font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#9aa7b8">
+          <text x="694" y="162">
+            <tspan data-lang="zh">• 单源 BinauralEngine 与共享 FDN MultiSourceEngine</tspan>
+            <tspan data-lang="en">• BinauralEngine &amp; shared-FDN MultiSourceEngine</tspan>
+          </text>
+          <text x="694" y="182">
+            <tspan data-lang="zh">• 开放 HeadTrackerBackend + 3 步标定向导 + GUI 句柄</tspan>
+            <tspan data-lang="en">• Open HeadTrackerBackend + 3D wizard + GUI handle</tspan>
+          </text>
+          <text x="694" y="202" fill="#4ade80" font-weight="600">
+            <tspan data-lang="zh">• 默认构建：100% 纯 Rust / 零 FFI（仅链系统库）</tspan>
+            <tspan data-lang="en">• Default build: 100% pure Rust / zero native FFI</tspan>
+          </text>
+          <text x="694" y="222">
+            <tspan data-lang="zh">• 可选 --features realtime 启用 cpal 低延迟实时播放</tspan>
+            <tspan data-lang="en">• Optional --features realtime enables live cpal output</tspan>
+          </text>
+        </g>
+
+        <!-- ═══════════════ DEPENDENCY ARROWS DOWN TO rart-core ═══════════════ -->
+        <line x1="215" y1="248" x2="215" y2="294" stroke="#e0a94a" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrowAmber)"/>
+        <rect x="116" y="257" width="198" height="22" rx="6" fill="#0f1520" stroke="#e0a94a" stroke-opacity="0.4"/>
+        <text x="215" y="272" text-anchor="middle" fill="#f3c66f" font-family="ui-monospace, monospace" font-size="10.5">features = ["room", "metrics"]</text>
+
+        <line x1="865" y1="248" x2="865" y2="294" stroke="#22d3ee" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrowCyan)"/>
+        <rect x="720" y="257" width="290" height="22" rx="6" fill="#0f1520" stroke="#22d3ee" stroke-opacity="0.4"/>
+        <text x="865" y="272" text-anchor="middle" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="10.5">features = ["render","hrtf","pose","runtime"]</text>
+
+        <!-- ═══════════════ BOTTOM FOUNDATION: rart-core ═══════════════ -->
+        <rect x="28" y="300" width="1024" height="136" rx="12" fill="url(#coreGrad)" stroke="#7c8ea8" stroke-opacity="0.55" stroke-width="1.5"/>
+        <text x="46" y="325" fill="#e6ebf2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14.5" font-weight="700">rart-core</text>
+        <text x="136" y="325" fill="#9aa7b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5">
+          <tspan data-lang="zh">共享空间声学与 DSP 核心库 —— 单向依赖底座（无 UI · 无音频硬件驱动）</tspan>
+          <tspan data-lang="en">Shared Rust Spatial Acoustics &amp; DSP Library — Unidirectional Foundation (No UI · No Audio Drivers)</tspan>
+        </text>
+
+        <!-- Left Lane: Baker-side -->
+        <rect x="46" y="339" width="388" height="81" rx="9" fill="#111622" stroke="#e0a94a" stroke-opacity="0.35"/>
+        <text x="60" y="359" fill="#f3c66f" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="650">
+          <tspan data-lang="zh">离线声学通道（room + metrics）</tspan>
+          <tspan data-lang="en">Offline Acoustics Lane (room + metrics)</tspan>
+        </text>
+        <text x="60" y="380" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">geom · prep (ray-parity) · ART · MoD-ART · FEM</text>
+        <text x="60" y="399" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11">
+          <tspan data-lang="zh">ISO 9613-1 空气吸收 · ISO 3382-1 指标 · 可选 ARPACK / SuperLU</tspan>
+          <tspan data-lang="en">ISO 9613-1 air · ISO 3382-1 metrics · opt. ARPACK / SuperLU</tspan>
+        </text>
+
+        <!-- Center Shared Bridge -->
+        <rect x="448" y="339" width="184" height="81" rx="9" fill="#101d18" stroke="#4ade80" stroke-opacity="0.35"/>
+        <text x="540" y="359" text-anchor="middle" fill="#4ade80" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="650">
+          <tspan data-lang="zh">公共基础层</tspan>
+          <tspan data-lang="en">Shared Core</tspan>
+        </text>
+        <text x="540" y="380" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">bundle · acoustics</text>
+        <text x="540" y="399" text-anchor="middle" fill="#8899aa" font-family="ui-monospace, monospace" font-size="11">geom · BVH · absorption</text>
+
+        <!-- Right Lane: Runtime-side -->
+        <rect x="646" y="339" width="388" height="81" rx="9" fill="#0e1922" stroke="#22d3ee" stroke-opacity="0.35"/>
+        <text x="660" y="359" fill="#67e8f9" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="650">
+          <tspan data-lang="zh">实时 DSP 通道（100% 纯 Rust · 零 FFI）</tspan>
+          <tspan data-lang="en">Real-Time DSP Lane (100% Pure Rust · Zero FFI)</tspan>
+        </text>
+        <text x="660" y="380" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10.8">StreamEngine · FdnLate · UTD/BTM · hrtf · pose · runtime</text>
+        <text x="660" y="399" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11">
+          <tspan data-lang="zh">零分配卷积 · sinc 重采样 · Fusion · YawAnchor · SPSC</tspan>
+          <tspan data-lang="en">Zero-alloc conv · sinc resampler · Fusion · YawAnchor · SPSC</tspan>
+        </text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ═══════════════ QUALITY GATES ═══════════════ -->
+  <section>
+    <h2><span data-lang="zh">核心质量门禁</span><span data-lang="en">Core Quality Gates</span></h2>
+    <div class="grid grid-2">
+      <div class="card card-good">
+        <h4><span data-lang="zh">01 · 拓扑法向与几何封闭预检</span><span data-lang="en">01 · Topological Normal &amp; Watertight Preflight</span></h4>
+        <p class="small" style="margin-bottom:0" data-lang="zh">
+          逐连通分量采用空间等价焊合 + 有符号体积 + 3 射线奇偶嵌套判别，准确区分外腔壳朝内与室内悬吊实体朝向空气腔；对 CR2 / CR3 / CR4 均实现 0 开放边与 0 误报。
+        </p>
+        <p class="small" style="margin-bottom:0" data-lang="en">
+          Per-component spatial welding, signed volume, and 3-ray parity nesting distinguish inward outer room shells from outward interior solid obstacles/canopies—achieving 0 open edges and 0 false alarms across CR2–CR4.
+        </p>
+      </div>
+      <div class="card card-good">
+        <h4><span data-lang="zh">02 · 能量守恒与出库门禁（7 项硬闸）</span><span data-lang="en">02 · Energy Conservation &amp; 7-Rule Bundle Gates</span></h4>
+        <p class="small" style="margin-bottom:0" data-lang="zh">
+          自动拦截单位圆外非衰减极点、特征向量维数错配、越界吸声/散射系数、短记录不可信 EDC 拟合以及频带错位映射；实时 FDN 晚场严格扣除一阶镜面已渲染能量。
+        </p>
+        <p class="small" style="margin-bottom:0" data-lang="en">
+          Automatically blocks non-decaying poles, eigenvector mismatches, out-of-range coefficients, truncated EDC fits, and band misalignments; real-time FDN late tails strictly deduct first-order specular energy.
+        </p>
+      </div>
+      <div class="card card-good">
+        <h4><span data-lang="zh">03 · 音频热路径零堆分配门禁</span><span data-lang="en">03 · Zero-Allocation Audio Callback Gate</span></h4>
+        <p class="small" style="margin-bottom:0" data-lang="zh">
+          使用自定义全局分配器探针在 CI 中校验 <code>RealtimeCallback</code> 与 <code>MultiSourceEngine::render_block_into</code>，确保在变长宿主缓冲与连续头动 HRIR 交叉期间 <code>allocs == 0</code>。
+        </p>
+        <p class="small" style="margin-bottom:0" data-lang="en">
+          A custom global allocator probe verifies <code>RealtimeCallback</code> and <code>MultiSourceEngine::render_block_into</code> in CI, guaranteeing <code>allocs == 0</code> across variable host buffers and continuous head-rotation crossfades.
+        </p>
+      </div>
+      <div class="card card-good">
+        <h4><span data-lang="zh">04 · 物理参考口径一致与多采样率安全</span><span data-lang="en">04 · Physical Calibration &amp; Multi-Rate Safety</span></h4>
+        <p class="small" style="margin-bottom:0" data-lang="zh">
+          单源与多声源引擎在含低频 <code>fem_modes</code> 场景下 125–4000 Hz 全 6 带 RMS 一致度达 <code>0.00 dB</code>；44.1 / 48 / 96 kHz 下自动执行窗控 sinc HRTF 重采样。
+        </p>
+        <p class="small" style="margin-bottom:0" data-lang="en">
+          Single-source and multi-source engines agree to <code>0.00 dB</code> across all 6 octave bands with low-frequency <code>fem_modes</code> enabled; 44.1 / 48 / 96 kHz playback automatically applies windowed-sinc HRTF resampling.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ QUICK START ═══════════════ -->
+  <section>
+    <h2><span data-lang="zh">快速上手</span><span data-lang="en">Quick Start</span></h2>
+<pre><code># 1. Inspect mesh topology and bake to .sabundle v1.1
+rart-baker inspect room.obj
+rart-baker build room.obj --materials mats.csv -o room.sabundle \
+  --points 4 --rays 128 --temperature 20.0 --humidity 50.0
+rart-baker gate room.sabundle
+rart-baker report room.sabundle
+
+# 2. Offline binaural render or live head-tracked playback
+rart-spatial render --bundle room.sabundle --hrtf hrtf.sahrf \
+  --scene scene.json --in mono.wav --out binaural.wav --yaw-deg 25
+
+rart-spatial play --bundle room.sabundle --hrtf hrtf.sahrf \
+  --scene scene.json --in mono.wav --orbit-dps 30 --block 128 --loop</code></pre>
+    <div class="note">
+      <span data-lang="zh">本展示站同样采用纯静态架构：<code>three.js</code> / <code>ECharts</code> / <code>KaTeX</code> 全部本地托管于 <code>vendor/</code>，无外部 CDN 请求，可直接部署于 GitHub Pages。</span>
+      <span data-lang="en">This showcase site is 100% static: <code>three.js</code>, <code>ECharts</code>, and <code>KaTeX</code> are self-hosted in <code>vendor/</code> with zero external CDN requests, ready for GitHub Pages.</span>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>RART — Rust Acoustic Radiance Transfer · Licensed under <strong>GNU GPL-3.0-or-later</strong>.</div>
+    <div class="faint">
+      <span data-lang="zh">纯静态页面：无构建步骤、无后端、无外部请求。</span>
+      <span data-lang="en">100% static site: zero build step, zero backend, zero external requests.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="assets/site.js?v=9"></script>
+</body>
+</html>

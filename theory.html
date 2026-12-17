@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh"
+  data-title-zh="声学原理与六路渲染管线 · RART — Rust Acoustic Radiance Transfer"
+  data-title-en="Acoustic Theory &amp; 6-Path Pipeline · RART — Rust Acoustic Radiance Transfer">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声学原理与六路渲染管线 · RART — Rust Acoustic Radiance Transfer</title>
+<meta name="description" content="RART 六路建筑声学计算与实时双耳渲染管线的完整数学推导：直达声、早期镜面、早期散射、低频有限元模态、ART/MoD-ART 晚期极点尾与多带正交 FDN。">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("rart_site_lang") || localStorage.getItem("rart_theory_lang");
+    var lang = (saved === "en" || saved === "zh") ? saved : "zh";
+    document.documentElement.dataset.lang = lang;
+    document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="assets/site.css?v=11">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+/* ── Sticky Mini Table-of-Contents Bar ──────────────────────────── */
+.toc-bar {
+  position: sticky;
+  top: 58px;
+  z-index: 40;
+  background: rgba(11, 14, 19, .92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line-soft);
+}
+.toc-inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 9px 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.toc-inner::-webkit-scrollbar { display: none; }
+.toc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line-soft);
+  background: var(--bg-soft);
+  color: var(--fg-dim);
+  text-decoration: none;
+  font-size: 12.5px;
+  white-space: nowrap;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.toc-pill:hover {
+  color: var(--fg);
+  border-color: #354761;
+  background: #172030;
+}
+.toc-pill .toc-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--fg-faint);
+}
+
+/* ── Sections, Path Headers & Equation Blocks ───────────────────── */
+main.wrap { padding-top: 40px; }
+section[id] { scroll-margin-top: 118px; }
+h3[id] { scroll-margin-top: 118px; }
+
+.path-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.path-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--fg-dim);
+}
+.path-tag.t-cyan   { color: #67e8f9; border-color: rgba(34,211,238,.4);  background: rgba(34,211,238,.08); }
+.path-tag.t-amber  { color: #f3c66f; border-color: rgba(200,155,60,.45); background: rgba(200,155,60,.09); }
+.path-tag.t-purple { color: #c4a4f5; border-color: rgba(155,107,214,.45);background: rgba(155,107,214,.09); }
+.path-tag.t-green  { color: #4ade80; border-color: rgba(74,222,128,.4);  background: rgba(74,222,128,.08); }
+.path-role {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--fg-faint);
+}
+
+.eq-block {
+  position: relative;
+  background: var(--bg-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  padding: 14px 58px 14px 20px;
+  margin: 18px 0;
+  overflow-x: auto;
+}
+.eq-block .katex-display { margin: 4px 0; }
+.eq-num {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--fg-faint);
+  user-select: none;
+}
+
+.signal-map {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin: 22px 0;
+  overflow-x: auto;
+}
+.signal-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 780px;
+  border-radius: 8px;
+}
+
+/* ── Citations & Reference List ─────────────────────────────────── */
+a.cite {
+  font-family: var(--mono);
+  font-size: .82em;
+  color: #7dd3fc;
+  text-decoration: none;
+  padding: 0 2px;
+  vertical-align: baseline;
+}
+a.cite:hover { text-decoration: underline; color: #bae6fd; }
+
+.ref-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.ref-list li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #c3ccda;
+  scroll-margin-top: 120px;
+}
+.ref-list li:target {
+  border-color: rgba(125,211,252,.55);
+  background: #152132;
+}
+.ref-id {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+.ref-title { color: var(--fg); font-style: italic; }
+
+.ul-clean { margin: 0 0 16px; padding-left: 20px; color: #c3ccda; }
+.ul-clean li { margin-bottom: 7px; }
+.ul-clean strong { color: var(--fg); }
+
+@media (max-width: 680px) {
+  .eq-block { padding: 12px 14px 28px 14px; }
+  .eq-num { top: auto; bottom: 6px; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html" title="Rust Acoustic Radiance Transfer">
+      <span class="brand-math" data-tex="\mathbb{RART}"></span>
+      <span class="brand-name">Rust Acoustic Radiance Transfer</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html"><span data-lang="zh">总览</span><span data-lang="en">Overview</span></a>
+      <a href="rooms.html"><span data-lang="zh">声学基准测试</span><span data-lang="en">Benchmarks</span></a>
+      <a href="theory.html"><span data-lang="zh">原理</span><span data-lang="en">Theory</span></a>
+      <a href="engineering.html"><span data-lang="zh">工程</span><span data-lang="en">Engineering</span></a>
+    </div>
+    <div class="nav-lang" role="group" aria-label="Language switch">
+      <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</nav>
+
+<div class="toc-bar" aria-label="Section navigation">
+  <div class="toc-inner">
+    <a class="toc-pill" href="#ch0"><span class="toc-num">00</span><span data-lang="zh">公共基础</span><span data-lang="en">Foundations</span></a>
+    <a class="toc-pill" href="#path1"><span class="toc-num">01</span><span data-lang="zh">直达声</span><span data-lang="en">Direct</span></a>
+    <a class="toc-pill" href="#path2"><span class="toc-num">02</span><span data-lang="zh">早期镜面</span><span data-lang="en">Early Specular</span></a>
+    <a class="toc-pill" href="#path3"><span class="toc-num">03</span><span data-lang="zh">早期散射</span><span data-lang="en">Early Diffuse</span></a>
+    <a class="toc-pill" href="#path4"><span class="toc-num">04</span><span data-lang="zh">低频模态</span><span data-lang="en">Modal FEM</span></a>
+    <a class="toc-pill" href="#path5"><span class="toc-num">05</span><span data-lang="zh">晚期极点尾</span><span data-lang="en">ART &amp; MoD-ART</span></a>
+    <a class="toc-pill" href="#path6"><span class="toc-num">06</span><span data-lang="zh">正交 FDN</span><span data-lang="en">Orthogonal FDN</span></a>
+    <a class="toc-pill" href="#refs"><span class="toc-num">REF</span><span data-lang="zh">参考文献</span><span data-lang="en">References</span></a>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ═════════════════════ PAGE HEADER ═════════════════════ -->
+  <section id="top">
+    <div class="hero-meta">
+      <span class="pill pill-cyan">6-Path Hybrid Acoustic Pipeline</span>
+      <span class="pill pill-amber">1 m Pressure Reference · 6 Octave Bands</span>
+      <span class="pill pill-green">Zero-Latency Binaural DSP</span>
+    </div>
+    <h1 data-lang="zh">声学原理与六路渲染管线</h1>
+    <h1 data-lang="en">Acoustic Theory &amp; Six-Path Rendering Pipeline</h1>
+
+    <p class="lead" data-lang="zh">
+      RART 将房间脉冲响应拆解为物理语义正交的<strong>六条声学通路</strong>：
+      直达声、早期镜面反射、早期漫反射（散射）、低频有限元声压模态、基于声学辐射度传递（ART / MoD-ART）的晚期极点衰减统计模型，以及输入驱动的多带正交反馈延迟网络（FDN）。
+      所有通路统一标定于 <strong>1 m 自由场声压参考口径</strong>（$p_{1\,\text{m}} = 1$），并在频域、时域与双耳空间域保持严格能量守恒。
+    </p>
+    <p class="lead" data-lang="en">
+      RART decomposes the room impulse response into <strong>six physically orthogonal acoustic paths</strong>:
+      direct sound, early specular reflections, early diffuse (scattered) reflections, low-frequency finite-element pressure eigenmodes,
+      late reverberation decay statistics from Acoustic Radiance Transfer (ART / MoD-ART), and an input-driven multiband orthogonal Feedback Delay Network (FDN).
+      All six paths share a unified <strong>1 m free-field reference pressure convention</strong> ($p_{1\,\text{m}} = 1$) with strict energy conservation across frequency, time, and binaural space.
+    </p>
+
+    <div class="signal-map">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 468" role="img" aria-label="RART Six-Path Hybrid Acoustic Pipeline">
+        <defs>
+          <linearGradient id="smBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f1520"/>
+            <stop offset="100%" stop-color="#0a0e15"/>
+          </linearGradient>
+          <linearGradient id="smGeo" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#132230"/>
+            <stop offset="100%" stop-color="#111a26"/>
+          </linearGradient>
+          <linearGradient id="smMod" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1d1830"/>
+            <stop offset="100%" stop-color="#151726"/>
+          </linearGradient>
+          <linearGradient id="smLate" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#11231c"/>
+            <stop offset="100%" stop-color="#111c1e"/>
+          </linearGradient>
+          <linearGradient id="smOut" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#19283b"/>
+            <stop offset="100%" stop-color="#121b28"/>
+          </linearGradient>
+          <marker id="arCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#22d3ee"/>
+          </marker>
+          <marker id="arAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e0a94a"/>
+          </marker>
+          <marker id="arPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#a78bfa"/>
+          </marker>
+          <marker id="arGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4ade80"/>
+          </marker>
+          <marker id="arSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#94a3b8"/>
+          </marker>
+        </defs>
+
+        <!-- Frame -->
+        <rect x="1" y="1" width="1118" height="466" rx="14" fill="url(#smBg)" stroke="#232c3b" stroke-width="1.5"/>
+
+        <!-- Top Header Strip -->
+        <text x="24" y="28" fill="#66738a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="1.2">
+          <tspan data-lang="zh">六路混合声学渲染信号流 · 1 m 自由场声压参考 (p₁ₘ = 1) · 6 倍频程 (125 Hz – 4 kHz)</tspan>
+          <tspan data-lang="en">SIX-PATH HYBRID ACOUSTIC SIGNAL FLOW · 1 m PRESSURE REFERENCE (p₁ₘ = 1) · 6 OCTAVE BANDS (125 Hz – 4 kHz)</tspan>
+        </text>
+
+        <!-- ═══════════ INPUT NODE: x[n] ═══════════ -->
+        <rect x="20" y="196" width="110" height="72" rx="11" fill="#151d2b" stroke="#7dd3fc" stroke-opacity="0.7" stroke-width="1.6"/>
+        <text x="75" y="224" text-anchor="middle" fill="#e6ebf2" font-family="ui-monospace, monospace" font-size="16" font-weight="700">x[n]</text>
+        <text x="75" y="242" text-anchor="middle" fill="#9aa7b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11">
+          <tspan data-lang="zh">干声单声道</tspan>
+          <tspan data-lang="en">Dry Mono Src</tspan>
+        </text>
+        <text x="75" y="257" text-anchor="middle" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="10.5">p₁ₘ = 1</text>
+
+        <!-- Branch trunk lines from x[n] -->
+        <path d="M 130 232 L 154 232" stroke="#94a3b8" stroke-width="1.8"/>
+        <circle cx="154" cy="232" r="3" fill="#cbd5e1"/>
+        <!-- Up to Lr4Split -->
+        <path d="M 154 232 L 154 132 L 178 132" fill="none" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arCyan)"/>
+        <!-- Mid to Modal -->
+        <path d="M 154 232 L 154 272 L 320 272" fill="none" stroke="#a78bfa" stroke-width="1.8" marker-end="url(#arPurple)"/>
+        <!-- Down to FDN -->
+        <path d="M 154 232 L 154 388 L 320 388" fill="none" stroke="#4ade80" stroke-width="1.8" marker-end="url(#arGreen)"/>
+
+        <!-- ═══════════ Lr4Split NODE ═══════════ -->
+        <rect x="184" y="76" width="112" height="112" rx="11" fill="#10202e" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.4"/>
+        <text x="240" y="102" text-anchor="middle" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="13" font-weight="700">Lr4Split</text>
+        <text x="240" y="121" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11">
+          <tspan data-lang="zh">6 带全通补偿树</tspan>
+          <tspan data-lang="en">6-Band AP Tree</tspan>
+        </text>
+        <text x="240" y="139" text-anchor="middle" fill="#8899aa" font-family="ui-monospace, monospace" font-size="10">125–4000 Hz</text>
+        <rect x="200" y="152" width="80" height="20" rx="10" fill="#0d2922" stroke="#4ade80" stroke-opacity="0.45"/>
+        <text x="240" y="166" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10">0-samp lat.</text>
+
+        <!-- Fanout from Lr4Split to Path 1 / 2 / 3 -->
+        <path d="M 296 132 L 308 132" stroke="#22d3ee" stroke-width="1.6"/>
+        <path d="M 308 72 L 308 192" stroke="#22d3ee" stroke-width="1.6"/>
+        <path d="M 308 72 L 322 72" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arCyan)"/>
+        <path d="M 308 132 L 322 132" stroke="#e0a94a" stroke-width="1.6" marker-end="url(#arAmber)"/>
+        <path d="M 308 192 L 322 192" stroke="#e0a94a" stroke-width="1.6" marker-end="url(#arAmber)"/>
+
+        <!-- ═══════════ PATH 1: DIRECT ═══════════ -->
+        <rect x="328" y="46" width="332" height="52" rx="9" fill="url(#smGeo)" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.3"/>
+        <rect x="336" y="54" width="54" height="19" rx="9.5" fill="#0f2938" stroke="#22d3ee" stroke-opacity="0.5"/>
+        <text x="363" y="67" text-anchor="middle" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PATH 1</text>
+        <text x="398" y="68" fill="#e6ebf2" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="650">
+          <tspan data-lang="zh">直达声 · Direct Sound</tspan>
+          <tspan data-lang="en">Direct Sound</tspan>
+        </text>
+        <text x="338" y="88" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="10.5">1/r · D_src · exp(−½ m_b r) · delay = 0 (ITDG ref)</text>
+
+        <!-- ═══════════ PATH 2: EARLY SPECULAR ═══════════ -->
+        <rect x="328" y="106" width="332" height="52" rx="9" fill="url(#smGeo)" stroke="#e0a94a" stroke-opacity="0.55" stroke-width="1.3"/>
+        <rect x="336" y="114" width="54" height="19" rx="9.5" fill="#2a2112" stroke="#e0a94a" stroke-opacity="0.5"/>
+        <text x="363" y="127" text-anchor="middle" fill="#f3c66f" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PATH 2</text>
+        <text x="398" y="128" fill="#e6ebf2" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="650">
+          <tspan data-lang="zh">早期镜面 · Early Specular (ISM)</tspan>
+          <tspan data-lang="en">Early Specular (ISM + BVH)</tspan>
+        </text>
+        <text x="338" y="148" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="10.5">1/(d₁+d₂) · √((1−α)(1−s)) · air · Δt = (d₁+d₂−r)/c</text>
+
+        <!-- ═══════════ PATH 3: EARLY DIFFUSE ═══════════ -->
+        <rect x="328" y="166" width="332" height="52" rx="9" fill="url(#smGeo)" stroke="#e0a94a" stroke-opacity="0.45" stroke-width="1.3"/>
+        <rect x="336" y="174" width="54" height="19" rx="9.5" fill="#2a2112" stroke="#e0a94a" stroke-opacity="0.45"/>
+        <text x="363" y="187" text-anchor="middle" fill="#f3c66f" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PATH 3</text>
+        <text x="398" y="188" fill="#e6ebf2" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="650">
+          <tspan data-lang="zh">早期散射 · Early Diffuse</tspan>
+          <tspan data-lang="en">Early Diffuse (Lambertian)</tspan>
+        </text>
+        <text x="338" y="208" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="10.5">N_l hemisphere lobes · √((1−α)s / N_l) / (d₁+d₂)</text>
+
+        <!-- ═══════════ PATH 4: MODAL FEM ═══════════ -->
+        <rect x="328" y="242" width="332" height="60" rx="9" fill="url(#smMod)" stroke="#a78bfa" stroke-opacity="0.6" stroke-width="1.3"/>
+        <rect x="336" y="250" width="54" height="19" rx="9.5" fill="#251d3d" stroke="#a78bfa" stroke-opacity="0.55"/>
+        <text x="363" y="263" text-anchor="middle" fill="#c4a4f5" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PATH 4</text>
+        <text x="398" y="264" fill="#e6ebf2" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="650">
+          <tspan data-lang="zh">低频声压模态 · Low-Freq Modal (FEM)</tspan>
+          <tspan data-lang="en">Low-Freq Modal (FEM Pressure)</tspan>
+        </text>
+        <text x="338" y="284" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="10.5">Parallel Biquads · g_n = 4π ψ_n(x_s) ψ_n(x_r) / M_n</text>
+        <text x="338" y="297" fill="#c4a4f5" font-family="ui-monospace, monospace" font-size="9.5">ModalDrive::Pressure (f &lt; f_x · optional fem_modes.bin)</text>
+
+        <!-- ═══════════ PATH 5 -> PATH 6: ART + FDN ═══════════ -->
+        <!-- Path 5 Offline Param Badge -->
+        <rect x="328" y="316" width="332" height="36" rx="8" fill="#131c24" stroke="#4ade80" stroke-opacity="0.4" stroke-dasharray="4 3"/>
+        <rect x="336" y="324" width="54" height="19" rx="9.5" fill="#10291e" stroke="#4ade80" stroke-opacity="0.5"/>
+        <text x="363" y="337" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PATH 5</text>
+        <text x="398" y="338" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600">
+          <tspan data-lang="zh">ART / MoD-ART 极点 &amp; EDC → T₆₀,b + 能量守恒</tspan>
+          <tspan data-lang="en">ART / MoD-ART EDC → T₆₀,b + Energy Balance</tspan>
+        </text>
+        <!-- Arrow Path 5 -> Path 6 -->
+        <line x1="494" y1="352" x2="494" y2="365" stroke="#4ade80" stroke-width="1.5" marker-end="url(#arGreen)"/>
+
+        <!-- Path 6 FDN Box -->
+        <rect x="328" y="370" width="332" height="72" rx="9" fill="url(#smLate)" stroke="#4ade80" stroke-opacity="0.65" stroke-width="1.4"/>
+        <rect x="336" y="378" width="54" height="19" rx="9.5" fill="#10291e" stroke="#4ade80" stroke-opacity="0.55"/>
+        <text x="363" y="391" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, monospace" font-size="10" font-weight="700">PATH 6</text>
+        <text x="398" y="392" fill="#e6ebf2" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="650">
+          <tspan data-lang="zh">多带正交 FDN · Late Diffuse Tail</tspan>
+          <tspan data-lang="en">Multiband Orthogonal FDN</tspan>
+        </text>
+        <text x="338" y="412" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="10.2">PowerBandSplit6 → 6×16 Unitary Hadamard (¼ H₁₆)</text>
+        <text x="338" y="429" fill="#86efac" font-family="ui-monospace, monospace" font-size="10">g_i = 10^(−3M_i/(fs·T60)) · L₀, L₁ → coh (c, √(1−c²))</text>
+
+        <!-- ═══════════ CROSSOVER COLUMN: HP2 / LP2 (f_x) ═══════════ -->
+        <!-- Path 1..3 -> HP2 -->
+        <line x1="660" y1="72"  x2="686" y2="72"  stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arCyan)"/>
+        <line x1="660" y1="132" x2="686" y2="132" stroke="#e0a94a" stroke-width="1.6" marker-end="url(#arAmber)"/>
+        <line x1="660" y1="192" x2="686" y2="192" stroke="#e0a94a" stroke-width="1.6" marker-end="url(#arAmber)"/>
+        <rect x="692" y="50" width="76" height="164" rx="9" fill="#121a27" stroke="#38bdf8" stroke-opacity="0.45"/>
+        <text x="730" y="122" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">HP₂(f_x)</text>
+        <text x="730" y="140" text-anchor="middle" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10">
+          <tspan data-lang="zh">逐路高通</tspan>
+          <tspan data-lang="en">Per-Path HP</tspan>
+        </text>
+        <text x="730" y="155" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="9.5">Butter-2</text>
+
+        <!-- Path 4 -> LP2 -->
+        <line x1="660" y1="272" x2="686" y2="272" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arPurple)"/>
+        <rect x="692" y="246" width="76" height="52" rx="9" fill="#1a162b" stroke="#a78bfa" stroke-opacity="0.5"/>
+        <text x="730" y="269" text-anchor="middle" fill="#c4a4f5" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">LP₂(f_x)</text>
+        <text x="730" y="286" text-anchor="middle" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10">
+          <tspan data-lang="zh">模态低通</tspan>
+          <tspan data-lang="en">Modal LP</tspan>
+        </text>
+
+        <!-- Path 6 -> HP2 -->
+        <line x1="660" y1="406" x2="686" y2="406" stroke="#4ade80" stroke-width="1.6" marker-end="url(#arGreen)"/>
+        <rect x="692" y="380" width="76" height="52" rx="9" fill="#10221c" stroke="#4ade80" stroke-opacity="0.5"/>
+        <text x="730" y="403" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">HP₂(f_x)</text>
+        <text x="730" y="420" text-anchor="middle" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10">
+          <tspan data-lang="zh">晚场高通</tspan>
+          <tspan data-lang="en">Late HP</tspan>
+        </text>
+
+        <!-- ═══════════ SPATIALIZATION COLUMN: HRTF ═══════════ -->
+        <line x1="768" y1="132" x2="794" y2="132" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arCyan)"/>
+        <rect x="800" y="50" width="144" height="164" rx="10" fill="#111f2e" stroke="#22d3ee" stroke-opacity="0.55"/>
+        <text x="872" y="96" text-anchor="middle" fill="#67e8f9" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700">
+          <tspan data-lang="zh">逐路方向 HRTF</tspan>
+          <tspan data-lang="en">Directional HRTF</tspan>
+        </text>
+        <text x="872" y="118" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">d_head = q⁻¹ · d</text>
+        <text x="872" y="138" text-anchor="middle" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5">
+          <tspan data-lang="zh">球面 k-NN + sinc 延迟</tspan>
+          <tspan data-lang="en">k-NN + Sinc Delay</tspan>
+        </text>
+        <text x="872" y="156" text-anchor="middle" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5">
+          <tspan data-lang="zh">无咔哒交叉换 IR</tspan>
+          <tspan data-lang="en">Clickless Crossfade</tspan>
+        </text>
+        <rect x="818" y="172" width="108" height="22" rx="11" fill="#0d2330" stroke="#22d3ee" stroke-opacity="0.4"/>
+        <text x="872" y="187" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">Head-Tracked q</text>
+
+        <!-- Modal -> Diffuse HRIR -->
+        <line x1="768" y1="272" x2="794" y2="272" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arPurple)"/>
+        <rect x="800" y="246" width="144" height="52" rx="10" fill="#1b162d" stroke="#a78bfa" stroke-opacity="0.55"/>
+        <text x="872" y="269" text-anchor="middle" fill="#c4a4f5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="650">
+          <tspan data-lang="zh">扩散场 HRIR</tspan>
+          <tspan data-lang="en">Diffuse-Field HRIR</tspan>
+        </text>
+        <text x="872" y="286" text-anchor="middle" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10">
+          <tspan data-lang="zh">不随头动旋转</tspan>
+          <tspan data-lang="en">Head-Invariant</tspan>
+        </text>
+
+        <!-- FDN -> Diffuse HRIR (L, R) -->
+        <line x1="768" y1="406" x2="794" y2="406" stroke="#4ade80" stroke-width="1.6" marker-end="url(#arGreen)"/>
+        <rect x="800" y="380" width="144" height="52" rx="10" fill="#10231c" stroke="#4ade80" stroke-opacity="0.55"/>
+        <text x="872" y="403" text-anchor="middle" fill="#4ade80" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="650">
+          <tspan data-lang="zh">扩散场 HRIR (L, R)</tspan>
+          <tspan data-lang="en">Diffuse HRIR (L, R)</tspan>
+        </text>
+        <text x="872" y="420" text-anchor="middle" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10">
+          <tspan data-lang="zh">去相关双耳卷积</tspan>
+          <tspan data-lang="en">Decorrelated Stereo</tspan>
+        </text>
+
+        <!-- ═══════════ SUMMING & BINAURAL OUTPUT ═══════════ -->
+        <path d="M 944 132 L 966 132 L 966 244 L 984 244" fill="none" stroke="#22d3ee" stroke-width="1.7" marker-end="url(#arCyan)"/>
+        <path d="M 944 272 L 984 272" fill="none" stroke="#a78bfa" stroke-width="1.7" marker-end="url(#arPurple)"/>
+        <path d="M 944 406 L 966 406 L 966 300 L 984 300" fill="none" stroke="#4ade80" stroke-width="1.7" marker-end="url(#arGreen)"/>
+
+        <rect x="990" y="214" width="110" height="116" rx="12" fill="url(#smOut)" stroke="#4ade80" stroke-opacity="0.7" stroke-width="1.6"/>
+        <circle cx="1045" cy="242" r="15" fill="#10291e" stroke="#4ade80" stroke-width="1.5"/>
+        <text x="1045" y="248" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, monospace" font-size="17" font-weight="700">Σ</text>
+        <text x="1045" y="276" text-anchor="middle" fill="#e6ebf2" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="700">
+          <tspan data-lang="zh">双耳输出</tspan>
+          <tspan data-lang="en">Binaural Out</tspan>
+        </text>
+        <text x="1045" y="294" text-anchor="middle" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5">(y_L[n], y_R[n])</text>
+        <rect x="1010" y="303" width="70" height="18" rx="9" fill="#0d2922" stroke="#4ade80" stroke-opacity="0.45"/>
+        <text x="1045" y="315" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, monospace" font-size="9.5">0 allocs</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="zh">通路</span><span data-lang="en">Path</span></th>
+            <th><span data-lang="zh">物理模型</span><span data-lang="en">Physical Model</span></th>
+            <th><span data-lang="zh">有效频段</span><span data-lang="en">Active Band</span></th>
+            <th><span data-lang="zh">空间化方式</span><span data-lang="en">Spatialization</span></th>
+            <th><span data-lang="zh">核心源码模块</span><span data-lang="en">Core Module</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><span data-lang="zh">1 · 直达声</span><span data-lang="en">1 · Direct</span></strong></td>
+            <td><span data-lang="zh">球面波 $1/r$ + 指向性 + ISO 9613-1 空气吸收</span><span data-lang="en">Spherical $1/r$ + directivity + ISO 9613-1 air</span></td>
+            <td><span data-lang="zh">全带（或 $f &gt; f_x$）</span><span data-lang="en">Full (or $f &gt; f_x$)</span></td>
+            <td><span data-lang="zh">方向性 HRTF（每块实时刷新）</span><span data-lang="en">Directional HRTF (immediate update)</span></td>
+            <td><code>render/graph.rs</code>, <code>render/directivity.rs</code></td>
+          </tr>
+          <tr>
+            <td><strong><span data-lang="zh">2 · 早期镜面</span><span data-lang="en">2 · Early Specular</span></strong></td>
+            <td><span data-lang="zh">平面组 + 镜像源法（ISM）+ BVH 遮挡 + 角度吸声 + 可选 UTD/BTM 衍射</span><span data-lang="en">Plane groups + ISM + BVH occlusion + angular $\alpha(\theta)$ + opt. UTD/BTM</span></td>
+            <td><span data-lang="zh">全带（或 $f &gt; f_x$）</span><span data-lang="en">Full (or $f &gt; f_x$)</span></td>
+            <td><span data-lang="zh">逐路方向性 HRTF</span><span data-lang="en">Per-tap directional HRTF</span></td>
+            <td><code>geom/early.rs</code>, <code>room/absorption.rs</code></td>
+          </tr>
+          <tr>
+            <td><strong><span data-lang="zh">3 · 早期散射</span><span data-lang="en">3 · Early Diffuse</span></strong></td>
+            <td><span data-lang="zh">ISO 17497-1 能量拆分 + 法向半球 Lambert 子瓣</span><span data-lang="en">ISO 17497-1 split + hemisphere Lambertian lobes</span></td>
+            <td><span data-lang="zh">全带（或 $f &gt; f_x$）</span><span data-lang="en">Full (or $f &gt; f_x$)</span></td>
+            <td><span data-lang="zh">逐瓣方向性 HRTF</span><span data-lang="en">Per-lobe directional HRTF</span></td>
+            <td><code>render/graph.rs</code>, <code>room/absorption.rs</code></td>
+          </tr>
+          <tr>
+            <td><strong><span data-lang="zh">4 · 低频模态</span><span data-lang="en">4 · Modal FEM</span></strong></td>
+            <td><span data-lang="zh">六面体 FEM 声压本征模态 + 并联二阶谐振器组</span><span data-lang="en">Hex FEM pressure eigenmodes + parallel biquads</span></td>
+            <td>$f \lesssim f_x$</td>
+            <td><span data-lang="zh">扩散场 HRIR（不随头动旋转）</span><span data-lang="en">Diffuse-field HRIR (head-invariant)</span></td>
+            <td><code>room/fem/resonator.rs</code>, <code>room/fem/damping.rs</code></td>
+          </tr>
+          <tr>
+            <td><strong><span data-lang="zh">5 · 晚期极点尾</span><span data-lang="en">5 · Late Pole Tail</span></strong></td>
+            <td><span data-lang="zh">ART 形状因子 $D,S$ + 状态空间 MoD-ART 极点 + Schroeder EDC</span><span data-lang="en">ART form factors $D,S$ + SSM MoD-ART poles + EDC</span></td>
+            <td><span data-lang="zh">6 倍频程参数层</span><span data-lang="en">6-band parameter layer</span></td>
+            <td><span data-lang="zh">输出 $T_{60,b}$ 与扣减后 $|H_{\text{late},b}|^2$</span><span data-lang="en">Drives $T_{60,b}$ &amp; conserved $|H_{\text{late},b}|^2$</span></td>
+            <td><code>room/art/kernel.rs</code>, <code>room/modart/ssm.rs</code></td>
+          </tr>
+          <tr>
+            <td><strong><span data-lang="zh">6 · 晚期正交 FDN</span><span data-lang="en">6 · Orthogonal FDN</span></strong></td>
+            <td><span data-lang="zh">Butterworth-8 分带 + $6\times 16$ 酉 Hadamard FDN + 相干度混音</span><span data-lang="en">Butter-8 split + $6\times 16$ unitary Hadamard FDN</span></td>
+            <td><span data-lang="zh">全带（或 $f &gt; f_x$）</span><span data-lang="en">Full (or $f &gt; f_x$)</span></td>
+            <td><span data-lang="zh">双耳去相关 + 扩散场 HRIR</span><span data-lang="en">Decorrelated stereo + diffuse HRIR</span></td>
+            <td><code>render/late.rs</code>, <code>render/spatial.rs</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═════════════════════ CHAPTER 0: FOUNDATIONS ═════════════════════ -->
+  <section id="ch0">
+    <div class="path-head">
+      <span class="path-tag t-cyan">CHAPTER 00 · PREAMBLE</span>
+      <span class="path-role">Shared Acoustics &amp; Signal Processing Foundations</span>
+    </div>
+    <h2 data-lang="zh">前导章节：公共声学与信号处理基础</h2>
+    <h2 data-lang="en">Chapter 0 · Shared Acoustic &amp; Signal Processing Foundations</h2>
+
+    <!-- 0.1 Air Absorption -->
+    <h3 id="f-air">
+      <span data-lang="zh">0.1 声速与 ISO 9613-1 大气空气吸收</span>
+      <span data-lang="en">0.1 Sound Speed &amp; ISO 9613-1 Atmospheric Air Absorption</span>
+    </h3>
+    <p data-lang="zh">
+      声速由空气摄氏温度 $T_C$ 决定，绝对温度 $T = 273.15 + T_C\;\text{K}$（默认标准室内大气 $T_C = 20^\circ\text{C}$、相对湿度 $H_r = 50\%$、气压 $p_a = p_r = 101.325\;\text{kPa}$）<a class="cite" href="#ref-14">[14]</a>：
+    </p>
+    <p data-lang="en">
+      The speed of sound is governed by ambient temperature $T_C$ ($^\circ\text{C}$), with absolute temperature $T = 273.15 + T_C\;\text{K}$ (default standard atmosphere: $T_C = 20^\circ\text{C}$, relative humidity $H_r = 50\%$, pressure $p_a = p_r = 101.325\;\text{kPa}$) <a class="cite" href="#ref-14">[14]</a>:
+    </p>
+    <div class="eq-block">
+      $$ c(T_C) = 331.3 + 0.606\,T_C\;\;[\text{m/s}], \qquad p_{\text{sat}} = p_r \cdot 10^{-6.8346\,(T_{01}/T)^{1.261} + 4.6151}, \qquad h = H_r\,\frac{p_{\text{sat}}}{p_a} $$
+      <span class="eq-num">(0.1)</span>
+    </div>
+    <p data-lang="zh">
+      其中 $T_0 = 293.15\;\text{K}$、$T_{01} = 273.15\;\text{K}$，$h$ 为水汽摩尔百分比浓度。依据 ISO 9613-1，氧气与氮气的振动松弛频率 $f_{rO}, f_{rN}$ 及每米衰减 $\mathrm{dB}(f)$ 为：
+    </p>
+    <p data-lang="en">
+      where $T_0 = 293.15\;\text{K}$, $T_{01} = 273.15\;\text{K}$, and $h$ is the molar concentration of water vapor (%). Per ISO 9613-1 <a class="cite" href="#ref-14">[14]</a>, the oxygen and nitrogen relaxation frequencies $f_{rO}, f_{rN}$ and attenuation coefficient $\mathrm{dB}(f)\;[\text{dB/m}]$ are:
+    </p>
+    <div class="eq-block">
+      $$ f_{rO} = \frac{p_a}{p_r}\left(24 + 4.04\times 10^{4}\,h\,\frac{0.02 + h}{0.391 + h}\right) $$
+      $$ f_{rN} = \frac{p_a}{p_r}\left(\frac{T}{T_0}\right)^{-1/2}\left(9 + 280\,h\,\exp\!\left(-4.170\left[(T/T_0)^{-1/3}-1\right]\right)\right) $$
+      $$ \mathrm{dB}(f) = 8.686\,f^{2}\left[1.84\times 10^{-11}\frac{p_r}{p_a}\sqrt{\frac{T}{T_0}} + \left(\frac{T}{T_0}\right)^{-5/2}\!\left(\frac{0.01275\,e^{-2239.1/T}}{f_{rO} + f^{2}/f_{rO}} + \frac{0.1068\,e^{-3352/T}}{f_{rN} + f^{2}/f_{rN}}\right)\right] $$
+      <span class="eq-num">(0.2)</span>
+    </div>
+    <p data-lang="zh">
+      将 $\mathrm{dB}(f)$ 换算为自然对数<strong>能量</strong>衰减系数 $m_b\;[\text{m}^{-1}]$：
+    </p>
+    <p data-lang="en">
+      Converting $\mathrm{dB}(f)$ into the Nepers-based <strong>energy</strong> attenuation coefficient $m_b\;[\text{m}^{-1}]$:
+    </p>
+    <div class="eq-block">
+      $$ m_b = \frac{\mathrm{dB}(f_b)}{10\log_{10} e} \approx \frac{\mathrm{dB}(f_b)}{4.34294}, \qquad E(d) = E_0\,e^{-m_b d} = E_0\,10^{-\mathrm{dB}(f_b)\,d/10}, \qquad |p(d)| = |p_0|\,e^{-\frac{1}{2}m_b d} $$
+      <span class="eq-num">(0.3)</span>
+    </div>
+    <div class="note">
+      <div data-lang="zh">
+        <strong>能量口径 vs 振幅口径与中心频率约定</strong>：
+        能量转移矩阵（ART）与 Eyring 体积吸收项 $4m_b V$ 使用 $e^{-m_b d}$ 与 $m_b$；直达与早期反射作用于<strong>声压波形</strong>，因此必须取平方根因子 $e^{-\frac{1}{2}m_b d}$。
+        此外，倍频程内吸收近似正比于 $f^2$，RART 默认在标准倍频程<strong>中心频率</strong> $f_c \in \{125, 250, 500, 1000, 2000, 4000\}\;\text{Hz}$ 取值（若误用下边界 $f_c/\sqrt{2}$，4 kHz 处的空气吸收会偏低约 $46\%$，在大厅中可导致 4 kHz 混响时间偏差超过 $16\%$）。
+      </div>
+      <div data-lang="en">
+        <strong>Energy vs. Amplitude Decay &amp; Center-Frequency Convention</strong>:
+        Energy-domain transport (ART kernels and Eyring's $4m_b V$ term) applies $e^{-m_b d}$ and $m_b$; pressure-domain tap gains (Paths 1–2) operate on <strong>pressure amplitude</strong> and therefore apply $e^{-\frac{1}{2}m_b d}$.
+        Because atmospheric attenuation scales approximately as $f^2$, RART evaluates $\mathrm{dB}(f)$ at octave <strong>center frequencies</strong> $f_c \in \{125, 250, 500, 1000, 2000, 4000\}\;\text{Hz}$ (evaluating at the lower edge $f_c/\sqrt{2}$ underestimates 4 kHz attenuation by $\sim 46\%$, introducing $>16\%$ error in large-hall $T_{60}$).
+      </div>
+    </div>
+
+    <!-- 0.2 1 m Reference Pressure Calibration -->
+    <h3 id="f-calib">
+      <span data-lang="zh">0.2 1 m 自由场声压参考口径（$p_{1\,\text{m}} = 1$）与能量–声压关系</span>
+      <span data-lang="en">0.2 1 m Free-Field Reference Pressure Calibration ($p_{1\,\text{m}} = 1$)</span>
+    </h3>
+    <p data-lang="zh">
+      在声学理论中，单位体积速度点源（$Q = 1\;\text{m}^3/\text{s}$，$\rho_0 = 1\;\text{kg/m}^3$）产生的直达声、镜像反射与扩散场均方声压分别为
+      $|P_{\text{dir}}| = \frac{\omega Q}{4\pi r}$、$|P_{\text{img}}| = \frac{\omega Q}{4\pi(d_1+d_2)}|R_b|$ 与 $|P_{\text{diff},b}|^2 = \frac{\omega^2 Q^2}{\pi A_b}$ <a class="cite" href="#ref-8">[8]</a>。
+      若直接将此口径用于真实干声音乐或语音渲染，因子 $\omega = 2\pi f$ 会带来 $+6\;\text{dB/oct}$ 的高频倾斜。
+      因此，RART 实时渲染全链路以<strong>自由场 1 m 处的直达声压</strong> $P_{1\,\text{m}}(\omega) = \frac{j\omega Q}{4\pi \cdot 1\,\text{m}}$ 进行归一化：
+    </p>
+    <p data-lang="en">
+      For a unit volume-velocity monopole ($Q = 1\;\text{m}^3/\text{s}$, $\rho_0 = 1\;\text{kg/m}^3$), the free-field direct pressure, image-source pressure, and diffuse mean-square pressure are
+      $|P_{\text{dir}}| = \frac{\omega Q}{4\pi r}$, $|P_{\text{img}}| = \frac{\omega Q}{4\pi(d_1+d_2)}|R_b|$, and $|P_{\text{diff},b}|^2 = \frac{\omega^2 Q^2}{\pi A_b}$ <a class="cite" href="#ref-8">[8]</a>.
+      Feeding recorded dry audio directly into a volume-velocity transfer function introduces an unwanted $+6\;\text{dB/oct}$ tilt ($\propto \omega$).
+      RART therefore normalizes every real-time rendering path by the <strong>1 m free-field reference pressure</strong> $P_{1\,\text{m}}(\omega) = \frac{j\omega Q}{4\pi \cdot 1\,\text{m}}$:
+    </p>
+    <div class="eq-block">
+      $$ |H_{\text{dir}}(r)| = \frac{1}{r}, \qquad |H_{\text{img},b}| = \frac{|R_b|}{d_1 + d_2}, \qquad |H_{\text{diff},b}|^2 = \frac{|P_{\text{diff},b}|^2}{|P_{1\,\text{m}}|^2} = \frac{\omega^2/(\pi A_b)}{\omega^2/(16\pi^2)} = \frac{16\pi}{A_b} $$
+      <span class="eq-num">(0.4)</span>
+    </div>
+    <p data-lang="zh">
+      由此在任意频段 $b$ 上，临界距离 $r_{c,b} = \sqrt{A_b / (16\pi)} \approx 0.1414\sqrt{A_b}$ 处严格满足直达能量与扩散混响能量的 $1:1$ 平衡：
+      $|H_{\text{dir}}(r_{c,b})|^2 = 1/r_{c,b}^2 = 16\pi/A_b = |H_{\text{diff},b}|^2$。
+      对于互不相关的多条声学路径，能量（$|H|^2$）线性叠加，而各路径的时域滤波器增益始终按声压振幅 $\sqrt{|H|^2}$ 施加。
+    </p>
+    <p data-lang="en">
+      This calibration guarantees exact $1:1$ direct-to-diffuse energy balance at the room's critical distance $r_{c,b} = \sqrt{A_b / (16\pi)} \approx 0.1414\sqrt{A_b}$ in every octave band:
+      $|H_{\text{dir}}(r_{c,b})|^2 = 1/r_{c,b}^2 = 16\pi/A_b = |H_{\text{diff},b}|^2$.
+      Uncorrelated paths sum linearly in energy ($|H|^2$), while time-domain tap weights always act on pressure amplitude $\sqrt{|H|^2}$.
+    </p>
+
+    <!-- 0.3 Filterbank & Fractional Delay -->
+    <h3 id="f-split">
+      <span data-lang="zh">0.3 零块延迟 6 频段全通补偿滤波器组（<code>Lr4Split</code>）与 4 点三次 Lagrange 分数延迟</span>
+      <span data-lang="en">0.3 Zero-Latency 6-Band Filterbank (<code>Lr4Split</code>) &amp; Cubic Lagrange Fractional Delay</span>
+    </h3>
+    <p data-lang="zh">
+      房间材质吸声 $\alpha_b$、散射 $s_b$ 与空气吸收 $m_b$ 均按 6 个标准倍频程 $f_c = [125, 250, 500, 1000, 2000, 4000]\;\text{Hz}$ 定义，相邻频段的 5 个几何中点分频频率为
+      $e_j = \sqrt{f_{c,j}\,f_{c,j+1}} \approx [176.8, 353.6, 707.1, 1414.2, 2828.4]\;\text{Hz}$。
+      为在流式实时音频中实现<strong>零块缓冲延迟</strong>（区别于离线精度基准 4096 点 STFT 掩码的 $N/2 = 42.7\;\text{ms}$ 延迟），RART 采用 4 阶 Linkwitz–Riley（LR-4）二分树 <a class="cite" href="#ref-12">[12]</a>：
+      每级由两个相同的 2 阶 Butterworth 节（$Q = 1/\sqrt{2}$）串联而成，在分频点 $e_j$ 处每支恰好 $-6.02\;\text{dB}$、带外斜率 $-24\;\text{dB/oct}$，且单级低通与高通之和构成幅频恒为 1 的全通网络 $\mathrm{AP}(e_j) = \mathrm{LP}_4(e_j) + \mathrm{HP}_4(e_j)$。
+    </p>
+    <p data-lang="en">
+      Material absorption $\alpha_b$, scattering $s_b$, and air attenuation $m_b$ live on 6 standard octave bands $f_c = [125, 250, 500, 1000, 2000, 4000]\;\text{Hz}$, with 5 geometric crossover edges
+      $e_j = \sqrt{f_{c,j}\,f_{c,j+1}} \approx [176.8, 353.6, 707.1, 1414.2, 2828.4]\;\text{Hz}$.
+      To achieve <strong>zero block-buffering latency</strong> in real-time audio (unlike the offline 4096-point STFT reference with $N/2 = 42.7\;\text{ms}$ framing latency), RART uses a 4th-order Linkwitz–Riley (LR-4) crossover tree <a class="cite" href="#ref-12">[12]</a>.
+      Each crossover cascades two identical 2nd-order Butterworth sections ($Q = 1/\sqrt{2}$), giving $-6.02\;\text{dB}$ per branch at $e_j$, $-24\;\text{dB/oct}$ roll-off, and an exact all-pass sum $\mathrm{AP}(e_j) = \mathrm{LP}_4(e_j) + \mathrm{HP}_4(e_j)$ with $|\mathrm{AP}(e_j)| \equiv 1$.
+    </p>
+    <p data-lang="zh">
+      在多级级联树中，朴素划分会导致低频带与经过高段全通相移的高频带叠加时产生高达 $-4.43\;\text{dB}$ 的幅度凹陷。RART 在每条低频支路尾部补齐高段全通补偿链（共 42 个二阶节/样本/通道）：
+    </p>
+    <p data-lang="en">
+      In a naive cascaded tree, lower bands sum out of phase with upper bands that pass through additional crossovers, creating up to a $-4.43\;\text{dB}$ magnitude dip around 250–500 Hz. RART appends a matching all-pass phase-compensation chain to each lower band (42 biquads/sample/channel total):
+    </p>
+    <div class="eq-block">
+      $$ B_i(z) = \left(\prod_{j=0}^{i-1}\mathrm{HP}_4(e_j)\right)\mathrm{LP}_4(e_i)\left(\prod_{k=i+1}^{4}\mathrm{AP}(e_k)\right)\;\;(0 \le i \le 4), \qquad B_5(z) = \prod_{j=0}^{4}\mathrm{HP}_4(e_j) $$
+      $$ \sum_{i=0}^{5} B_i(z) = \prod_{j=0}^{4}\mathrm{AP}(e_j) \implies \left|\sum_{i=0}^{5} B_i(e^{j\omega})\right| \equiv 1\;\;(\text{measured ripple} &lt; 0.05\;\text{dB}) $$
+      <span class="eq-num">(0.5)</span>
+    </div>
+    <p data-lang="zh">
+      分带后的 6 条信号各自写入一个共享环形历史缓冲（6 个环供所有直达、镜面与散射抽头复用，避免为每条反射复制历史缓冲）。
+      对任意连续延迟 $d = \tau f_s = i + f$（$i = \lfloor d \rfloor \ge 1,\; f \in [0,1)$），采用严格的因果 <strong>4 点三次 Lagrange 插值</strong>，消除 2 点线性插值在高频造成的 $-3$ 至 $-16\;\text{dB}$ 衰减：
+    </p>
+    <p data-lang="en">
+      Each of the 6 band signals feeds one shared circular history buffer reused by all direct, specular, and diffuse taps.
+      For any continuous delay $d = \tau f_s = i + f$ ($i = \lfloor d \rfloor \ge 1,\; f \in [0,1)$), RART evaluates a strictly causal <strong>4-point cubic Lagrange interpolator</strong>, eliminating the $-3$ to $-16\;\text{dB}$ high-frequency droop of 2-point linear interpolation:
+    </p>
+    <div class="eq-block">
+      $$ y[k] = w_{-1}\,x[k-i+1] + w_0\,x[k-i] + w_1\,x[k-i-1] + w_2\,x[k-i-2] $$
+      $$ w_{-1} = -\frac{f(f-1)(f-2)}{6},\quad w_0 = \frac{(f+1)(f-1)(f-2)}{2},\quad w_1 = -\frac{(f+1)f(f-2)}{2},\quad w_2 = \frac{(f+1)f(f-1)}{6} $$
+      <span class="eq-num">(0.6)</span>
+    </div>
+
+    <!-- 0.4 Schroeder Crossover -->
+    <h3 id="f-fx">
+      <span data-lang="zh">0.4 Schroeder 频率（$f_x$）与 2 阶 Butterworth 功率互补分频</span>
+      <span data-lang="en">0.4 Schroeder Frequency ($f_x$) &amp; 2nd-Order Butterworth Power-Complementary Crossover</span>
+    </h3>
+    <p data-lang="zh">
+      房间声场存在从离散驻波（波动区）到统计叠加（几何区）的过渡边界，由 Schroeder 频率 $f_s$ 与带表面修正项的 Neumann 边界 Weyl 模态计数共同界定 <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-8">[8]</a>：
+    </p>
+    <p data-lang="en">
+      Room acoustics transitions from discrete standing waves to dense statistical overlap across the Schroeder frequency $f_s$ and the Neumann-boundary Weyl modal count (including the surface correction term, without which mode density is underestimated by $>30\%$ at 250 Hz) <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-8">[8]</a>:
+    </p>
+    <div class="eq-block">
+      $$ f_s = 2000\sqrt{\frac{T_{60}}{V}}\;\;[\text{Hz}], \qquad N(f) \approx \frac{4\pi V}{3}\left(\frac{f}{c}\right)^{3} + \frac{\pi S}{4}\left(\frac{f}{c}\right)^{2}, \qquad N_{\text{oct}}(f) = N\!\left(f\sqrt{2}\right) - N\!\left(f/\sqrt{2}\right) $$
+      <span class="eq-num">(0.7)</span>
+    </div>
+    <p data-lang="zh">
+      RART 选择满足 $b \ge f_s$ 且 $N_{\text{oct}}(b) \ge 10$ 的最低标准倍频程 $b \in \{63, 125, 250, 500, 1000, 2000\}\;\text{Hz}$ 作为混合分频点 $f_x$；若 $f_s &lt; 63\;\text{Hz}$（如大型音乐厅与礼堂），连最低倍频程也已处于统计场，自动旁路模态路而全频段采用几何 + ART/FDN 渲染。
+    </p>
+    <p data-lang="en">
+      The automatic crossover frequency $f_x$ is chosen as the lowest standard octave band $b \in \{63, 125, 250, 500, 1000, 2000\}\;\text{Hz}$ satisfying $b \ge f_s$ and $N_{\text{oct}}(b) \ge 10$. When $f_s &lt; 63\;\text{Hz}$ (large concert halls and auditoriums), even the lowest band is statistically dense, so the modal path is bypassed and the geometric + ART/FDN pipeline spans the entire spectrum.
+    </p>
+    <div class="note ok">
+      <div data-lang="zh">
+        <strong>为什么 $f_x$ 分频必须使用 2 阶 Butterworth 而非 LR-4？</strong>
+        低频模态路与高频几何路是对同一物理声场的两种独立近似，二者在 $f_x$ 处幅值可比但<strong>相位任意</strong>。
+        LR-4 是<em>幅度互补</em>（$|H_{\text{LP}}+H_{\text{HP}}|=1$，交叉点各 $-6\;\text{dB}$），对不相干信号会产生 $-3\;\text{dB}$ 功率凹陷；
+        而 2 阶 Butterworth 对（$Q=1/\sqrt{2}$，交叉点各 $-3.01\;\text{dB}$、相差 $90^\circ$）严格满足<strong>功率互补</strong>：
+        $$ |H_{\text{LP2}}(e^{j\omega})|^2 + |H_{\text{HP2}}(e^{j\omega})|^2 \equiv 1 $$
+        使交叉点处总功率恒等于 $0.5\,P_{\text{modal}} + 0.5\,P_{\text{geo}}$，与两路相对相位无关。
+      </div>
+      <div data-lang="en">
+        <strong>Why Butterworth-2 (Not LR-4) at $f_x$?</strong>
+        The modal sum and geometric/FDN sum are independent approximations of the same physical field with <strong>arbitrary relative phase</strong> near $f_x$.
+        LR-4 is <em>amplitude-complementary</em> ($-6\;\text{dB}$ per branch), which yields a $-3\;\text{dB}$ power dip for uncorrelated signals.
+        A 2nd-order Butterworth pair ($Q=1/\sqrt{2}$, $-3.01\;\text{dB}$ each with $90^\circ$ phase quadrature) is strictly <strong>power-complementary</strong>:
+        $$ |H_{\text{LP2}}(e^{j\omega})|^2 + |H_{\text{HP2}}(e^{j\omega})|^2 \equiv 1 $$
+        guaranteeing constant combined power $0.5\,P_{\text{modal}} + 0.5\,P_{\text{geo}}$ at $f_x$ regardless of relative phase.
+      </div>
+    </div>
+
+    <!-- 0.5 Directional HRTF -->
+    <h3 id="f-hrtf">
+      <span data-lang="zh">0.5 逐路方向性 HRTF 双耳化、窗控 Sinc 分数延迟与耳间相干度控制</span>
+      <span data-lang="en">0.5 Per-Path Directional HRTF Binauralization, Windowed-Sinc ITD &amp; Coherence Control</span>
+    </h3>
+    <p data-lang="zh">
+      将所有早期反射混成单声道再经单一方向 HRTF 会破坏耳间时间差与强度差（ITD/ILD），造成“声像糊在头内”。
+      RART 保留<strong>逐路空间总线</strong>：每条方向性路径将世界坐标系下的到达方向 $\hat{\mathbf{d}}_{\text{world}}$（由听点指向声源/镜像源）经实时头部姿态单位四元数 $\mathbf{q}$ 旋转至头坐标系：
+    </p>
+    <p data-lang="en">
+      Summing early reflections into a mono bus before applying a single HRTF collapses interaural cues and causes in-head localization.
+      RART maintains <strong>per-path spatial buses</strong>: each directional path transforms its world-frame arrival unit vector $\hat{\mathbf{d}}_{\text{world}}$ (pointing from listener to source or image source) into head coordinates via the real-time head-orientation unit quaternion $\mathbf{q}$:
+    </p>
+    <div class="eq-block">
+      $$ \hat{\mathbf{d}}_{\text{head}} = \mathbf{q}^{-1} \cdot \hat{\mathbf{d}}_{\text{world}} $$
+      <span class="eq-num">(0.8)</span>
+    </div>
+    <ul class="ul-clean" data-lang="zh">
+      <li><strong>去 ITD 对齐插值与 $O(1)$ 球面索引</strong>：离线烘焙的 HRIR 表将各方向脉冲响应剥离耳间延迟（残余延迟 $d_L, d_R$ 独立存储），避免直接插值引发的高频梳状滤波。运行时在 $72\times 36$ 球面经纬网格上 $O(1)$ 检索 $k=4$ 近邻并按球面角距离倒数加权（命中实测点 $\theta &lt; 10^{-4}\;\text{rad}$ 时直接精确返回，保护耳廓陷波特征）。</li>
+      <li><strong>Hann 窗控 Sinc 分数延迟重建</strong>：对插值后的双耳 HRIR 施加连续子采样延迟 $d = i + f$，核函数为 $h[n] \propto \operatorname{sinc}(n-f)\cdot\tfrac{1}{2}\!\left(1+\cos\tfrac{\pi(n-f)}{M}\right)$（$|n-f|\le M$，归一化使 $\sum h[n]=1$），再送入分区 overlap-save FFT 卷积器。</li>
+      <li><strong>阈值刷新与转头防尖刺</strong>：头动角位移超过 <code>ir_update_deg</code>（默认 $2^\circ$）时触发无缝交叉淡变；直达路径永远立即刷新，早期路径按角度误差最大优先、每块分摊限流（默认最多 4 条/块），保持稳态与转头全程零堆分配。</li>
+      <li><strong>扩散场 HRIR 与耳间相干度（IACC）混合</strong>：无单一方向的低频模态路（Path 4）与晚期混响（Path 6）采用全方向球面平均的<strong>扩散场 HRIR</strong>。对晚期正交双通道输出 $(L_0, L_1)$，按目标相干系数 $c \in [0, 1]$（默认 $c = 0.3$）执行功率守恒混合：</li>
+    </ul>
+    <ul class="ul-clean" data-lang="en">
+      <li><strong>ITD-Stripped Interpolation &amp; $O(1)$ Spherical Grid</strong>: Pre-baked HRIR tables store time-aligned impulse taps separately from per-ear residual delays $(d_L, d_R)$, preventing high-frequency comb filtering during interpolation. A $72\times 36$ spherical grid provides $O(1)$ $k=4$ nearest-neighbor lookup with inverse-angle weights (snapping directly to exact measured directions within $\theta &lt; 10^{-4}\;\text{rad}$ to preserve pinna notches).</li>
+      <li><strong>Hann-Windowed Sinc Fractional Delay</strong>: Continuous sub-sample ear delays $d = i + f$ are reconstructed via $h[n] \propto \operatorname{sinc}(n-f)\cdot\tfrac{1}{2}\!\left(1+\cos\tfrac{\pi(n-f)}{M}\right)$ for $|n-f|\le M$ (DC-normalized to $\sum h[n]=1$) before partitioned overlap-save FFT convolution.</li>
+      <li><strong>Hysteresis &amp; Amortized Head-Tracking</strong>: HRIR crossfades trigger only when angular displacement exceeds <code>ir_update_deg</code> (default $2^\circ$). The direct path always updates immediately; early reflections update in priority order of largest angular error (default budget 4 paths/block) with strictly zero heap allocations.</li>
+      <li><strong>Diffuse-Field HRIR &amp; Interaural Coherence Control</strong>: Non-directional standing waves (Path 4) and late reverberation (Path 6) use the spherically averaged <strong>diffuse-field HRIR</strong>. The two orthogonal late FDN outputs $(L_0, L_1)$ are blended with coherence parameter $c \in [0,1]$ (default $c=0.3$) before diffuse HRIR convolution:</li>
+    </ul>
+    <div class="eq-block">
+      $$ u_L[n] = L_0[n], \qquad u_R[n] = c\,L_0[n] + \sqrt{1 - c^2}\,L_1[n] \qquad \left(c^2 + \big(\sqrt{1-c^2}\big)^2 \equiv 1\right) $$
+      <span class="eq-num">(0.9)</span>
+    </div>
+  </section>
+
+  <!-- ═════════════════════ PATH 1: DIRECT SOUND ═════════════════════ -->
+  <section id="path1">
+    <div class="path-head">
+      <span class="path-tag t-cyan">PATH 01 · DIRECT SOUND</span>
+      <span class="path-role">Spherical Spreading · Air Attenuation · Source Directivity · ITDG Zero-Anchor</span>
+    </div>
+    <h2 data-lang="zh">通路一 · 直达声（Direct Sound）</h2>
+    <h2 data-lang="en">Path 1 · Direct Sound</h2>
+
+    <p data-lang="zh">
+      设声源位于 $\mathbf{x}_s$、听者位于 $\mathbf{x}_r$，直达传播距离为 $r = \|\mathbf{x}_s - \mathbf{x}_r\|_2$，物理直达传播时间为 $\tau_{\text{dir}} = r / c$。
+      在 1 m 自由场声压参考口径下，直达声在每个倍频程 $b \in \{0,\dots,5\}$ 的声压振幅增益为 <a class="cite" href="#ref-9">[9]</a><a class="cite" href="#ref-14">[14]</a>：
+    </p>
+    <p data-lang="en">
+      Given source position $\mathbf{x}_s$ and listener position $\mathbf{x}_r$, the direct propagation distance is $r = \|\mathbf{x}_s - \mathbf{x}_r\|_2$ with acoustic flight time $\tau_{\text{dir}} = r / c$.
+      Under the 1 m free-field reference pressure convention, the per-band pressure amplitude gain for band $b \in \{0,\dots,5\}$ is <a class="cite" href="#ref-9">[9]</a><a class="cite" href="#ref-14">[14]</a>:
+    </p>
+    <div class="eq-block">
+      $$ g_{\text{dir},b} = \frac{g_{\text{src}}}{r}\; D_{\text{src},b}\!\left(\hat{\mathbf{u}}_{\text{emit}},\,\hat{\mathbf{a}}\right)\;\exp\!\left(-\frac{1}{2}\,m_b\,r\right), \qquad \hat{\mathbf{u}}_{\text{emit}} = \frac{\mathbf{x}_r - \mathbf{x}_s}{r}, \qquad g_{\text{src}} = 10^{G_{\text{dB}}/20} $$
+      <span class="eq-num">(1.1)</span>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h4 data-lang="zh">发射方向 vs 到达方向</h4>
+        <h4 data-lang="en">Emission Vector vs. Arrival Vector</h4>
+        <p class="small" data-lang="zh">
+          声源指向性 $D_{\text{src},b}$ 按<strong>发射方向</strong> $\hat{\mathbf{u}}_{\text{emit}} = (\mathbf{x}_r - \mathbf{x}_s)/r$ 相对声源朝向 $\hat{\mathbf{a}}$ 转换到局部方位/俯仰角并双线性插值（全向源恒为 $1$）；
+          而方向性 HRTF 查询使用相反的<strong>到达方向</strong> $\hat{\mathbf{d}}_{\text{dir}} = (\mathbf{x}_s - \mathbf{x}_r)/r = -\hat{\mathbf{u}}_{\text{emit}}$（听点指向声源）。
+        </p>
+        <p class="small" data-lang="en">
+          Source directivity $D_{\text{src},b}$ is queried along the <strong>emission direction</strong> $\hat{\mathbf{u}}_{\text{emit}} = (\mathbf{x}_r - \mathbf{x}_s)/r$ relative to source aim $\hat{\mathbf{a}}$ via bilinear interpolation on the azimuth–elevation grid (unity for omnidirectional sources).
+          Directional HRTF lookup uses the opposite <strong>arrival direction</strong> $\hat{\mathbf{d}}_{\text{dir}} = (\mathbf{x}_s - \mathbf{x}_r)/r = -\hat{\mathbf{u}}_{\text{emit}}$ (listener $\to$ source).
+        </p>
+      </div>
+      <div class="card card-good">
+        <h4 data-lang="zh">ITDG 零延迟锚定（<code>delay = 0</code>）</h4>
+        <h4 data-lang="en">ITDG Zero-Delay Anchoring (<code>delay = 0</code>)</h4>
+        <p class="small" data-lang="zh">
+          在实时交互听音中，若把直达声延迟设为绝对传播时间 $r/c$，大厅内 15 m 听距会凭空引入 $44\;\text{ms}$ 的端到端操作延迟。
+          RART 将直达声统一锚定在相对延迟 $\tau_0 = 0$，同时从所有早期反射中扣除同一个 $\tau_{\text{dir}} = r/c$，既保证零自由飞行延迟，又严格保留初始时间延迟间隙（ITDG）与先达效应定位精度。
+        </p>
+        <p class="small" data-lang="en">
+          Delaying the direct sound by its absolute flight time $r/c$ would inject $44\;\text{ms}$ of latency at a 15 m hall distance.
+          RART anchors the direct tap at relative delay $\tau_0 = 0$ and subtracts $\tau_{\text{dir}} = r/c$ uniformly from every early reflection, achieving zero artificial flight latency while preserving exact Initial Time Delay Gaps (ITDG) and precedence-effect localization.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════ PATH 2: EARLY SPECULAR ═════════════════════ -->
+  <section id="path2">
+    <div class="path-head">
+      <span class="path-tag t-amber">PATH 02 · EARLY SPECULAR REFLECTIONS</span>
+      <span class="path-role">Coplanar Plane Groups · Image Source Method · Angular Impedance · Edge Diffraction</span>
+    </div>
+    <h2 data-lang="zh">通路二 · 早期镜面反射（Early Specular Reflections）</h2>
+    <h2 data-lang="en">Path 2 · Early Specular Reflections</h2>
+
+    <h3>
+      <span data-lang="zh">2.1 共面平面分组与镜像源法（ISM）</span>
+      <span data-lang="en">2.1 Coplanar Plane Grouping &amp; Image Source Method (ISM)</span>
+    </h3>
+    <p data-lang="zh">
+      直接对原始三角网格逐面求镜像会在共享边处造成反射重复计数与数值双峰。
+      RART 先用并查集（Union-Find）将法向一致（$\hat{\mathbf{n}}_i \cdot \hat{\mathbf{n}}_j \ge \cos\Delta\theta$，默认 $0.5^\circ$）且平面偏移在容差内（$\Delta o = 1\;\text{mm}$）的三角形归并成平面组 $G$（面积加权平面方程 $\hat{\mathbf{n}}\cdot\mathbf{x} = o$）。
+      特别地，法向比较<strong>绝不取绝对值</strong>，以防薄板正反两面被误合并而抵消法向。
+    </p>
+    <p data-lang="en">
+      Running image sources on raw triangles causes duplicate reflections along shared interior edges and split-peak artifacts from floating-point normal jitter.
+      RART first clusters triangles via Union-Find into coplanar plane groups $G$ (area-weighted plane equation $\hat{\mathbf{n}}\cdot\mathbf{x} = o$) when oriented normals satisfy $\hat{\mathbf{n}}_i \cdot \hat{\mathbf{n}}_j \ge \cos\Delta\theta$ (default $0.5^\circ$) and plane offsets agree within $\Delta o = 1\;\text{mm}$.
+      Crucially, the normal dot product is <strong>signed</strong> (never $|\cdot|$), preventing opposing faces of thin panels from collapsing into a degenerate zero-normal group.
+    </p>
+    <p data-lang="zh">
+      对每个平面组 $G$（或高阶反射链 $P_1 \to \dots \to P_K$）<a class="cite" href="#ref-1">[1]</a><a class="cite" href="#ref-2">[2]</a>：
+    </p>
+    <p data-lang="en">
+      For each plane group $G$ (and recursively for multi-order reflection chains $P_1 \to \dots \to P_K$) <a class="cite" href="#ref-1">[1]</a><a class="cite" href="#ref-2">[2]</a>:
+    </p>
+    <div class="eq-block">
+      $$ s = \hat{\mathbf{n}}\cdot\mathbf{x}_s - o, \quad r_\perp = \hat{\mathbf{n}}\cdot\mathbf{x}_r - o \quad (s\cdot r_\perp &gt; 0), \qquad \mathbf{x}_s' = \mathbf{x}_s - 2s\,\hat{\mathbf{n}} $$
+      $$ \mathbf{x}_p = \mathbf{x}_s' + t\,(\mathbf{x}_r - \mathbf{x}_s'), \qquad t = \frac{o - \hat{\mathbf{n}}\cdot\mathbf{x}_s'}{\hat{\mathbf{n}}\cdot(\mathbf{x}_r - \mathbf{x}_s')} \in (0, 1) $$
+      <span class="eq-num">(2.1)</span>
+    </div>
+    <p data-lang="zh">
+      随后执行三项几何验证：(1) 反射点 $\mathbf{x}_p$ 必须落在组内某三角形 $T \in G$ 中，并<strong>按命中三角形本身取材质</strong>（防止多材质墙面被主材质覆盖）；(2) 使用 BVH 加速结构对入射段 $\mathbf{x}_s \to \mathbf{x}_p$ 与反射段 $\mathbf{x}_p \to \mathbf{x}_r$ 做双段遮挡检测；(3) 总路径延迟 $(d_1+d_2)/c \le \tau_{\max}$（默认 $80\;\text{ms}$）。
+    </p>
+    <p data-lang="en">
+      Three geometric checks validate each candidate: (1) $\mathbf{x}_p$ must lie inside a constituent triangle $T \in G$, fetching the material of that <strong>exact hit triangle</strong> (critical for multi-material walls); (2) a BVH ray occluder tests both segments $\mathbf{x}_s \to \mathbf{x}_p$ and $\mathbf{x}_p \to \mathbf{x}_r$ for obstruction; and (3) total arrival time satisfies $(d_1 + d_2)/c \le \tau_{\max}$ (default $80\;\text{ms}$).
+    </p>
+
+    <h3>
+      <span data-lang="zh">2.2 角度相关吸声、镜面反射系数与相对 ITDG 延迟</span>
+      <span data-lang="en">2.2 Angle-Dependent Absorption, Specular Coefficient &amp; ITDG Alignment</span>
+    </h3>
+    <p data-lang="zh">
+      早期镜面反射具有确定的入射角 $\theta = \arccos|\hat{\mathbf{u}}_{\text{inc}}\cdot\hat{\mathbf{n}}|$，且侧墙反射多为掠入射。
+      若材质提供实测逐角度吸声表 $\alpha_b(\theta)$，RART 直接线性插值；否则将随机入射吸声系数 $\alpha_{\text{rand},b} \le 0.78$ 经 Paris 积分公式反解为局部反应表面实阻抗比 $\zeta_b \ge 2$，再计算角度吸声（入射角夹限至 $80^\circ$ 以避免掠射奇异假象）<a class="cite" href="#ref-8">[8]</a>：
+    </p>
+    <p data-lang="en">
+      Early specular taps strike boundaries at known incidence angles $\theta = \arccos|\hat{\mathbf{u}}_{\text{inc}}\cdot\hat{\mathbf{n}}|$, frequently near grazing on side walls.
+      When measured angle-dependent tables $\alpha_b(\theta)$ exist, RART interpolates them directly; otherwise, for $\alpha_{\text{rand},b} \le 0.78$, it inverts Paris's diffuse-incidence integral for a locally reacting real normalized impedance $\zeta_b \ge 2$ (clamping $\theta \le 80^\circ$ to avoid the unphysical $\alpha \to 0$ grazing limit) <a class="cite" href="#ref-8">[8]</a>:
+    </p>
+    <div class="eq-block">
+      $$ \alpha_{\text{rand}}(\zeta) = 2\int_{0}^{\pi/2}\alpha(\theta)\cos\theta\sin\theta\,\mathrm{d}\theta, \qquad R_{\text{abs}}(\theta) = \frac{\zeta\cos\theta - 1}{\zeta\cos\theta + 1}, \qquad \alpha_b(\theta) = 1 - |R_{\text{abs}}(\theta)|^2 $$
+      <span class="eq-num">(2.2)</span>
+    </div>
+    <p data-lang="zh">
+      扣除被散射掉的能量比例 $s_b$ 后，单次镜面反射的声压反射幅值为 $|R_{\text{spec},b}(\theta)| = \sqrt{(1 - \alpha_b(\theta))(1 - s_b)}$（$K$ 阶路径为逐跳连乘 $\prod_{j=1}^{K}\sqrt{(1-\alpha_{b,j}(\theta_j))(1-s_{b,j})}$）。
+      由于镜像源辐射球面波，其几何衰减因子严格为总路径长度的倒数 $1/(d_1 + d_2)$（而非面元散射口径的 $1/\sqrt{d_1 d_2}$）。结合声源指向性（按声源至反射点方向取值）与空气吸收，单条早期镜面抽头的增益与相对 ITDG 延迟为：
+    </p>
+    <p data-lang="en">
+      After deducting the scattered energy fraction $s_b$, the specular pressure reflection magnitude is $|R_{\text{spec},b}(\theta)| = \sqrt{(1-\alpha_b(\theta))(1-s_b)}$ (or $\prod_{j=1}^{K}\sqrt{(1-\alpha_{b,j}(\theta_j))(1-s_{b,j})}$ for $K$-th order paths).
+      Because an image source radiates a spherical wave, its geometric spreading factor is strictly $1/(d_1 + d_2)$ (never $1/\sqrt{d_1 d_2}$, which errs by $>10\;\text{dB}$ for asymmetric paths). Including source directivity (evaluated along source $\to$ reflection point) and air attenuation:
+    </p>
+    <div class="eq-block">
+      $$ g_{\text{early},b} = \frac{g_{\text{src}}}{d_1 + d_2}\;D_{\text{src},b}\!\left(\frac{\mathbf{x}_p - \mathbf{x}_s}{d_1},\,\hat{\mathbf{a}}\right)\;\sqrt{\big(1 - \alpha_b(\theta)\big)\big(1 - s_b\big)}\;\exp\!\left(-\frac{1}{2}\,m_b(d_1+d_2)\right) $$
+      $$ \Delta\tau_{\text{ITDG}} = \frac{d_1 + d_2 - r}{c} \ge 0, \qquad \hat{\mathbf{d}}_{\text{early}} = \frac{\mathbf{x}_p - \mathbf{x}_r}{d_2} $$
+      <span class="eq-num">(2.3)</span>
+    </div>
+
+    <div class="note warn">
+      <div data-lang="zh">
+        <strong>方向符号约定</strong>：几何声学中常以 $\hat{\mathbf{d}}_{\text{prop}} = (\mathbf{x}_r - \mathbf{x}_p)/d_2$ 表示声波传播方向（反射点 $\to$ 听点），
+        而双耳 HRTF 查询需要的是<strong>听点 $\to$ 镜像源/反射点</strong>方向 $\hat{\mathbf{d}}_{\text{early}} = (\mathbf{x}_p - \mathbf{x}_r)/d_2 = -\hat{\mathbf{d}}_{\text{prop}}$。
+        RART 在几何层与渲染层边界显式取反，杜绝左右声像镜像翻转。
+      </div>
+      <div data-lang="en">
+        <strong>Direction Sign Convention</strong>: Geometric path tracers store the wave propagation vector $\hat{\mathbf{d}}_{\text{prop}} = (\mathbf{x}_r - \mathbf{x}_p)/d_2$ (reflection point $\to$ listener),
+        whereas HRTF lookup requires the unit vector pointing <strong>from listener to mirror source / reflection point</strong>, $\hat{\mathbf{d}}_{\text{early}} = (\mathbf{x}_p - \mathbf{x}_r)/d_2 = -\hat{\mathbf{d}}_{\text{prop}}$.
+        RART enforces this explicit sign flip at the geometry-to-renderer boundary to prevent left/right image mirroring.
+      </div>
+    </div>
+
+    <h3>
+      <span data-lang="zh">2.3 可选边缘衍射扩展（UTD 与 BTM 二阶衍射）</span>
+      <span data-lang="en">2.3 Optional Edge Diffraction (UTD &amp; Second-Order BTM)</span>
+    </h3>
+    <p data-lang="zh">
+      对于存在障板、柱体或墙角遮挡的场景，RART 在 <code>render/diffraction.rs</code> 与 <code>render/double_diffraction.rs</code> 中实现了两套严谨的边缘衍射模型：
+      (1) <strong>一阶一致几何绕射理论（UTD）</strong><a class="cite" href="#ref-11">[11]</a>：引入球面波距离参数 $L = \frac{s\,r}{s+r}\sin^2\beta_0$ 与 Fresnel 过渡函数 $F(X) = 2j\sqrt{X}\,e^{jX}\int_{\sqrt{X}}^{\infty} e^{-jt^2}\,\mathrm{d}t$，并采用无奇点代换消除影界处 $\cot\theta \to \infty$ 与 $F(X)\to 0$ 的数值病态（刀口影界处精确给出 $-6.02\;\text{dB}$）；
+      (2) <strong>二阶平行棱 BTM / Svensson 二重积分</strong><a class="cite" href="#ref-10">[10]</a>：当第二条棱位于第一条棱的面平面内（如厚障板顶棱）时，级联 UTD 会结构性退化为零场，RART 采用沿两条棱的均匀二重积分求解完整相干传递函数：
+    </p>
+    <p data-lang="en">
+      For scenes with barriers, pillars, or occluded corners, RART provides two analytic edge-diffraction solvers in <code>render/diffraction.rs</code> and <code>render/double_diffraction.rs</code>:
+      (1) <strong>First-order Uniform Theory of Diffraction (UTD)</strong> <a class="cite" href="#ref-11">[11]</a> with spherical distance parameter $L = \frac{s\,r}{s+r}\sin^2\beta_0$, Fresnel transition function $F(X) = 2j\sqrt{X}\,e^{jX}\int_{\sqrt{X}}^{\infty} e^{-jt^2}\,\mathrm{d}t$, and a singularity-free reformulation of $\cot\theta\cdot F(kLa)$ at shadow boundaries (yielding exact $-6.02\;\text{dB}$ at a knife edge); and
+      (2) <strong>Second-order Biot–Tolstoy–Medwin / Svensson uniform double integral</strong> <a class="cite" href="#ref-10">[10]</a> for parallel edges, solving the structural zero-field breakdown of cascaded UTD when the second edge lies on the face plane of the first:
+    </p>
+    <div class="eq-block">
+      $$ F(X) = 2j\sqrt{X}\,e^{jX}\int_{\sqrt{X}}^{\infty} e^{-jt^2}\,\mathrm{d}t, \qquad G_2 = \frac{\nu^2}{16\pi^2}\,w\iint \frac{\beta_1\,\beta_2}{m\,d\,l}\,e^{-jk(m+d+l)}\,\mathrm{d}z_1\,\mathrm{d}z_2 \quad \left(\nu = \frac{\pi}{\theta_w}\right) $$
+      <span class="eq-num">(2.4)</span>
+    </div>
+  </section>
+
+  <!-- ═════════════════════ PATH 3: EARLY DIFFUSE ═════════════════════ -->
+  <section id="path3">
+    <div class="path-head">
+      <span class="path-tag t-amber">PATH 03 · EARLY DIFFUSE / SCATTERED</span>
+      <span class="path-role">ISO 17497-1 Energy Split · Cosine-Weighted Hemisphere Lobes · Decorrelation</span>
+    </div>
+    <h2 data-lang="zh">通路三 · 早期散射（Early Diffuse / Scattered Reflections）</h2>
+    <h2 data-lang="en">Path 3 · Early Diffuse / Scattered Reflections</h2>
+
+    <p data-lang="zh">
+      真实建筑表面并非理想镜面。按 ISO 17497-1 与 Vorländer 散射模型 <a class="cite" href="#ref-9">[9]</a><a class="cite" href="#ref-15">[15]</a>，表面散射系数 $s_b \in [0, 1]$ 定义为<strong>总反射能量中被非镜面漫反射掉的比例</strong>。
+      在反射点上，单位入射能量严格守恒地拆分为吸收、镜面反射与漫反射三部分：
+    </p>
+    <p data-lang="en">
+      Real architectural surfaces scatter acoustic waves away from the specular angle. Under ISO 17497-1 and Vorländer's scattering framework <a class="cite" href="#ref-9">[9]</a><a class="cite" href="#ref-15">[15]</a>, the scattering coefficient $s_b \in [0, 1]$ denotes the fraction of <strong>reflected energy</strong> redirected diffusely.
+      At every reflection point, unit incident energy partitions with strict conservation into absorbed, specular, and scattered components:
+    </p>
+    <div class="eq-block">
+      $$ \alpha_b(\theta) + \underbrace{\big(1 - \alpha_b(\theta)\big)\big(1 - s_b\big)}_{c_{s,b} \;=\; |R_{\text{spec},b}|^2} + \underbrace{\big(1 - \alpha_b(\theta)\big)\,s_b}_{c_{d,b} \;=\; E_{\text{scat},b}} = 1 \qquad \Longrightarrow \qquad c_{s,b} + c_{d,b} = 1 - \alpha_b(\theta) $$
+      <span class="eq-num">(3.1)</span>
+    </div>
+    <p data-lang="zh">
+      恒等式 $c_{s,b} + c_{d,b} = 1 - \alpha_b(\theta)$ 揭示了散射的核心物理性质：<strong>散射系数 $s_b$ 只重排反射方向的空间分布，绝不凭空增加或减少总吸声量</strong>。
+      若忽略镜面路径上的 $\sqrt{1 - s_b}$ 扣减，早期镜面会偏亮；若只扣减而不渲染散射分量，能量则会凭空丢失。
+    </p>
+    <p data-lang="en">
+      The identity $c_{s,b} + c_{d,b} = 1 - \alpha_b(\theta)$ encodes a fundamental physical principle: <strong>scattering $s_b$ redistributes reflected energy in angle without altering total absorption</strong>.
+      Omitting $\sqrt{1 - s_b}$ makes specular taps artificially bright; deducting it without synthesizing the diffuse component destroys acoustic energy.
+    </p>
+
+    <h3>
+      <span data-lang="zh">3.1 法向半球 Lambert 漫射子瓣合成与空间去相关</span>
+      <span data-lang="en">3.1 Cosine-Weighted Lambertian Lobe Synthesis &amp; Spatial Decorrelation</span>
+    </h3>
+    <p data-lang="zh">
+      为在早期声场中还原表面漫反射带来的表观声源宽度（ASW）与包围感，RART 的 <code>diffuse_taps</code> 将每个反射点视为沿表面法向 $\hat{\mathbf{n}}$ 辐射的 Lambert 点源，
+      以固定随机种子生成 $N_{\text{lobes}}$ 条可复现的余弦加权半球方向抽头（局部切向正交基 $\hat{\mathbf{t}}_1, \hat{\mathbf{t}}_2$；均匀随机数 $u, v \in [0,1)$）：
+    </p>
+    <p data-lang="en">
+      To capture the apparent source width (ASW) and spatial envelopment produced by diffuse early reflections, <code>diffuse_taps</code> treats each reflection point as a hemisphere Lambertian emitter oriented around surface normal $\hat{\mathbf{n}}$, spawning $N_{\text{lobes}}$ reproducible sub-taps using cosine-weighted sampling (with tangent basis $\hat{\mathbf{t}}_1, \hat{\mathbf{t}}_2$ and deterministic uniforms $u, v \in [0,1)$):
+    </p>
+    <div class="eq-block">
+      $$ z = \sqrt{u}, \qquad \rho = \sqrt{1 - z^2}, \qquad \phi = 2\pi v, \qquad \hat{\mathbf{d}}_{\text{out}} = z\,\hat{\mathbf{n}} + \rho\big(\cos\phi\,\hat{\mathbf{t}}_1 + \sin\phi\,\hat{\mathbf{t}}_2\big) $$
+      $$ g_{\text{diff},b}^{(l)} = \frac{1}{d_1 + d_2}\sqrt{\frac{\big(1 - \alpha_b(\theta)\big)\,s_b}{N_{\text{lobes}}}}, \qquad \hat{\mathbf{d}}_{\text{HRTF}}^{(l)} = -\hat{\mathbf{d}}_{\text{out}}, \qquad \sum_{l=1}^{N_{\text{lobes}}} \big(g_{\text{diff},b}^{(l)}\big)^2 = \frac{(1-\alpha_b(\theta))\,s_b}{(d_1+d_2)^2} $$
+      <span class="eq-num">(3.2)</span>
+    </div>
+    <p data-lang="zh">
+      所有子瓣与早期镜面共享同一套点源几何标度 $1/(d_1+d_2)$，保证总散射能量严格守恒；同时每条子瓣进入独立的 HRTF 方向总线，使宽带信号在双耳处呈现多方向非相干叠加，自然降低早期耳间相干性。在晚期统计层（通路五），散射能量亦通过漫射形状因子矩阵 $D_{mn}$ 持续参与房间能量再分配。
+    </p>
+    <p data-lang="en">
+      Sharing the point-source geometric factor $1/(d_1+d_2)$ with specular taps ensures exact energy accounting across $N_{\text{lobes}}$ sub-taps. Because each sub-tap feeds its own directional HRTF bus, broadband energy arrives from distributed angles across the hemisphere, naturally lowering early interaural coherence. In the late statistical layer (Path 5), scattered energy simultaneously drives the diffuse radiance transfer matrix $D_{mn}$.
+    </p>
+  </section>
+
+  <!-- ═════════════════════ PATH 4: MODAL FEM ═════════════════════ -->
+  <section id="path4">
+    <div class="path-head">
+      <span class="path-tag t-purple">PATH 04 · LOW-FREQUENCY MODAL (FEM)</span>
+      <span class="path-role">Helmholtz Eigenmodes · Biquad Resonator Bank · Pressure Normalization</span>
+    </div>
+    <h2 data-lang="zh">通路四 · 低频模态（Low-Frequency Modal Path）</h2>
+    <h2 data-lang="en">Path 4 · Low-Frequency Modal Path</h2>
+
+    <h3>
+      <span data-lang="zh">4.1 低于 $f_x$ 的 Helmholtz 特征值问题与壁面模态阻尼</span>
+      <span data-lang="en">4.1 Helmholtz Eigenproblem Below $f_x$ &amp; Boundary Modal Damping</span>
+    </h3>
+    <p data-lang="zh">
+      在 Schroeder 交叉频率 $f_x$ 以下，声波波长与房间尺度相当，几何射线近似失效，房间表现为离散声压驻波模态的叠加 <a class="cite" href="#ref-8">[8]</a>。
+      RART 在三维六面体网格上离散化齐次 Neumann 边界 Helmholtz 方程 $(\nabla^2 + k^2)\psi = 0$，求解广义对称特征问题得到固有频率 $f_n = \omega_n/(2\pi)$、节点振型 $\boldsymbol{\psi}_n$ 及质量范数 $M_n$：
+    </p>
+    <p data-lang="en">
+      Below the Schroeder crossover $f_x$, acoustic wavelengths are comparable to room dimensions and ray acoustics breaks down <a class="cite" href="#ref-8">[8]</a>.
+      RART discretizes the Neumann-boundary Helmholtz equation $(\nabla^2 + k^2)\psi = 0$ on a 3D hexahedral brick mesh, solving the symmetric generalized eigenproblem for eigenfrequencies $f_n = \omega_n/(2\pi)$, mode shapes $\boldsymbol{\psi}_n$, and modal mass norms $M_n$:
+    </p>
+    <div class="eq-block">
+      $$ \mathbf{K}\,\boldsymbol{\psi}_n = \omega_n^2\,\mathbf{M}\,\boldsymbol{\psi}_n, \qquad M_n = \boldsymbol{\psi}_n^\top \mathbf{M}\,\boldsymbol{\psi}_n $$
+      $$ \zeta_n = \frac{c}{16\pi f_n}\,\frac{\sum_i \alpha_i A_i \langle |\psi_n|^2 \rangle_i}{\int_V |\psi_n|^2\,\mathrm{d}V} $$
+      <span class="eq-num">(4.1)</span>
+    </div>
+    <p data-lang="zh">
+      上式中 $\langle|\psi_n|^2\rangle_i$ 通过双线性形函数在各壁面单元上精确积分。系数 $16\pi$ 与阻尼项 $2\zeta_n\omega_n$ 严格自洽：当声场趋于空间均匀的扩散极限时，$\sum_i \alpha_i A_i \langle|\psi_n|^2\rangle_i / \int_V |\psi_n|^2\,\mathrm{d}V \to A/V$，立即可得 $2\zeta_n\omega_n = \frac{c A}{4V}$，进而 $T_{60,n} = \frac{\ln(10^6)}{2\zeta_n\omega_n} = \frac{24\ln 10\,V}{c A}$，与 Sabine 公式完全一致。
+    </p>
+    <p data-lang="en">
+      Here $\langle|\psi_n|^2\rangle_i$ is integrated exactly over each boundary face using bilinear shape functions. The factor $16\pi$ is self-consistent with Sabine theory: in the diffuse limit of spatially uniform $|\psi_n|^2$, the ratio reduces to $A/V$, giving $2\zeta_n\omega_n = \frac{c A}{4V}$ and $T_{60,n} = \frac{\ln(10^6)}{2\zeta_n\omega_n} = \frac{24\ln 10\,V}{c A}$.
+    </p>
+
+    <h3>
+      <span data-lang="zh">4.2 精确模态残差、二阶谐振器映射与 <code>ModalDrive::Pressure</code> 归一化</span>
+      <span data-lang="en">4.2 Modal Residue, Biquad Mapping &amp; <code>ModalDrive::Pressure</code> Normalization</span>
+    </h3>
+    <p data-lang="zh">
+      将连续时间模态叠加传递函数按冲激不变法离散为并联二阶节（Direct Form II Transposed，采样周期 $T = 1/f_s$，振幅衰减率 $\sigma_n = \zeta_n\omega_n$，阻尼角频率 $\omega_{d,n} = \omega_n\sqrt{1-\zeta_n^2}$，极点半径 $r_n = e^{-\sigma_n T}$）：
+    </p>
+    <p data-lang="en">
+      The continuous-time modal transfer function is mapped via impulse invariance onto a bank of parallel Direct Form II Transposed biquad resonators ($T = 1/f_s$, decay rate $\sigma_n = \zeta_n\omega_n$, damped angular frequency $\omega_{d,n} = \omega_n\sqrt{1-\zeta_n^2}$, pole radius $r_n = e^{-\sigma_n T}$):
+    </p>
+    <div class="eq-block">
+      $$ H_{\text{modal}}(\omega) = \sum_{n:\, f_n \le 1.5 f_x} \frac{g_n}{(\omega_n^2 - \omega^2) + 2j\zeta_n\omega_n\omega} \;\;\longleftrightarrow\;\; H_n(z) = \frac{b_{1,n}}{1 + a_{1,n} z^{-1} + a_{2,n} z^{-2}} $$
+      $$ b_{1,n} = T\,g_n\,\frac{\sin(\omega_{d,n} T)}{\omega_{d,n}}, \qquad a_{1,n} = -2r_n\cos(\omega_{d,n} T), \qquad a_{2,n} = r_n^2 $$
+      <span class="eq-num">(4.2)</span>
+    </div>
+    <p data-lang="zh">
+      在有限元压力弱形式中，右端激励项对应体积<em>加速度</em> $\rho\,\mathrm{d}Q/\mathrm{d}t$，因此单位体积速度源（<code>ModalDrive::VolumeVelocity</code>，$Q=1$）需要额外的微分算子 $\times j\omega$ 与残差 $g_{Q,n} = \psi_n(\mathbf{x}_s)\psi_n(\mathbf{x}_r)/M_n$。
+      切换到 1 m 自由场声压参考口径（<code>ModalDrive::Pressure</code>）时，将传递函数除以 $P_{1\,\text{m}}(\omega) = j\omega/(4\pi)$，<strong>因子 $j\omega$ 精确约消</strong>并引入因子 $4\pi$：
+    </p>
+    <p data-lang="en">
+      In the pressure FEM weak form, the right-hand side represents volume <em>acceleration</em> $\rho\,\mathrm{d}Q/\mathrm{d}t$; hence a unit volume-velocity source (<code>ModalDrive::VolumeVelocity</code>, $Q=1$) applies a discrete differentiator ($\times j\omega$) with residue $g_{Q,n} = \psi_n(\mathbf{x}_s)\psi_n(\mathbf{x}_r)/M_n$.
+      Normalizing to the 1 m reference pressure $P_{1\,\text{m}}(\omega) = j\omega/(4\pi)$ (<code>ModalDrive::Pressure</code>) <strong>cancels $j\omega$ analytically</strong> and introduces $4\pi$:
+    </p>
+    <div class="eq-block">
+      $$ H_{p,\text{modal}}(\omega) = \frac{j\omega\,\sum_n \frac{\psi_n(\mathbf{x}_s)\psi_n(\mathbf{x}_r)/M_n}{(\omega_n^2-\omega^2)+2j\zeta_n\omega_n\omega}}{j\omega / (4\pi)} = \sum_n \frac{g_{p,n}}{(\omega_n^2-\omega^2)+2j\zeta_n\omega_n\omega}, \qquad g_{p,n} = \frac{4\pi\,\psi_n(\mathbf{x}_s)\,\psi_n(\mathbf{x}_r)}{M_n} $$
+      <span class="eq-num">(4.3)</span>
+    </div>
+    <p data-lang="zh">
+      输入波形直接驱动谐振器组（无 $+6\;\text{dB/oct}$ 微分器失真），输出随后通过 $f_x$ 处的 2 阶 Butterworth 低通滤波器，并经<strong>扩散场 HRIR</strong> 卷积送入双耳——因为低频驻波场缺乏单一到达方向，不随头部偏航刚性旋转。
+    </p>
+    <p data-lang="en">
+      The dry audio signal drives the parallel biquad bank directly (no $+6\;\text{dB/oct}$ differentiator tilt), passes through the 2nd-order Butterworth low-pass at $f_x$, and is convolved with the <strong>diffuse-field HRIR</strong>—since standing waves lack a single incident direction and do not rotate rigidly with head yaw.
+    </p>
+
+    <div class="note bad">
+      <div data-lang="zh">
+        <strong>架构红线：绝不将 MoD-ART 能量包络极点喂入声压谐振器</strong>。
+        MoD-ART 求出的极点 $z_k$ 属于<em>声能量包络</em>传递算子（通常为正实极点 $\arg(z_k)=0$，运行于 $\sim 2\;\text{kHz}$ 能量包络采样率），描述的是倍频程能量的指数衰减规律，<strong>绝非</strong>声压驻波本征频率。
+        若将其误喂入二阶声压谐振器，会导致三项物理错误：(1) 物理范畴错配（把能量衰减率变成 $Q\approx 2000$ 的尖锐正弦振铃）；(2) 衰减时间减半（振幅衰减 $e^{-\sigma t}$ 平方后能量按 $e^{-2\sigma t}$ 衰减）；(3) 谐振频率无物理依据。
+        因此，RART 仅在声学产物包含独立 <code>fem_modes</code> 声压本征模态段时激活通路四。
+      </div>
+      <div data-lang="en">
+        <strong>Architectural Invariant: Never Feed MoD-ART Energy-Envelope Poles into Pressure Resonators</strong>.
+        MoD-ART eigenvalues $z_k$ govern the <em>energy-envelope</em> radiance transfer operator (typically real positive $\arg(z_k)=0$ at an echogram rate of $\sim 2\;\text{kHz}$); they are <strong>not</strong> acoustic pressure eigenfrequencies.
+        Feeding them into pressure biquads commits three physical errors: (1) category mismatch (turning smooth energy decay into ultra-sharp $Q\approx 2000$ sinusoidal ringing); (2) halving $T_{60}$ (pressure decay $e^{-\sigma t}$ squares to $e^{-2\sigma t}$ in energy); and (3) fabricated modal frequencies.
+        Consequently, Path 4 activates only when genuine FEM pressure eigenmodes (<code>fem_modes</code>) are baked into the room bundle.
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════ PATH 5: ART & MoD-ART ═════════════════════ -->
+  <section id="path5">
+    <div class="path-head">
+      <span class="path-tag t-green">PATH 05 · LATE POLE TAIL (ART &amp; MoD-ART)</span>
+      <span class="path-role">Radiance Form Factors D/S · Delay-Line SSM · Schroeder EDC · Power Conservation</span>
+    </div>
+    <h2 data-lang="zh">通路五 · 晚期极点尾：ART 与 MoD-ART（Late Pole Tail）</h2>
+    <h2 data-lang="en">Path 5 · Late Pole Tail — ART &amp; MoD-ART</h2>
+
+    <h3>
+      <span data-lang="zh">5.1 声学辐射度传递（ART）形状因子与分频段能量转移核</span>
+      <span data-lang="en">5.1 Acoustic Radiance Transfer (ART) Form Factors &amp; Band Kernels</span>
+    </h3>
+    <p data-lang="zh">
+      不同于假设吸声均匀分布的扩散场公式，声学辐射度传递（ART）<a class="cite" href="#ref-4">[4]</a> 将房间边界离散为 $N_p$ 个面片（patches），并在可见面片对 $(i,j)$ 构成的“路径空间”上建模多次反射的能量流动。
+      对每片表面的采样点向法向半球发射余弦加权与镜面追踪射线，积分得到仅依赖几何的列归一化漫射形状因子矩阵 $D_{mn}$、镜面形状因子矩阵 $S_{mn}$、路径平均长度 $L_n$、传播延迟 $\tau_n = L_n/c$ 以及光学扩展量（étendue）$\mathcal{E}_n = \frac{\pi A_i}{N_{\text{rays}} N_{\text{pts},i}}\sum\cos\theta_{ij}$。
+    </p>
+    <p data-lang="en">
+      Unlike diffuse-field formulas that smear absorption uniformly across all walls, Acoustic Radiance Transfer (ART) <a class="cite" href="#ref-4">[4]</a> discretizes the room boundary into $N_p$ surface patches and tracks multi-bounce energy transport in the space of visible patch-to-patch paths $(i, j)$.
+      Hemisphere Monte Carlo ray integration yields purely geometric, column-normalized diffuse ($D_{mn}$) and specular ($S_{mn}$) form-factor matrices, mean path lengths $L_n$, propagation delays $\tau_n = L_n/c$, and path étendues $\mathcal{E}_n = \frac{\pi A_i}{N_{\text{rays}} N_{\text{pts},i}}\sum\cos\theta_{ij}$.
+    </p>
+    <p data-lang="zh">
+      在每个倍频程 $b$ 上，将出发面片 $p$ 的吸声系数 $\alpha_{p,b}$、散射系数 $s_{p,b}$ 与沿路径 $L_n$ 的 ISO 9613-1 空气吸收合成完整能量转移核 $v_{mn}(f_b)$：
+    </p>
+    <p data-lang="en">
+      For each octave band $b$, combining the departing patch $p$'s absorption $\alpha_{p,b}$ and scattering $s_{p,b}$ with ISO 9613-1 air attenuation along path $L_n$ forms the per-band energy transfer kernel $v_{mn}(f_b)$:
+    </p>
+    <div class="eq-block">
+      $$ v_{mn}(f_b) = \Big[\,s_{p,b}\big(1 - \alpha_{p,b}\big)\,D_{mn} + \big(1 - s_{p,b}\big)\big(1 - \alpha_{p,b}\big)\,S_{mn}\,\Big]\cdot 10^{-\mathrm{dB}(f_b)\,L_n / 10} $$
+      <span class="eq-num">(5.1)</span>
+    </div>
+
+    <h3>
+      <span data-lang="zh">5.2 延迟线状态空间（SSM）、MoD-ART 极点与 Schroeder EDC 拟合</span>
+      <span data-lang="en">5.2 Delay-Line State Space (SSM), MoD-ART Eigenvalues &amp; Schroeder EDC</span>
+    </h3>
+    <p data-lang="zh">
+      能量转移核 $v(f_b)$ 仅描述单次反射的能量交换，不同路径的物理飞行时间 $\tau_i = L_i/c$ 并不相等。
+      MoD-ART（Modal Decomposition of ART）<a class="cite" href="#ref-5">[5]</a> 在包络采样率 $f_{s,\text{echo}}$ 下将每条路径延迟量化为整数抽头 $m_i = \lfloor f_{s,\text{echo}}\,\tau_i \rfloor \ge 3$，将 $N$ 路径核展开为 $M \times M$ 稀疏延迟线状态转移矩阵 $\mathbf{A}_{\text{SSM}}$（$M = \sum_{i=1}^{N} m_i$，包含内部移位块、末样本块与由 $v(f_b)$ 耦合的首样本块）。
+      状态转移矩阵的特征值（极点）$z_k$ 直接决定每个能量衰减模态的混响时间与离散极点能量：
+    </p>
+    <p data-lang="en">
+      The kernel $v(f_b)$ captures single-bounce energy exchange, while each path has its own flight time $\tau_i = L_i/c$.
+      MoD-ART (Modal Decomposition of ART) <a class="cite" href="#ref-5">[5]</a> quantizes each path delay at echogram rate $f_{s,\text{echo}}$ to $m_i = \lfloor f_{s,\text{echo}}\,\tau_i \rfloor \ge 3$ samples, unfolding the $N$-path kernel into an $M \times M$ sparse state-space transition matrix $\mathbf{A}_{\text{SSM}}$ ($M = \sum_{i=1}^{N} m_i$, partitioned into internal shift blocks, a last-sample block, and a first-sample block coupled through $v(f_b)$).
+      Each eigenvalue (pole) $z_k$ maps directly to a modal reverberation time and discrete pole energy:
+    </p>
+    <div class="eq-block">
+      $$ T_{60,k} = \frac{-6}{\log_{10}(|z_k|)\cdot f_{s,\text{echo}}} = \frac{6\ln 10}{-\operatorname{Re}(s_k)}, \qquad |z_k| = 10^{-\frac{6}{T_{60,k}\,f_{s,\text{echo}}}}, \qquad E_k = \frac{|r_k|^2}{1 - |z_k|^2}\,\frac{1}{f_{s,\text{echo}}} $$
+      <span class="eq-num">(5.2)</span>
+    </div>
+    <p data-lang="zh">
+      然而，最大特征值（Perron 谱半径 $|z|_{\max}$）属于极值统计量，在复杂大厅中容易受极小能量的孤立慢模态（如角落颤动回声）支配。
+      为与 ISO 3382-1 实测口径严格对齐 <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-13">[13]</a>，RART 直接递推稀疏状态空间 $\mathbf{x}_{t+1} = \mathbf{A}_{\text{SSM}}\mathbf{x}_t$ 获得按扩展量加权的能量脉冲响应 $E[n]$，经 <strong>Schroeder 反向积分</strong> 计算能量衰减曲线（EDC），并在 $[-5, -35]\;\text{dB}$（$T_{30}$）或 $[-5, -25]\;\text{dB}$（$T_{20}$）区间内做最小二乘线性回归：
+    </p>
+    <p data-lang="en">
+      Because the Perron spectral radius $|z|_{\max}$ is an extreme-value statistic, a negligible isolated slow mode (e.g., localized flutter) can dominate $|z|_{\max}$ without representing bulk room decay.
+      To match ISO 3382-1 measurement conventions directly <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-13">[13]</a>, RART advances $\mathbf{x}_{t+1} = \mathbf{A}_{\text{SSM}}\mathbf{x}_t$ in $O(\mathrm{nnz})$ per step to obtain the étendue-weighted energy response $E[n]$, computes the Energy Decay Curve (EDC) via <strong>Schroeder backward integration</strong>, and performs linear regression over $[-5, -35]\;\text{dB}$ ($T_{30}$) or $[-5, -25]\;\text{dB}$ ($T_{20}$):
+    </p>
+    <div class="eq-block">
+      $$ \mathrm{EDC}[n] = \sum_{k=n}^{N_{\text{rec}}-1} E[k], \qquad L_{\text{EDC}}[n] = 10\log_{10}\!\left(\frac{\mathrm{EDC}[n]}{\mathrm{EDC}[0]}\right) \;\;[\text{dB}] $$
+      <span class="eq-num">(5.3)</span>
+    </div>
+    <p data-lang="zh">
+      EDC 拟合受<strong>双截断保护闸</strong>守护：记录末尾 16 样本窗内的原始能量峰值必须已衰减至 $-35\;\text{dB}$（$T_{30}$）或 $-25\;\text{dB}$（$T_{20}$）以下，<em>且</em> EDC 穿越下门限的时刻必须 $\le 0.9\,T_{\text{rec}}$，避免因有限记录末端“截断悬崖”给出虚假偏短的 $T_{60}$。
+    </p>
+    <p data-lang="en">
+      Regression is guarded by a <strong>dual truncation gate</strong>: the peak raw energy over the final 16-sample window must have decayed below $-35\;\text{dB}$ ($T_{30}$) or $-25\;\text{dB}$ ($T_{20}$), <em>and</em> the EDC lower-bound crossing must occur at $t \le 0.9\,T_{\text{rec}}$, eliminating truncation-cliff underestimation.
+    </p>
+
+    <h3>
+      <span data-lang="zh">5.3 Sabine / Eyring 扩散基线与一阶反射能量守恒扣减</span>
+      <span data-lang="en">5.3 Sabine / Eyring Diffuse Baseline &amp; First-Order Energy Conservation</span>
+    </h3>
+    <p data-lang="zh">
+      计入空气体积吸收后的等效吸声面积为 $A_b = \sum_m \alpha_{m,b} S_m + 4 m_b V$，对应的 Sabine 与 Eyring 扩散场基准混响时间为 <a class="cite" href="#ref-8">[8]</a>：
+    </p>
+    <p data-lang="en">
+      With effective absorption area $A_b = \sum_m \alpha_{m,b} S_m + 4 m_b V$ including atmospheric loss, the classical Sabine and Eyring diffuse-field reverberation baselines are <a class="cite" href="#ref-8">[8]</a>:
+    </p>
+    <div class="eq-block">
+      $$ T_{60,\text{Sabine},b} = \frac{24\ln 10\,V}{c\,A_b}, \qquad T_{60,\text{Eyring},b} = \frac{24\ln 10\,V}{c\,\big[-S\ln(1 - \bar{\alpha}_b) + 4m_b V\big]} $$
+      <span class="eq-num">(5.4)</span>
+    </div>
+    <p data-lang="zh">
+      在晚期参数组装（<code>LateTail::build_pressure</code>）中，各频段的<strong>衰减率 $T_{60,b}$ 优先取自 ART/MoD-ART 的 EDC 拟合值</strong>（缺失时退回 Sabine），而<strong>稳态扩散能量电平由功率平衡给出</strong> $|H_{\text{diff},b}|^2 = 16\pi\,g_{\text{src}}^2 / A_b$。
+      由于该公式计入了全部反射阶次的混响总能量，而已在通路二显式渲染的一阶镜面反射不能重复计入，<code>conserve_first_order</code> 执行严格的一阶能量扣减：
+    </p>
+    <p data-lang="en">
+      In <code>LateTail::build_pressure</code>, <strong>decay times $T_{60,b}$ come from ART/MoD-ART EDC</strong> (falling back to Sabine when unavailable), while <strong>total reverberant energy comes from diffuse power balance</strong> $|H_{\text{diff},b}|^2 = 16\pi\,g_{\text{src}}^2 / A_b$.
+      Because diffuse power balance counts all reflection orders—including first-order specular taps already rendered explicitly in Path 2—<code>conserve_first_order</code> subtracts early specular energy to prevent double-counting:
+    </p>
+    <div class="eq-block">
+      $$ |H_{\text{late},b}|^2 = \max\!\left(0,\;\; \frac{16\pi\,g_{\text{src}}^2}{A_b} - \sum_{j \in \text{early}} \big|g_{\text{early},j,b}\big|^2\right) $$
+      <span class="eq-num">(5.5)</span>
+    </div>
+  </section>
+
+  <!-- ═════════════════════ PATH 6: ORTHOGONAL FDN ═════════════════════ -->
+  <section id="path6">
+    <div class="path-head">
+      <span class="path-tag t-green">PATH 06 · LATE DIFFUSE NOISE &amp; ORTHOGONAL FDN</span>
+      <span class="path-role">Butterworth-8 Split · 6×16 Unitary Hadamard FDN · Shared-FDN Multi-Source</span>
+    </div>
+    <h2 data-lang="zh">通路六 · 晚期扩散噪声与多带正交 FDN（Orthogonal FDN）</h2>
+    <h2 data-lang="en">Path 6 · Late Diffuse Noise &amp; Orthogonal FDN</h2>
+
+    <p data-lang="zh">
+      在离线分析或冲击响应原型中，晚期扩散尾可用多通道独立带限随机噪声（<code>BandNoise</code>，白噪声经二阶带通并乘以振幅包络 $e^{-t/(2\tau_b)}$，每样本衰减因子 $e^{-1/(2 f_s \tau_b)}$）合成；
+      但在实时流式渲染中，开环噪声发生器不满足线性时不变性（LTI）——静音输入也会发出噪声，且无法响应任意时刻到达的语音或音乐。
+      因此，RART 的实时主路径采用<strong>输入驱动的 6 频段 $\times$ 16 通道酉正交反馈延迟网络（<code>FdnLate</code>）</strong> <a class="cite" href="#ref-6">[6]</a><a class="cite" href="#ref-7">[7]</a>：零输入恒为零输出，任意时刻激励均产生完全一致的物理混响尾，且稳态处理全程零堆分配。
+    </p>
+    <p data-lang="en">
+      While open-loop exponentially decaying band-limited noise (<code>BandNoise</code>, applying amplitude envelope $e^{-t/(2\tau_b)}$ with per-sample decay $e^{-1/(2 f_s \tau_b)}$) serves offline stochastic synthesis, it is non-LTI—it emits noise on silence and cannot convolve continuous audio arriving at arbitrary times.
+      RART's real-time late reverberator is therefore an <strong>input-driven 6-band $\times$ 16-channel unitary Feedback Delay Network (<code>FdnLate</code>)</strong> <a class="cite" href="#ref-6">[6]</a><a class="cite" href="#ref-7">[7]</a>: strictly LTI, zero-input silent, and zero-allocation in the audio hot path.
+    </p>
+
+    <h3>
+      <span data-lang="zh">6.1 功率互补 8 阶 Butterworth 分频、互质素数延迟线与酉 Hadamard 矩阵</span>
+      <span data-lang="en">6.1 Power-Complementary Butter-8 Split, Prime Delays &amp; Unitary Hadamard Matrix</span>
+    </h3>
+    <ul class="ul-clean" data-lang="zh">
+      <li><strong>陡峭功率互补分频（<code>PowerBandSplit6</code>）</strong>：宽带输入在进入 FDN 前经 5 级 8 阶 Butterworth（4 级联二阶节，$-48\;\text{dB/oct}$，$|H_{\text{LP8}}|^2 + |H_{\text{HP8}}|^2 \equiv 1$）分频树分成 6 个标准倍频程，彻底隔绝不同衰减率频段间的串扰。</li>
+      <li><strong>96 条两两互质延迟线</strong>：6 个频段 $\times$ 16 条延迟线共使用 96 个互不相同的素数长度 $M_{i,b}$（48 kHz 下：125/250 Hz 约 $12.5\text{–}50\;\text{ms}$ 以确保窄带高模态密度；500–4000 Hz 约 $6.5\text{–}32\;\text{ms}$ 以使全部 16 条首回声早于短 $T_{60}$ 的 $-5\;\text{dB}$ 窗口；其它采样率下自动按比例缩放并取最近未用素数）。</li>
+      <li><strong>无损酉反馈矩阵</strong>：采用原地 4 级蝶形实现的归一化 16 点 Walsh–Hadamard 变换 $\mathbf{U} = \frac{1}{4}\mathbf{H}_{16}$，严格满足酉正交性 $\mathbf{U}^\top\mathbf{U} = \mathbf{I}$ 与范数守恒 $\|\mathbf{U}\mathbf{v}\|_2 = \|\mathbf{v}\|_2$，且蝶形内部无需乘法，缩放因子 $1/4$ 为精确 2 的幂。</li>
+    </ul>
+    <ul class="ul-clean" data-lang="en">
+      <li><strong>Steep Power-Complementary Split (<code>PowerBandSplit6</code>)</strong>: Broadband input enters a 5-stage 8th-order Butterworth tree (4 cascaded biquads per edge, $-48\;\text{dB/oct}$, $|H_{\text{LP8}}|^2 + |H_{\text{HP8}}|^2 \equiv 1$), preventing inter-band leakage across bands with different $T_{60,b}$.</li>
+      <li><strong>96 Mutually Prime Delay Lines</strong>: Across 6 bands $\times$ 16 lines, 96 distinct prime delay lengths $M_{i,b}$ avoid periodic comb modes (at 48 kHz: $12.5\text{–}50\;\text{ms}$ for 125/250 Hz for high low-frequency modal density; $6.5\text{–}32\;\text{ms}$ for 500–4000 Hz so all 16 first echoes precede the $-5\;\text{dB}$ window; dynamically rescaled to distinct primes at other sample rates).</li>
+      <li><strong>Lossless Unitary Mixing Matrix</strong>: An in-place 4-stage fast Walsh–Hadamard transform $\mathbf{U} = \frac{1}{4}\mathbf{H}_{16}$ guarantees strict unitarity ($\mathbf{U}^\top\mathbf{U} = \mathbf{I}$, $\|\mathbf{U}\mathbf{v}\|_2 = \|\mathbf{v}\|_2$) with addition/subtraction butterflies and an exact power-of-two scaling factor $1/4$.</li>
+    </ul>
+
+    <h3>
+      <span data-lang="zh">6.2 解析精确 $T_{60,b}$ 反馈增益与精确能量守恒标定</span>
+      <span data-lang="en">6.2 Exact Per-Band $T_{60,b}$ Attenuation &amp; Energy-Conserving Gain Calibration</span>
+    </h3>
+    <p data-lang="zh">
+      对频段 $b$ 中的第 $i$ 条延迟线（长度 $M_{i,b}$ 样本），赋予与路径时长精确匹配的衰减系数 $g_{i,b}$，并在写回延迟线时同步作用于反馈与注入，使全部 FDN 极点从首回声起即严格位于目标衰减圆上 <a class="cite" href="#ref-6">[6]</a><a class="cite" href="#ref-7">[7]</a>：
+    </p>
+    <p data-lang="en">
+      Each delay line $i$ (length $M_{i,b}$ samples) in band $b$ applies a length-proportional amplitude gain $g_{i,b}$ on write-back, placing every FDN pole on the exact target decay circle from the very first echo <a class="cite" href="#ref-6">[6]</a><a class="cite" href="#ref-7">[7]</a>:
+    </p>
+    <div class="eq-block">
+      $$ g_{i,b} = 10^{-\frac{3\,M_{i,b}}{f_s\,T_{60,b}}}, \qquad d_{i,b}[n] = g_{i,b}\Big(\big(\mathbf{U}\,\mathbf{y}_b[n]\big)_i + b_{i,b}\,x_b[n]\Big), \qquad y_{i,b}[n] = d_{i,b}[n - M_{i,b}] $$
+      <span class="eq-num">(6.1)</span>
+    </div>
+    <p data-lang="zh">
+      当单位冲激经单位范数注入向量 $\mathbf{b}_b$（$\|\mathbf{b}_b\|_2 = 1$）进入 16 路酉矩阵 FDN 时，每次弹跳都会将能量均匀混合到全部 $N = 16$ 条延迟线，因此第 $k$ 次弹跳的期望总能量为 $(\overline{g_b^2})^k$（而非各线独立的 $\frac{1}{N}\sum g_i^2/(1-g_i^2)$，后者会因 Jensen 不等式高估约 $+1\;\text{dB}$）。由此推导出精确的单耳输出功率标定增益 $G_{\text{out},b}$：
+    </p>
+    <p data-lang="en">
+      When a unit impulse enters through the unit-norm injection vector $\mathbf{b}_b$ ($\|\mathbf{b}_b\|_2 = 1$), the unitary matrix mixes energy uniformly across all $N=16$ delay lines on every bounce, so the expected total energy on bounce $k$ is $(\overline{g_b^2})^k$ (avoiding the $\sim +1\;\text{dB}$ Jensen-inequality overestimate of averaging $g_i^2/(1-g_i^2)$ per line). The exact energy-conserving output gain $G_{\text{out},b}$ is therefore:
+    </p>
+    <div class="eq-block">
+      $$ \overline{g_b^2} = \frac{1}{N}\sum_{i=1}^{N} g_{i,b}^2, \qquad E_{\text{raw},b} = \frac{1}{N}\,\frac{\overline{g_b^2}}{1 - \overline{g_b^2}}, \qquad G_{\text{out},b} = \sqrt{\frac{|H_{\text{late},b}|^2}{E_{\text{raw},b}}} $$
+      <span class="eq-num">(6.2)</span>
+    </div>
+    <p data-lang="zh">
+      在线更新房间参数时，$G_{\text{out},b}$ 在 $20\;\text{ms}$ 内执行 $C^0$ 连续线性斜坡过渡，防止电平阶跃咔嗒。
+      若启用早/晚时域交叉窗口 $[t_0, t_1]$（<code>LateTransition</code>），FDN 在输入端为每条延迟线从前延迟环抽取 4 个错开注入点（共 64 点，按 $\sin(\pi u)\,e^{-\Delta t/\tau_b}$ 加权并保持 $L^2$ 能量守恒），实现不依赖全局计时器的严格 LTI 平滑起振。
+    </p>
+    <p data-lang="en">
+      During live parameter updates, $G_{\text{out},b}$ ramps linearly over $20\;\text{ms}$ with $C^0$ continuity to prevent clicks.
+      When an early-to-late transition window $[t_0, t_1]$ (<code>LateTransition</code>) is enabled, each line draws 4 staggered pre-delay injection taps (64 taps total, weighted by $\sin(\pi u)\,e^{-\Delta t/\tau_b}$ and $L^2$-normalized), achieving smooth onset while remaining strictly LTI without any global playback timer.
+    </p>
+
+    <h3>
+      <span data-lang="zh">6.3 正交立体声输出、$f_x$ 高通分频与多声源共享 FDN 线性叠加</span>
+      <span data-lang="en">6.3 Orthogonal Stereo Projections, $f_x$ High-Pass &amp; Shared-FDN Multi-Source Linearity</span>
+    </h3>
+    <p data-lang="zh">
+      每频段 FDN 通过两条零直流、单位范数且严格正交的 16 维投影向量 $\mathbf{c}_0 \perp \mathbf{c}_1$（各拾取全部 16 条延迟线以最大化早期回声密度）输出 $(L_0, L_1)$；右支路再串联两级无染色短 Schroeder 全通扩散节（48 kHz 下延迟 7、17 样本，增益 $-0.55, -0.50$，$|H(e^{j\omega})|\equiv 1$）进一步消除耳间相位相干，随后按式 (0.9) 以相干度 $c$ 混合并经扩散场 HRIR 卷积。
+      当通路四（FEM 模态路）处于激活状态时，晚期 FDN 输出经过与模态低通互补的 2 阶 Butterworth 高通滤波器 $\mathrm{HP}_2(f_x)$，确保 $f_x$ 处功率无缝衔接。
+    </p>
+    <p data-lang="en">
+      Each band extracts stereo outputs $(L_0, L_1)$ via two zero-DC, unit-norm, mutually orthogonal 16-tap projections $\mathbf{c}_0 \perp \mathbf{c}_1$ (reading all 16 lines for maximum echo density). Channel 1 passes through two short lossless Schroeder all-pass diffusers (7 and 17 samples at 48 kHz, $g = -0.55, -0.50$, $|H(e^{j\omega})|\equiv 1$) for zero-coloration phase decorrelation, followed by coherence mixing (Eq. 0.9) and diffuse-field HRIR convolution.
+      Whenever Path 4 (FEM modal path) is active, the late FDN output passes through the complementary 2nd-order Butterworth high-pass $\mathrm{HP}_2(f_x)$.
+    </p>
+    <div class="eq-block">
+      $$ x_{\text{late,mix}}[n] = \sum_{k=1}^{K} g_k\,x_k[n] \;\;\xrightarrow{\;\text{1 shared }\mathrm{FDN}\;}\;\; (L_0[n], L_1[n]) \;\;\xrightarrow{\;[\mathrm{HP}_2(f_x)]\;}\;\; \text{Coherence }(c)\;\longrightarrow\;\text{Diffuse HRIR} $$
+      <span class="eq-num">(6.3)</span>
+    </div>
+    <p data-lang="zh">
+      <strong>多声源共享 FDN 线性原理</strong>：由于晚期扩散混响算子 $\mathcal{L}_{\text{FDN}}$ 是严格线性时不变算子，同一房间内 $K$ 个同时发声的声源满足叠加原理
+      $\sum_{k=1}^{K} \mathcal{L}_{\text{FDN}}(g_k x_k) = \mathcal{L}_{\text{FDN}}\!\big(\sum_{k=1}^{K} g_k x_k\big)$。
+      在 <code>MultiSourceEngine</code> 中，每个声源独立运行各自的直达声、一阶镜像反射、可选 FEM 模态路与逐路头追 HRTF，而全场景仅<strong>共享一套 16 路正交 FDN 与一对扩散场 HRIR 卷积器</strong>（一阶能量扣减按各声源单位增益早期镜面能量的均值计账），将多声源晚期混响的 CPU 开销降低 $(K-1)/K$，同时严格保持物理一致的共享房间尾。
+    </p>
+    <p data-lang="en">
+      <strong>Shared-FDN Multi-Source Linearity</strong>: Because the late FDN operator $\mathcal{L}_{\text{FDN}}$ is strictly LTI, $K$ concurrent sources in the same enclosure obey exact superposition:
+      $\sum_{k=1}^{K} \mathcal{L}_{\text{FDN}}(g_k x_k) = \mathcal{L}_{\text{FDN}}\!\big(\sum_{k=1}^{K} g_k x_k\big)$.
+      In <code>MultiSourceEngine</code>, each source maintains its own direct, early specular, optional FEM modal, and head-tracked directional HRTF buses, while the entire scene shares <strong>one 16-line orthogonal FDN and one diffuse-HRIR convolver pair</strong> (deducting the scene-averaged unit-gain early specular energy via <code>conserve_first_order</code>)—cutting late-field CPU cost by $(K-1)/K$ with zero compromise in physical superposition.
+    </p>
+  </section>
+
+  <!-- ═════════════════════ REFERENCES ═════════════════════ -->
+  <section id="refs">
+    <div class="path-head">
+      <span class="path-tag t-cyan">REFERENCES</span>
+      <span class="path-role">Peer-Reviewed Literature &amp; International Standards</span>
+    </div>
+    <h2 data-lang="zh">参考文献</h2>
+    <h2 data-lang="en">References</h2>
+
+    <ol class="ref-list">
+      <li id="ref-1">
+        <span class="ref-id">[1]</span>
+        <div>Allen, J. B., &amp; Berkley, D. A. (1979). <span class="ref-title">Image method for efficiently simulating small-room acoustics.</span> Journal of the Acoustical Society of America, 65(4), 943–950.</div>
+      </li>
+      <li id="ref-2">
+        <span class="ref-id">[2]</span>
+        <div>Borish, J. (1984). <span class="ref-title">Extension of the image model to arbitrary polyhedra.</span> Journal of the Acoustical Society of America, 75(6), 1827–1836.</div>
+      </li>
+      <li id="ref-3">
+        <span class="ref-id">[3]</span>
+        <div>Schroeder, M. R. (1954). <span class="ref-title">Die statistischen Parameter der Frequenzkurven von großen Räumen.</span> Acustica, 4(2), 594–600; and Schroeder, M. R. (1965). <span class="ref-title">New method of measuring reverberation time.</span> Journal of the Acoustical Society of America, 37(3), 409–412.</div>
+      </li>
+      <li id="ref-4">
+        <span class="ref-id">[4]</span>
+        <div>Siltanen, S., Lokki, T., Kiminki, S., &amp; Savioja, L. (2007). <span class="ref-title">The room acoustic rendering equation.</span> Journal of the Acoustical Society of America, 122(3), 1624–1635.</div>
+      </li>
+      <li id="ref-5">
+        <span class="ref-id">[5]</span>
+        <div>Bai, H., Richard, G., &amp; Daudet, L. (2015). <span class="ref-title">Late reverberation synthesis: From radiance transfer to feedback delay networks.</span> IEEE/ACM Transactions on Audio, Speech, and Language Processing, 23(12), 2260–2271.</div>
+      </li>
+      <li id="ref-6">
+        <span class="ref-id">[6]</span>
+        <div>Jot, J.-M., &amp; Chaigne, A. (1991). <span class="ref-title">Digital delay networks for designing artificial reverberators.</span> Proceedings of the 90th Audio Engineering Society (AES) Convention, Paris, Preprint 3030.</div>
+      </li>
+      <li id="ref-7">
+        <span class="ref-id">[7]</span>
+        <div>Schlecht, S. J., &amp; Habets, E. A. P. (2017). <span class="ref-title">On lossless feedback delay networks.</span> IEEE Transactions on Signal Processing, 65(6), 1554–1564; and Schlecht, S. J., &amp; Habets, E. A. P. (2017). <span class="ref-title">Accurate reverberation time control in feedback delay networks.</span> Proc. 20th Int. Conf. Digital Audio Effects (DAFx-17), 21–28.</div>
+      </li>
+      <li id="ref-8">
+        <span class="ref-id">[8]</span>
+        <div>Kuttruff, H. (2009). <span class="ref-title">Room Acoustics</span> (5th ed.). Spon Press / Taylor &amp; Francis.</div>
+      </li>
+      <li id="ref-9">
+        <span class="ref-id">[9]</span>
+        <div>Vorländer, M. (2008). <span class="ref-title">Auralization: Fundamentals of Acoustics, Modelling, Simulation, Algorithms and Acoustic Virtual Reality.</span> Springer-Verlag, Berlin Heidelberg.</div>
+      </li>
+      <li id="ref-10">
+        <span class="ref-id">[10]</span>
+        <div>Svensson, U. P., Fred, R. I., &amp; Vanderkooy, J. (1999). <span class="ref-title">An analytic secondary source model of edge diffraction impulse responses.</span> Journal of the Acoustical Society of America, 106(5), 2331–2344.</div>
+      </li>
+      <li id="ref-11">
+        <span class="ref-id">[11]</span>
+        <div>Kouyoumjian, R. G., &amp; Pathak, P. H. (1974). <span class="ref-title">A uniform geometrical theory of diffraction for an edge in a perfectly conducting surface.</span> Proceedings of the IEEE, 62(11), 1448–1461.</div>
+      </li>
+      <li id="ref-12">
+        <span class="ref-id">[12]</span>
+        <div>Linkwitz, S. H. (1976). <span class="ref-title">Active crossover networks for noncoincident drivers.</span> Journal of the Audio Engineering Society, 24(1), 2–8.</div>
+      </li>
+      <li id="ref-13">
+        <span class="ref-id">[13]</span>
+        <div>ISO 3382-1:2009. <span class="ref-title">Acoustics — Measurement of room acoustic parameters — Part 1: Performance spaces.</span> International Organization for Standardization, Geneva.</div>
+      </li>
+      <li id="ref-14">
+        <span class="ref-id">[14]</span>
+        <div>ISO 9613-1:1993. <span class="ref-title">Acoustics — Attenuation of sound during propagation outdoors — Part 1: Calculation of the absorption of sound by the atmosphere.</span> International Organization for Standardization, Geneva.</div>
+      </li>
+      <li id="ref-15">
+        <span class="ref-id">[15]</span>
+        <div>ISO 17497-1:2004. <span class="ref-title">Acoustics — Sound-scattering properties of surfaces — Part 1: Measurement of the random-incidence scattering coefficient in a reverberation room.</span> International Organization for Standardization, Geneva.</div>
+      </li>
+    </ol>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <span data-lang="zh">实现参考：<span class="mono">rart-core</span>（声学求解与六路 DSP）· <span class="mono">rart-spatial-renderer</span>（实时双耳引擎）</span>
+      <span data-lang="en">Implementation: <span class="mono">rart-core</span> (acoustics &amp; 6-path DSP) · <span class="mono">rart-spatial-renderer</span> (real-time binaural engine)</span>
+    </div>
+    <div class="faint">
+      <span data-lang="zh">公式渲染：KaTeX（本地静态引入）</span>
+      <span data-lang="en">Typesetting: KaTeX (self-hosted)</span>
+    </div>
+  </div>
+</footer>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/site.js?v=9"></script>
+<script>
+renderMathInElement(document.body, {
+  delimiters: [
+    { left: "$$", right: "$$", display: true },
+    { left: "\\[", right: "\\]", display: true },
+    { left: "$", right: "$", display: false },
+    { left: "\\(", right: "\\)", display: false }
+  ],
+  throwOnError: false
+});
+</script>
+</body>
+</html>

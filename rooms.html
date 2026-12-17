@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh"
+  data-title-zh="声学基准测试 · RART — Rust Acoustic Radiance Transfer"
+  data-title-en="Acoustic Benchmarks · RART — Rust Acoustic Radiance Transfer">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声学基准测试 · RART — Rust Acoustic Radiance Transfer</title>
+<meta name="description" content="RART public acoustic benchmarks: BRAS CR2–CR4 real rooms, BRAS RS1–RS6 free-field reflection &amp; diffraction scenes, and SRIRACHA SR/SRA laboratory.">
+<script>
+(function(){try{var l=localStorage.getItem("rart_site_lang")||localStorage.getItem("rart_theory_lang");if(l==="en"||l==="zh"){document.documentElement.dataset.lang=l;document.documentElement.lang=l==="en"?"en":"zh-CN";}}catch(e){}})();
+</script>
+<link rel="stylesheet" href="assets/site.css?v=11">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/"
+  }
+}
+</script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html" title="Rust Acoustic Radiance Transfer">
+      <span class="brand-math" data-tex="\mathbb{RART}"></span>
+      <span class="brand-name">Rust Acoustic Radiance Transfer</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html"><span data-lang="zh">总览</span><span data-lang="en">Overview</span></a>
+      <a href="rooms.html"><span data-lang="zh">声学基准测试</span><span data-lang="en">Benchmarks</span></a>
+      <a href="theory.html"><span data-lang="zh">原理</span><span data-lang="en">Theory</span></a>
+      <a href="engineering.html"><span data-lang="zh">工程</span><span data-lang="en">Engineering</span></a>
+    </div>
+    <div class="nav-lang" role="group" aria-label="Language switch">
+      <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</nav>
+
+<div class="bench-shell">
+
+  <!-- ═══════════════ LEFT SIDEBAR: 3 DATASET GROUPS (CR FIRST) ═══════════════ -->
+  <aside class="sidebar" aria-label="Benchmark navigation">
+    <div class="sb-group">
+      <div class="sb-title">
+        <span><span data-lang="zh">总览</span><span data-lang="en">Overview</span></span>
+        <span class="mono"><span data-lang="zh">5 房</span><span data-lang="en">5 rooms</span></span>
+      </div>
+      <a class="sb-link active" href="#overview">
+        <span><span data-lang="zh">真实房间误差总览</span><span data-lang="en">Real Room Overview</span></span>
+        <span class="sb-tag ok">≤8.1%</span>
+      </a>
+    </div>
+
+    <div class="sb-group">
+      <div class="sb-title">
+        <span><span data-lang="zh">1. BRAS 真实厅堂 (CR)</span><span data-lang="en">1. BRAS Real Rooms (CR)</span></span>
+        <span class="mono">3</span>
+      </div>
+      <a class="sb-link" href="#cr2">
+        <span><span data-lang="zh">CR2 · 研讨室</span><span data-lang="en">CR2 · Seminar Room</span></span>
+        <span class="sb-tag ok">1.8%</span>
+      </a>
+      <a class="sb-link" href="#cr3">
+        <span><span data-lang="zh">CR3 · 室内乐厅</span><span data-lang="en">CR3 · Chamber Hall</span></span>
+        <span class="sb-tag ok">6.4%</span>
+      </a>
+      <a class="sb-link" href="#cr4">
+        <span><span data-lang="zh">CR4 · 大礼堂</span><span data-lang="en">CR4 · Auditorium</span></span>
+        <span class="sb-tag ok">8.1%</span>
+      </a>
+    </div>
+
+    <div class="sb-group">
+      <div class="sb-title">
+        <span><span data-lang="zh">2. BRAS 物理基准 (RS)</span><span data-lang="en">2. BRAS Reference Scenes (RS)</span></span>
+        <span class="mono">6</span>
+      </div>
+      <a class="sb-link" href="#rs1">
+        <span><span data-lang="zh">RS1 · 无限板反射</span><span data-lang="en">RS1 · Infinite Plate</span></span>
+        <span class="sb-tag ok">1.1dB</span>
+      </a>
+      <a class="sb-link" href="#rs2">
+        <span><span data-lang="zh">RS2 · 有限方板</span><span data-lang="en">RS2 · Finite Plate</span></span>
+        <span class="sb-tag warn"><span data-lang="zh">镜面✓</span><span data-lang="en">Spec✓</span></span>
+      </a>
+      <a class="sb-link" href="#rs3">
+        <span><span data-lang="zh">RS3 · 平行板 0–4 阶</span><span data-lang="en">RS3 · Parallel Plates</span></span>
+        <span class="sb-tag warn"><span data-lang="zh">时延✓</span><span data-lang="en">Time✓</span></span>
+      </a>
+      <a class="sb-link" href="#rs4">
+        <span><span data-lang="zh">RS4 · 9 板阵列</span><span data-lang="en">RS4 · 9-Plate Array</span></span>
+        <span class="sb-tag warn"><span data-lang="zh">阵列</span><span data-lang="en">Array</span></span>
+      </a>
+      <a class="sb-link" href="#rs5">
+        <span><span data-lang="zh">RS5 · 无限楔衍射</span><span data-lang="en">RS5 · Infinite Wedge</span></span>
+        <span class="sb-tag warn">70%</span>
+      </a>
+      <a class="sb-link" href="#rs6">
+        <span><span data-lang="zh">RS6 · 有限厚体衍射</span><span data-lang="en">RS6 · Thick Body</span></span>
+        <span class="sb-tag warn">0.27ms</span>
+      </a>
+    </div>
+
+    <div class="sb-group">
+      <div class="sb-title">
+        <span><span data-lang="zh">3. SRIRACHA 实验室</span><span data-lang="en">3. SRIRACHA Lab</span></span>
+        <span class="mono">2</span>
+      </div>
+      <a class="sb-link" href="#sr">
+        <span><span data-lang="zh">SR · 空房配置</span><span data-lang="en">SR · Empty Room</span></span>
+        <span class="sb-tag ok">3.9%</span>
+      </a>
+      <a class="sb-link" href="#sra">
+        <span><span data-lang="zh">SRA · 强非均匀吸声</span><span data-lang="en">SRA · Absorber Config</span></span>
+        <span class="sb-tag ok">6.4%</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+  <main class="bench-main" style="padding:0">
+
+    <!-- ── OVERVIEW ── -->
+    <section id="overview" class="scene-section">
+      <div class="scene-header">
+        <h1>
+          <span data-lang="zh">公开声学基准测试</span>
+          <span data-lang="en">Public Acoustic Benchmarks</span>
+        </h1>
+        <span class="scene-cat">
+          <span data-lang="zh">11 组实测场景 · ISO 9613-1 空气吸收 · 实测温湿度口径</span>
+          <span data-lang="en">11 Measured Scenes · ISO 9613-1 Air Absorption · Measured T/RH</span>
+        </span>
+      </div>
+      <p class="lead">
+        <span data-lang="zh">以下全部结果均由 RART 最终生产链路直接计算并与公开数据集官方实测值逐频段对拍：5 座真实房间（体积跨度 73.5 m³ 至 8,657 m³）均采用 1:1 封闭流形网格，混响时间平均误差收敛至 <strong>1.84%–8.14%</strong>；6 组自由场物理基准透明展示早期反射时延、镜面反射以及边缘衍射的当前精度与能力边界。</span>
+        <span data-lang="en">All results below are computed directly by RART's production pipeline and compared band-by-band against official measurements from public datasets: five real rooms (spanning 73.5 m³ to 8,657 m³) modeled as 1:1 watertight manifold meshes achieve mean reverberation-time errors of <strong>1.84%–8.14%</strong>; six free-field reference scenes transparently document current accuracy and boundaries across early reflection timing, specular reflection, and edge diffraction.</span>
+      </p>
+
+      <div class="card">
+        <h3 style="margin-top:0">
+          <span data-lang="zh">5 个真实房间混响时间平均绝对误差（125 Hz – 4 kHz）</span>
+          <span data-lang="en">Mean Absolute Reverberation-Time Error Across 5 Real Rooms (125 Hz – 4 kHz)</span>
+        </h3>
+        <div id="chart-overview" class="chart chart-sm"></div>
+      </div>
+    </section>
+
+    <!-- ══════════════════ GROUP 1: BRAS CR (CR2 / CR3 / CR4) ══════════════════ -->
+
+    <!-- ── CR2 ── -->
+    <section id="cr2" class="scene-section">
+      <div class="scene-header">
+        <h2>
+          <span data-lang="zh">CR2 · 研讨室（BRAS Scene 09）</span>
+          <span data-lang="en">CR2 · Seminar Room (BRAS Scene 09)</span>
+        </h2>
+        <span class="scene-cat">
+          <span data-lang="zh">BRAS 真实厅堂 · 146.1 m³ · 19.5 °C / 41.7% RH</span>
+          <span data-lang="en">BRAS Real Rooms · 146.1 m³ · 19.5 °C / 41.7% RH</span>
+        </span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">混响时间均差</span><span data-lang="en">Mean RT Error</span></div>
+          <div class="v ok">1.84%</div>
+          <div class="n"><span data-lang="zh">125 Hz – 4 kHz 平均 |Δ|</span><span data-lang="en">125 Hz – 4 kHz mean |Δ|</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">C80 音乐清晰度</span><span data-lang="en">C80 Musical Clarity</span></div>
+          <div class="v ok">0.32 dB</div>
+          <div class="n"><span data-lang="zh">平均绝对误差（JND ≈ 1 dB）</span><span data-lang="en">Mean abs. error (JND ≈ 1 dB)</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">D50 语音明晰度</span><span data-lang="en">D50 Speech Definition</span></div>
+          <div class="v ok">3.28 pp</div>
+          <div class="n"><span data-lang="zh">平均绝对误差（JND ≈ 5 pp）</span><span data-lang="en">Mean abs. error (JND ≈ 5 pp)</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">网格拓扑健康度</span><span data-lang="en">Mesh Topology Health</span></div>
+          <div class="v ok"><span data-lang="zh">0 开放边</span><span data-lang="en">0 open edges</span></div>
+          <div class="n"><span data-lang="zh">508 三角 · 拓扑法向 100% 朝内</span><span data-lang="en">508 tris · 100% inward normals</span></div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div>
+          <div class="stage" id="stage-cr2">
+            <div class="hud" id="hud-cr2"></div>
+            <div class="overlay-controls"><button id="stage-cr2-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
+          </div>
+          <p class="source-note">
+            <span data-lang="zh"><strong>数据来源：</strong>BRAS CR2（TU Berlin, Scene 09）。L 形研讨室，2 只扬声器 + 5 个测点，直接采用官方公布的材质吸声系数，不做针对性反解。</span>
+            <span data-lang="en"><strong>Source:</strong> BRAS CR2 (TU Berlin, Scene 09). L-shaped seminar room with 2 loudspeakers and 5 receiver positions; uses published material absorption coefficients directly with no scene-specific fitting.</span>
+          </p>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0">
+            <span data-lang="zh">建模与声学参数</span>
+            <span data-lang="en">Geometry &amp; Acoustic Parameters</span>
+          </h4>
+          <table class="kv">
+            <tr>
+              <td><span data-lang="zh">外框尺寸</span><span data-lang="en">Bounding Box</span></td>
+              <td class="mono">8.4 × 6.7 × 3.0 m</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">体积 / 面积</span><span data-lang="en">Volume / Surface Area</span></td>
+              <td class="mono">146.1 m³ / 200.2 m²</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">环境条件</span><span data-lang="en">Air Conditions</span></td>
+              <td class="mono">19.5 °C · 41.7% RH</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">声源 / 测点</span><span data-lang="en">Sources / Receivers</span></td>
+              <td class="mono"><span data-lang="zh">2 只扬声器 + 5 个测点</span><span data-lang="en">2 loudspeakers + 5 receivers</span></td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">双耳渲染探针</span><span data-lang="en">Binaural Render Probe</span></td>
+              <td class="mono"><span data-lang="zh">峰值 −29.9 dBFS · 0 削波</span><span data-lang="en">Peak −29.9 dBFS · 0 clipping</span></td>
+            </tr>
+          </table>
+          <div class="legend-box" id="legend-cr2"></div>
+        </div>
+      </div>
+
+      <div class="chart-stack" style="margin-top:16px">
+        <div class="card">
+          <h4>
+            <span data-lang="zh">逐频段混响时间 T20（s）</span>
+            <span data-lang="en">Octave-Band Reverberation Time T20 (s)</span>
+          </h4>
+          <div id="chart-cr2-rt" class="chart chart-sm"></div>
+        </div>
+        <div class="card">
+          <h4>
+            <span data-lang="zh">清晰度指标：C80 (dB) 与 D50 (%)</span>
+            <span data-lang="en">Clarity Metrics: C80 (dB) and D50 (%)</span>
+          </h4>
+          <div id="chart-cr2-clarity" class="chart chart-sm"></div>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table><thead id="thead-cr2"></thead><tbody id="tbody-cr2"></tbody></table>
+      </div>
+    </section>
+
+    <!-- ── CR3 ── -->
+    <section id="cr3" class="scene-section">
+      <div class="scene-header">
+        <h2>
+          <span data-lang="zh">CR3 · 室内乐厅（BRAS Scene 10）</span>
+          <span data-lang="en">CR3 · Chamber Music Hall (BRAS Scene 10)</span>
+        </h2>
+        <span class="scene-cat">
+          <span data-lang="zh">BRAS 真实厅堂 · 3,330.65 m³ · 22.4 °C / 40.9% RH</span>
+          <span data-lang="en">BRAS Real Rooms · 3,330.65 m³ · 22.4 °C / 40.9% RH</span>
+        </span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">混响时间均差</span><span data-lang="en">Mean RT Error</span></div>
+          <div class="v ok">6.40%</div>
+          <div class="n"><span data-lang="zh">125 Hz – 4 kHz 平均 |Δ|</span><span data-lang="en">125 Hz – 4 kHz mean |Δ|</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">C80 音乐清晰度</span><span data-lang="en">C80 Musical Clarity</span></div>
+          <div class="v ok">0.48 dB</div>
+          <div class="n"><span data-lang="zh">远优于 1 dB 人耳感知阈</span><span data-lang="en">Well below 1 dB perceptual JND</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">D50 语音明晰度</span><span data-lang="en">D50 Speech Definition</span></div>
+          <div class="v ok">2.53 pp</div>
+          <div class="n"><span data-lang="zh">250–4k Hz 仅 1.6 pp</span><span data-lang="en">Only 1.6 pp over 250 Hz – 4 kHz</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">净体积还原精度</span><span data-lang="en">Net Volume Fidelity</span></div>
+          <div class="v ok">0.0015%</div>
+          <div class="n"><span data-lang="zh">3,330.65 vs 官方 3,330.6 m³</span><span data-lang="en">3,330.65 vs. official 3,330.6 m³</span></div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div>
+          <div class="stage" id="stage-cr3">
+            <div class="hud" id="hud-cr3"></div>
+            <div class="overlay-controls"><button id="stage-cr3-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
+          </div>
+          <p class="source-note">
+            <span data-lang="zh"><strong>数据来源：</strong>BRAS CR3（TU Berlin, Scene 10）。1:1 封闭流形壳，含厅堂主腔与 11 块舞台上方悬吊反射板实体盒（12 连通分量、0 开放边、7/7 材质面积精确吻合官方值）。</span>
+            <span data-lang="en"><strong>Source:</strong> BRAS CR3 (TU Berlin, Scene 10). 1:1 watertight manifold shell comprising the main hall cavity and 11 solid suspended stage canopy reflector boxes (12 connected components, 0 open edges, 7/7 material areas matching official figures).</span>
+          </p>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0">
+            <span data-lang="zh">建模与声学参数</span>
+            <span data-lang="en">Geometry &amp; Acoustic Parameters</span>
+          </h4>
+          <table class="kv">
+            <tr>
+              <td><span data-lang="zh">外框尺寸</span><span data-lang="en">Bounding Box</span></td>
+              <td class="mono">29.0 × 15.0 × 12.1 m</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">体积 / 面积</span><span data-lang="en">Volume / Surface Area</span></td>
+              <td class="mono">3,330.65 m³ / 2,763.0 m²</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">内部构件</span><span data-lang="en">Interior Elements</span></td>
+              <td class="mono"><span data-lang="zh">主腔壳 + 11 块舞台悬吊反射板</span><span data-lang="en">Main shell + 11 stage canopy panels</span></td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">环境条件</span><span data-lang="en">Air Conditions</span></td>
+              <td class="mono">22.4 °C · 40.9% RH</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">双耳渲染探针</span><span data-lang="en">Binaural Render Probe</span></td>
+              <td class="mono"><span data-lang="zh">峰值 −28.8 dBFS · 0 削波</span><span data-lang="en">Peak −28.8 dBFS · 0 clipping</span></td>
+            </tr>
+          </table>
+          <div class="legend-box" id="legend-cr3"></div>
+        </div>
+      </div>
+
+      <div class="chart-stack" style="margin-top:16px">
+        <div class="card">
+          <h4>
+            <span data-lang="zh">逐频段混响时间 T20（s）</span>
+            <span data-lang="en">Octave-Band Reverberation Time T20 (s)</span>
+          </h4>
+          <div id="chart-cr3-rt" class="chart chart-sm"></div>
+        </div>
+        <div class="card">
+          <h4>
+            <span data-lang="zh">清晰度指标：C80 (dB) 与 D50 (%)</span>
+            <span data-lang="en">Clarity Metrics: C80 (dB) and D50 (%)</span>
+          </h4>
+          <div id="chart-cr3-clarity" class="chart chart-sm"></div>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table><thead id="thead-cr3"></thead><tbody id="tbody-cr3"></tbody></table>
+      </div>
+    </section>
+
+    <!-- ── CR4 ── -->
+    <section id="cr4" class="scene-section">
+      <div class="scene-header">
+        <h2>
+          <span data-lang="zh">CR4 · 大礼堂（BRAS Scene 11）</span>
+          <span data-lang="en">CR4 · Large Auditorium (BRAS Scene 11)</span>
+        </h2>
+        <span class="scene-cat">
+          <span data-lang="zh">BRAS 真实厅堂 · 8,656.63 m³ · 20.9 °C / 37.5% RH</span>
+          <span data-lang="en">BRAS Real Rooms · 8,656.63 m³ · 20.9 °C / 37.5% RH</span>
+        </span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">混响时间均差</span><span data-lang="en">Mean RT Error</span></div>
+          <div class="v ok">8.14%</div>
+          <div class="n"><span data-lang="zh">8,657 m³ 大空间 6 频段平均 |Δ|</span><span data-lang="en">6-band mean |Δ| in 8,657 m³ hall</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">C80 音乐清晰度</span><span data-lang="en">C80 Musical Clarity</span></div>
+          <div class="v ok">0.74 dB</div>
+          <div class="n"><span data-lang="zh">优于 1 dB 人耳感知阈</span><span data-lang="en">Below 1 dB perceptual JND</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">D50 语音明晰度</span><span data-lang="en">D50 Speech Definition</span></div>
+          <div class="v ok">2.91 pp</div>
+          <div class="n"><span data-lang="zh">优于 5 pp 人耳感知阈</span><span data-lang="en">Below 5 pp perceptual JND</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">净体积还原精度</span><span data-lang="en">Net Volume Fidelity</span></div>
+          <div class="v ok">0.0015%</div>
+          <div class="n"><span data-lang="zh">8,656.63 vs 官方 8,656.5 m³</span><span data-lang="en">8,656.63 vs. official 8,656.5 m³</span></div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div>
+          <div class="stage" id="stage-cr4">
+            <div class="hud" id="hud-cr4"></div>
+            <div class="overlay-controls"><button id="stage-cr4-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
+          </div>
+          <p class="source-note">
+            <span data-lang="zh"><strong>数据来源：</strong>BRAS CR4（TU Berlin, Scene 11）。1:1 封闭流形壳，含大礼堂主腔、舞台顶罩与悬吊白色声学反射云（42 连通分量、5,136 三角、0 开放边、8/8 材质面积比全部 1.000）。</span>
+            <span data-lang="en"><strong>Source:</strong> BRAS CR4 (TU Berlin, Scene 11). 1:1 watertight manifold shell including the main auditorium cavity, stage canopy, and suspended white acoustic reflector clouds (42 connected components, 5,136 triangles, 0 open edges, 8/8 material area ratios at 1.000).</span>
+          </p>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0">
+            <span data-lang="zh">建模与声学参数</span>
+            <span data-lang="en">Geometry &amp; Acoustic Parameters</span>
+          </h4>
+          <table class="kv">
+            <tr>
+              <td><span data-lang="zh">外框尺寸</span><span data-lang="en">Bounding Box</span></td>
+              <td class="mono">33.3 × 33.1 × 14.3 m</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">体积 / 面积</span><span data-lang="en">Volume / Surface Area</span></td>
+              <td class="mono">8,656.63 m³ / 5,851.3 m²</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">内部构件</span><span data-lang="en">Interior Elements</span></td>
+              <td class="mono"><span data-lang="zh">主腔壳 + 舞台顶罩 + 悬吊反射云</span><span data-lang="en">Main shell + stage hood + acoustic clouds</span></td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">环境条件</span><span data-lang="en">Air Conditions</span></td>
+              <td class="mono">20.9 °C · 37.5% RH</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">双耳渲染探针</span><span data-lang="en">Binaural Render Probe</span></td>
+              <td class="mono"><span data-lang="zh">峰值 −31.0 dBFS · 0 削波</span><span data-lang="en">Peak −31.0 dBFS · 0 clipping</span></td>
+            </tr>
+          </table>
+          <div class="legend-box" id="legend-cr4"></div>
+        </div>
+      </div>
+
+      <div class="chart-stack" style="margin-top:16px">
+        <div class="card">
+          <h4>
+            <span data-lang="zh">逐频段混响时间 T20（s）</span>
+            <span data-lang="en">Octave-Band Reverberation Time T20 (s)</span>
+          </h4>
+          <div id="chart-cr4-rt" class="chart chart-sm"></div>
+        </div>
+        <div class="card">
+          <h4>
+            <span data-lang="zh">清晰度指标：C80 (dB) 与 D50 (%)</span>
+            <span data-lang="en">Clarity Metrics: C80 (dB) and D50 (%)</span>
+          </h4>
+          <div id="chart-cr4-clarity" class="chart chart-sm"></div>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table><thead id="thead-cr4"></thead><tbody id="tbody-cr4"></tbody></table>
+      </div>
+    </section>
+
+    <!-- ══════════════════ GROUP 2: BRAS RS (RS1–RS6) ══════════════════ -->
+
+    <!-- ── RS1 ── -->
+    <section id="rs1" class="scene-section">
+      <div class="scene-header">
+        <h2>
+          <span data-lang="zh">RS1 · 无限大平面反射</span>
+          <span data-lang="en">RS1 · Infinite Plane Reflection</span>
+        </h2>
+        <span class="scene-cat">
+          <span data-lang="zh">BRAS 物理基准 · 刚性 / 吸声 / 扩散三种边界条件</span>
+          <span data-lang="en">BRAS Reference Scenes · Rigid / Absorbing / Diffusing Boundaries</span>
+        </span>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">首达时刻精度</span><span data-lang="en">First-Arrival Timing</span></div>
+          <div class="v ok">0.16 ms</div>
+          <div class="n"><span data-lang="zh">29 组配置均值（最大 0.36 ms）</span><span data-lang="en">Mean of 29 configs (max 0.36 ms)</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">吸声板均值</span><span data-lang="en">Absorber Plate Mean</span></div>
+          <div class="v ok">1.1 dB</div>
+          <div class="n"><span data-lang="zh">全频段通过 ±3 dB 参考带</span><span data-lang="en">All bands within ±3 dB tolerance</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">刚性板均值</span><span data-lang="en">Rigid Plate Mean</span></div>
+          <div class="v warn">1.2 dB</div>
+          <div class="n"><span data-lang="zh">1–4 kHz 误差 ≤0.5 dB，250 Hz −6.1 dB</span><span data-lang="en">≤0.5 dB at 1–4 kHz; −6.1 dB at 250 Hz</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">扩散板均值</span><span data-lang="en">Diffuser Plate Mean</span></div>
+          <div class="v warn">3.0 dB</div>
+          <div class="n"><span data-lang="zh">500 Hz 结构谐振待精细建模</span><span data-lang="en">500 Hz structural resonance open work</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>
+          <span data-lang="zh">逐频段反射电平偏差 Δ（仿真 − 实测，dB）</span>
+          <span data-lang="en">Per-Band Reflection Level Deviation Δ (Simulated − Measured, dB)</span>
+        </h4>
+        <div id="chart-rs1" class="chart chart-sm"></div>
+      </div>
+    </section>
+
+    <!-- ── RS2 ── -->
+    <section id="rs2" class="scene-section">
+      <div class="scene-header">
+        <h2>
+          <span data-lang="zh">RS2 · 有限方板反射与边缘衍射（1 m / 2 m）</span>
+          <span data-lang="en">RS2 · Finite Square Plate Reflection &amp; Edge Diffraction (1 m / 2 m)</span>
+        </h2>
+        <span class="scene-cat">
+          <span data-lang="zh">BRAS 物理基准 · 镜面区 / 边缘衍射区 / 背面阴影区</span>
+          <span data-lang="en">BRAS Reference Scenes · Specular / Edge Diffraction / Shadow Zones</span>
+        </span>
+      </div>
+      <div class="chart-stack">
+        <div class="card">
+          <h4>
+            <span data-lang="zh">镜面反射区：逐频段电平偏差 Δ（dB）</span>
+            <span data-lang="en">Specular Reflection Zone: Per-Band Level Deviation Δ (dB)</span>
+          </h4>
+          <div id="chart-rs2-spec" class="chart chart-sm"></div>
+        </div>
+        <div class="card">
+          <h4>
+            <span data-lang="zh">边缘衍射与阴影区：逐频段电平偏差 Δ（dB）</span>
+            <span data-lang="en">Edge Diffraction &amp; Shadow Zones: Per-Band Level Deviation Δ (dB)</span>
+          </h4>
+          <div id="chart-rs2-diff" class="chart chart-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RS3 ── -->
+    <section id="rs3" class="scene-section">
+      <div class="scene-header">
+        <h2>
+          <span data-lang="zh">RS3 · 两块 2×2 m 平行板多次反射（0–4 阶）</span>
+          <span data-lang="en">RS3 · Two 2×2 m Parallel Plates Multi-Order Reflection (Orders 0–4)</span>
+        </h2>
+        <span class="scene-cat">
+          <span data-lang="zh">BRAS 物理基准 · 多阶镜像时延与逐带能量衰减</span>
+          <span data-lang="en">BRAS Reference Scenes · Multi-Order Image Timing &amp; Band Decay</span>
+        </span>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">峰值到达时刻</span><span data-lang="en">Peak Arrival Timing</span></div>
+          <div class="v ok">7 / 7</div>
+          <div class="n"><span data-lang="zh">0–4 阶全部 ≤ 1.13 ms</span><span data-lang="en">All orders 0–4 within ≤ 1.13 ms</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">起始法时延达标</span><span data-lang="en">Onset Timing Pass</span></div>
+          <div class="v ok">33 / 36</div>
+          <div class="n"><span data-lang="zh">频带格满足 |Δt| ≤ 1 ms</span><span data-lang="en">Band cells within |Δt| ≤ 1 ms</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">各带均值偏差</span><span data-lang="en">Per-Band Mean Error</span></div>
+          <div class="v ok">≤ 2.8 dB</div>
+          <div class="n"><span data-lang="zh">6 个倍频程均值全在 ±3 dB 内</span><span data-lang="en">All 6 octave means within ±3 dB</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">单路径待优化项</span><span data-lang="en">Per-Path Refinement</span></div>
+          <div class="v warn">23 / 42</div>
+          <div class="n"><span data-lang="zh">高阶低频有限板截断持续攻关</span><span data-lang="en">High-order low-freq truncation work</span></div>
+        </div>
+      </div>
+      <div class="chart-stack">
+        <div class="card">
+          <h4>
+            <span data-lang="zh">0–4 阶共 7 条反射路径到达时刻误差（ms）</span>
+            <span data-lang="en">Arrival Time Error Across 7 Reflection Paths, Orders 0–4 (ms)</span>
+          </h4>
+          <div id="chart-rs3-time" class="chart chart-sm"></div>
+        </div>
+        <div class="card">
+          <h4>
+            <span data-lang="zh">相对直达声逐频段平均电平偏差（dB）</span>
+            <span data-lang="en">Mean Per-Band Level Deviation Relative to Direct Sound (dB)</span>
+          </h4>
+          <div id="chart-rs3-level" class="chart chart-sm"></div>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table><thead id="thead-rs3"></thead><tbody id="tbody-rs3"></tbody></table>
+      </div>
+    </section>
+
+    <!-- ── RS4 ── -->
+    <section id="rs4" class="scene-section">
+      <div class="scene-header">
+        <h2>
+          <span data-lang="zh">RS4 · 9 块反射板阵列</span>
+          <span data-lang="en">RS4 · 9-Plate Reflector Array</span>
+        </h2>
+        <span class="scene-cat">
+          <span data-lang="zh">BRAS 物理基准 · 正对中心 / 偏离中心照射</span>
+          <span data-lang="en">BRAS Reference Scenes · On-Center / Off-Center Illumination</span>
+        </span>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">正对中心 · 镜面区</span><span data-lang="en">On-Center · Specular</span></div>
+          <div class="v warn">17 / 30</div>
+          <div class="n"><span data-lang="zh">格数满足 |Δ| ≤ 3 dB</span><span data-lang="en">Cells within |Δ| ≤ 3 dB</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">正对中心 · 衍射区</span><span data-lang="en">On-Center · Diffraction</span></div>
+          <div class="v warn">2 / 8</div>
+          <div class="n"><span data-lang="zh">有限阵列低频相干待优化</span><span data-lang="en">Low-freq finite-array coherence open</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">偏离中心 · 衍射区</span><span data-lang="en">Off-Center · Diffraction</span></div>
+          <div class="v warn">18 / 38</div>
+          <div class="n"><span data-lang="zh">250–2k Hz 均值 ≤3.6 dB</span><span data-lang="en">250 Hz – 2 kHz mean ≤ 3.6 dB</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">当前瓶颈</span><span data-lang="en">Current Bottleneck</span></div>
+          <div class="v">Fresnel</div>
+          <div class="n"><span data-lang="zh">小尺度板阵衍射截断持续攻关</span><span data-lang="en">Small-plate array Fresnel truncation</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>
+          <span data-lang="zh">9 块反射板阵列逐频段平均电平偏差 Δ（dB）</span>
+          <span data-lang="en">9-Plate Array Mean Per-Band Level Deviation Δ (dB)</span>
+        </h4>
+        <div id="chart-rs4" class="chart chart-sm"></div>
+      </div>
+    </section>
+
+    <!-- ── RS5 ── -->
+    <section id="rs5" class="scene-section">
+      <div class="scene-header">
+        <h2>
+          <span data-lang="zh">RS5 · 无限楔边缘衍射</span>
+          <span data-lang="en">RS5 · Infinite Wedge Edge Diffraction</span>
+        </h2>
+        <span class="scene-cat">
+          <span data-lang="zh">BRAS 物理基准 · 16 组测点 · UTD 几何绕射理论</span>
+          <span data-lang="en">BRAS Reference Scenes · 16 Receiver Positions · UTD Diffraction</span>
+        </span>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">首达时刻精度</span><span data-lang="en">First-Arrival Timing</span></div>
+          <div class="v ok">0.26 ms</div>
+          <div class="n"><span data-lang="zh">最大 1.02 ms · 12/12 组达标</span><span data-lang="en">Max 1.02 ms · 12/12 pairs pass</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">UTD 绝对电平</span><span data-lang="en">UTD Absolute Level</span></div>
+          <div class="v warn">54 / 96</div>
+          <div class="n"><span data-lang="zh">格数满足 |Δ| ≤ 3 dB</span><span data-lang="en">Cells within |Δ| ≤ 3 dB</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">实测峰覆盖率</span><span data-lang="en">Measured Peak Coverage</span></div>
+          <div class="v warn">70%</div>
+          <div class="n"><span data-lang="zh">命中 26 / 37 条实测脉冲峰</span><span data-lang="en">Matched 26 / 37 measured peaks</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">到达路径总数</span><span data-lang="en">Total Arrival Paths</span></div>
+          <div class="v">35 vs 37</div>
+          <div class="n"><span data-lang="zh">与实测到达条数接近</span><span data-lang="en">Close match to measured arrival count</span></div>
+        </div>
+      </div>
+      <div class="chart-stack">
+        <div class="card">
+          <h4>
+            <span data-lang="zh">UTD 逐频段绝对电平偏差 Δ_abs（dB）</span>
+            <span data-lang="en">UTD Per-Band Absolute Level Deviation Δ_abs (dB)</span>
+          </h4>
+          <div id="chart-rs5-utd" class="chart chart-sm"></div>
+        </div>
+        <div class="card">
+          <h4>
+            <span data-lang="zh">结构到达完整性：实测脉冲峰覆盖率</span>
+            <span data-lang="en">Structural Arrival Completeness: Measured Impulse Peak Coverage</span>
+          </h4>
+          <div id="chart-rs5-s8" class="chart chart-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RS6 ── -->
+    <section id="rs6" class="scene-section">
+      <div class="scene-header">
+        <h2>
+          <span data-lang="zh">RS6 · 有限厚体遮挡衍射</span>
+          <span data-lang="en">RS6 · Finite Thick Body Occlusion Diffraction</span>
+        </h2>
+        <span class="scene-cat">
+          <span data-lang="zh">BRAS 物理基准 · 6 组测点 · 双棱遮挡与 3D 二阶 BTM 自检</span>
+          <span data-lang="en">BRAS Reference Scenes · 6 Receivers · Double-Edge &amp; 3D 2nd-Order BTM Check</span>
+        </span>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">首达时刻精度</span><span data-lang="en">First-Arrival Timing</span></div>
+          <div class="v ok">0.15 ms</div>
+          <div class="n"><span data-lang="zh">最大 0.27 ms · 9/9 组达标</span><span data-lang="en">Max 0.27 ms · 9/9 pairs pass</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">3D 二阶 BTM 自检</span><span data-lang="en">3D 2nd-Order BTM Check</span></div>
+          <div class="v ok">0.9997</div>
+          <div class="n"><span data-lang="zh">远场与 3D 级联 UTD 渐近吻合</span><span data-lang="en">Asymptotic match to cascaded 3D UTD</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">UTD 绝对电平</span><span data-lang="en">UTD Absolute Level</span></div>
+          <div class="v warn">9 / 36</div>
+          <div class="n"><span data-lang="zh">高频 1k–4k 偏低 −5.6…−8.6 dB</span><span data-lang="en">1–4 kHz low by −5.6 to −8.6 dB</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">实测峰覆盖率</span><span data-lang="en">Measured Peak Coverage</span></div>
+          <div class="v warn">60%</div>
+          <div class="n"><span data-lang="zh">命中 21 / 35 条实测脉冲峰</span><span data-lang="en">Matched 21 / 35 measured peaks</span></div>
+        </div>
+      </div>
+      <div class="chart-stack">
+        <div class="card">
+          <h4>
+            <span data-lang="zh">UTD 逐频段绝对电平偏差 Δ_abs（dB）</span>
+            <span data-lang="en">UTD Per-Band Absolute Level Deviation Δ_abs (dB)</span>
+          </h4>
+          <div id="chart-rs6-utd" class="chart chart-sm"></div>
+        </div>
+        <div class="card">
+          <h4>
+            <span data-lang="zh">结构到达完整性：实测脉冲峰覆盖率</span>
+            <span data-lang="en">Structural Arrival Completeness: Measured Impulse Peak Coverage</span>
+          </h4>
+          <div id="chart-rs6-s8" class="chart chart-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════ GROUP 3: SRIRACHA (SR / SRA) ══════════════════ -->
+
+    <!-- ── SR ── -->
+    <section id="sr" class="scene-section">
+      <div class="scene-header">
+        <h2>
+          <span data-lang="zh">SR · 实验室空房配置（2 角部泡棉柱）</span>
+          <span data-lang="en">SR · Empty Laboratory Configuration (2 Corner Foam Columns)</span>
+        </h2>
+        <span class="scene-cat">SRIRACHA (TU Berlin) · 73.5 m³ · 15.0 °C / 54.0% RH</span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">混响时间均差</span><span data-lang="en">Mean RT Error</span></div>
+          <div class="v ok">3.88%</div>
+          <div class="n"><span data-lang="zh">125 Hz – 4 kHz 平均 |Δ|</span><span data-lang="en">125 Hz – 4 kHz mean |Δ|</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">实测样本数</span><span data-lang="en">Measured RIRs</span></div>
+          <div class="v">576</div>
+          <div class="n"><span data-lang="zh">64 麦 × 声源阵列实测 RIR</span><span data-lang="en">64-mic × source-array RIRs</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">全链路烘焙耗时</span><span data-lang="en">Full Bake Time</span></div>
+          <div class="v ok">0.84 s</div>
+          <div class="n"><span data-lang="zh">ART 积分 + EDC 求解 + 打包</span><span data-lang="en">ART integration + EDC + pack</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">能量守恒审计</span><span data-lang="en">Energy Conservation</span></div>
+          <div class="v ok">1.0000</div>
+          <div class="n"><span data-lang="zh">全部 570 列转移核严格归一</span><span data-lang="en">All 570 kernel columns normalized</span></div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div>
+          <div class="stage" id="stage-sr">
+            <div class="hud" id="hud-sr"></div>
+            <div class="overlay-controls"><button id="stage-sr-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
+          </div>
+          <p class="source-note">
+            <span data-lang="zh"><strong>数据来源：</strong>SRIRACHA 数据集（TU Berlin, DOI 10.14279/depositonce-23943）。64 只麦克风阵列与 32×32 声源扫描面均取自数据集实测坐标。</span>
+            <span data-lang="en"><strong>Source:</strong> SRIRACHA dataset (TU Berlin, DOI 10.14279/depositonce-23943). Both the 64-microphone array and 32×32 source scan plane use measured coordinates from the dataset.</span>
+          </p>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0">
+            <span data-lang="zh">实验室参数（SR / SRA 共用几何）</span>
+            <span data-lang="en">Laboratory Parameters (Shared SR / SRA Geometry)</span>
+          </h4>
+          <table class="kv">
+            <tr>
+              <td><span data-lang="zh">房间尺寸</span><span data-lang="en">Room Dimensions</span></td>
+              <td class="mono">6.22 × 3.85 × 3.07 m</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">体积 / 面积</span><span data-lang="en">Volume / Surface Area</span></td>
+              <td class="mono">73.517 m³ / 109.724 m²</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">声学配置</span><span data-lang="en">Acoustic Setup</span></td>
+              <td class="mono"><span data-lang="zh">SR: 2 泡棉柱 · SRA: +3 吸声板</span><span data-lang="en">SR: 2 foam cols · SRA: +3 absorbers</span></td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">环境条件</span><span data-lang="en">Air Conditions</span></td>
+              <td class="mono">15.0 °C · 54.0% RH</td>
+            </tr>
+            <tr>
+              <td><span data-lang="zh">测量装置</span><span data-lang="en">Measurement Rig</span></td>
+              <td class="mono"><span data-lang="zh">64 麦克风 + 32×32 声源面</span><span data-lang="en">64 mics + 32×32 source plane</span></td>
+            </tr>
+          </table>
+          <div class="legend-box" id="legend-sr"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h4>
+          <span data-lang="zh">SR 逐频段混响时间 T30（s）</span>
+          <span data-lang="en">SR Octave-Band Reverberation Time T30 (s)</span>
+        </h4>
+        <div id="chart-sr-rt" class="chart chart-sm"></div>
+      </div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table><thead id="thead-sr"></thead><tbody id="tbody-sr"></tbody></table>
+      </div>
+    </section>
+
+    <!-- ── SRA ── -->
+    <section id="sra" class="scene-section">
+      <div class="scene-header">
+        <h2>
+          <span data-lang="zh">SRA · 实验室强非均匀吸声（+3 块 2×1 m 吸声板）</span>
+          <span data-lang="en">SRA · Strongly Non-Uniform Absorption (+3 × 2×1 m Absorber Panels)</span>
+        </h2>
+        <span class="scene-cat">
+          <span data-lang="zh">SRIRACHA (TU Berlin) · 73.5 m³ · 512 条实测 RIR</span>
+          <span data-lang="en">SRIRACHA (TU Berlin) · 73.5 m³ · 512 Measured RIRs</span>
+        </span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">混响时间均差</span><span data-lang="en">Mean RT Error</span></div>
+          <div class="v ok">6.35%</div>
+          <div class="n"><span data-lang="zh">强非均匀吸声下 6 频段均差</span><span data-lang="en">6-band mean under strong absorption</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">实测样本数</span><span data-lang="en">Measured RIRs</span></div>
+          <div class="v">512</div>
+          <div class="n"><span data-lang="zh">多测点 RIR 中位数 T30</span><span data-lang="en">Multi-position median T30</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">全链路烘焙耗时</span><span data-lang="en">Full Bake Time</span></div>
+          <div class="v ok">0.93 s</div>
+          <div class="n"><span data-lang="zh">ART 积分 + EDC 求解 + 打包</span><span data-lang="en">ART integration + EDC + pack</span></div>
+        </div>
+        <div class="kpi-mini">
+          <div class="k"><span data-lang="zh">能量守恒审计</span><span data-lang="en">Energy Conservation</span></div>
+          <div class="v ok">1.0000</div>
+          <div class="n"><span data-lang="zh">全部 711 列转移核严格归一</span><span data-lang="en">All 711 kernel columns normalized</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>
+          <span data-lang="zh">SRA 逐频段混响时间 T30（s）</span>
+          <span data-lang="en">SRA Octave-Band Reverberation Time T30 (s)</span>
+        </h4>
+        <div id="chart-sra-rt" class="chart chart-sm"></div>
+      </div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table><thead id="thead-sra"></thead><tbody id="tbody-sra"></tbody></table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <span data-lang="zh">RART 公开基准测试 · 数据来源：BRAS（TU Berlin）与 SRIRACHA（TU Berlin）公开实测数据集。</span>
+      <span data-lang="en">RART Public Benchmarks · Data sources: BRAS (TU Berlin) and SRIRACHA (TU Berlin) public measurement datasets.</span>
+    </div>
+    <div class="faint">three.js r160 · ECharts 5.5 · KaTeX · GNU GPL-3.0-or-later</div>
+  </div>
+</footer>
+
+<script src="data/benchmarks.js?v=2"></script>
+<script src="data/scene.js?v=45"></script>
+<script src="vendor/echarts/echarts.min.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="assets/site.js?v=9"></script>
+<script type="module" src="assets/benchmarks.js?v=5"></script>
+</body>
+</html>

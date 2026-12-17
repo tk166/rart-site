@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh"
+  data-title-zh="RART — Rust Acoustic Radiance Transfer &amp; 实时空间音频"
+  data-title-en="RART — Rust Acoustic Radiance Transfer &amp; Real-Time Spatial Audio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RART — Rust Acoustic Radiance Transfer &amp; 实时空间音频</title>
+<meta name="description" content="RART 开源空间音频引擎：1:1 真实建筑声学烘焙、零延迟纯 Rust 双耳渲染、高刷新率头追听音。">
+<script>
+(function(){try{var l=localStorage.getItem("rart_site_lang")||localStorage.getItem("rart_theory_lang");if(l==="en"||l==="zh"){document.documentElement.dataset.lang=l;document.documentElement.lang=l==="en"?"en":"zh-CN";}}catch(e){}})();
+</script>
+<link rel="stylesheet" href="assets/site.css?v=12">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html" title="Rust Acoustic Radiance Transfer">
+      <span class="brand-math" data-tex="\mathbb{RART}"></span>
+      <span class="brand-name">Rust Acoustic Radiance Transfer</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html"><span data-lang="zh">总览</span><span data-lang="en">Overview</span></a>
+      <a href="rooms.html"><span data-lang="zh">声学基准测试</span><span data-lang="en">Benchmarks</span></a>
+      <a href="theory.html"><span data-lang="zh">原理</span><span data-lang="en">Theory</span></a>
+      <a href="engineering.html"><span data-lang="zh">工程</span><span data-lang="en">Engineering</span></a>
+    </div>
+    <div class="nav-lang" role="group" aria-label="Language switch">
+      <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ═══════════════ HERO & 3-LINE VALUE PROPOSITION ═══════════════ -->
+  <section>
+    <div class="hero-meta">
+      <span class="pill pill-green">GNU GPL-3.0-or-later</span>
+      <span class="pill pill-cyan">Pure-Rust Real-Time DSP · 0 FFI</span>
+      <span class="pill pill-amber">11 Public Acoustic Benchmarks</span>
+    </div>
+
+    <div class="value-lines">
+      <div class="value-line v-amber">
+        <span class="value-num">01</span>
+        <div data-lang="zh"><strong>建筑即声场</strong> <span class="sub">—— 1:1 真实几何离线烘焙，5 座公开厅堂混响误差 1.8%–8.1%。</span></div>
+        <div data-lang="en"><strong>Architecture as Soundfield</strong> <span class="sub">— 1:1 offline baking from real geometry, 1.8%–8.1% RT error across 5 rooms.</span></div>
+      </div>
+      <div class="value-line">
+        <span class="value-num">02</span>
+        <div data-lang="zh"><strong>物理双耳实时听音</strong> <span class="sub">—— 六路声场 + 共享 FDN，纯 Rust 零堆分配低延迟渲染。</span></div>
+        <div data-lang="en"><strong>Physical Binaural Audio</strong> <span class="sub">— 6-path acoustics + shared FDN in pure-Rust, zero-allocation real-time DSP.</span></div>
+      </div>
+      <div class="value-line v-green">
+        <span class="value-num">03</span>
+        <div data-lang="zh"><strong>开放头追全链路</strong> <span class="sub">—— 1615 Hz 姿态融合与 3 步标定，戴上普通耳机即步入真实空间。</span></div>
+        <div data-lang="en"><strong>Open Head-Tracking Loop</strong> <span class="sub">— 1615 Hz sensor fusion &amp; 3-step calibration to step into real halls on any headphones.</span></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <a class="btn" href="rooms.html"><span data-lang="zh">查看 11 组公开基准测试 →</span><span data-lang="en">Explore 11 Acoustic Benchmarks →</span></a>
+      <a class="btn" href="theory.html"><span data-lang="zh">阅读六路声学原理与公式 →</span><span data-lang="en">Read 6-Path Theory &amp; Math →</span></a>
+      <a class="btn" href="engineering.html"><span data-lang="zh">查看三大开源仓库与架构 →</span><span data-lang="en">Repositories &amp; Architecture →</span></a>
+    </div>
+  </section>
+
+  <!-- ═══════════════ KEY METRICS ═══════════════ -->
+  <section>
+    <div class="grid grid-4">
+      <div class="card metric">
+        <div class="k"><span data-lang="zh">公开实测场景</span><span data-lang="en">Public Benchmark Scenes</span></div>
+        <div class="v">11</div>
+        <div class="n"><span data-lang="zh">3 座真实厅堂 · 6 组自由场物理基准 · 2 组实验室配置</span><span data-lang="en">3 Real Halls · 6 Free-Field Scenes · 2 Lab Configs</span></div>
+      </div>
+      <div class="card metric">
+        <div class="k"><span data-lang="zh">真实房间混响误差</span><span data-lang="en">Real-Room RT Mean Error</span></div>
+        <div class="v ok">1.8–8.1<small>%</small></div>
+        <div class="n"><span data-lang="zh">5 座房间 125 Hz – 4 kHz 平均绝对相对误差</span><span data-lang="en">Mean |Δ| across 125 Hz – 4 kHz in 5 real rooms</span></div>
+      </div>
+      <div class="card metric">
+        <div class="k"><span data-lang="zh">1:1 建筑几何精度</span><span data-lang="en">1:1 Manifold Geometry</span></div>
+        <div class="v ok">0.0<small>%</small></div>
+        <div class="n"><span data-lang="zh">CR2/CR3/CR4 零开放边封闭流形壳，净体积误差 0.0015%</span><span data-lang="en">Zero open edges on CR2–CR4, 0.0015% volume error</span></div>
+      </div>
+      <div class="card metric">
+        <div class="k"><span data-lang="zh">实时渲染热路径</span><span data-lang="en">Real-Time Audio Hot Path</span></div>
+        <div class="v ok">0 <small>allocs</small></div>
+        <div class="n"><span data-lang="zh">默认零 FFI 纯 Rust · 多声源共享 FDN · 1615 Hz 头追</span><span data-lang="en">Pure Rust 0-FFI default · shared FDN · 1615 Hz tracking</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ BENCHMARK SNAPSHOT TABLE ═══════════════ -->
+  <section>
+    <h2><span data-lang="zh">声学基准测试速览</span><span data-lang="en">Benchmark Highlights</span></h2>
+    <p class="small dim" style="margin-bottom:14px">
+      <span data-lang="zh">全 11 组公开基准按 3 类数据集来源分组展示，全部采用实测温湿度与 ISO 9613-1 空气吸收口径。点击任一场景直接跳转至逐频段交互图表与 3D 几何视图。</span>
+      <span data-lang="en">All 11 public benchmarks are grouped by dataset source and evaluated under measured temperature/humidity with ISO 9613-1 air absorption. Jump directly to interactive charts and 3D room meshes below.</span>
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="zh">数据来源</span><span data-lang="en">Dataset Source</span></th>
+            <th><span data-lang="zh">覆盖场景</span><span data-lang="en">Covered Scenes</span></th>
+            <th class="num"><span data-lang="zh">核心结果</span><span data-lang="en">Key Results</span></th>
+            <th><span data-lang="zh">验证状态</span><span data-lang="en">Status</span></th>
+            <th class="num"><span data-lang="zh">直达图表</span><span data-lang="en">Jump To</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong><span data-lang="zh">1. BRAS 真实厅堂 (CR)</span><span data-lang="en">1. BRAS Real Halls (CR)</span></strong><br>
+              <span class="small faint">TU Berlin · Scene 09 / 10 / 11</span>
+            </td>
+            <td>
+              <span data-lang="zh">CR2 研讨室 (146 m³)<br>CR3 室内乐厅 (3,331 m³)<br>CR4 大礼堂 (8,657 m³)</span>
+              <span data-lang="en">CR2 Seminar Room (146 m³)<br>CR3 Chamber Hall (3,331 m³)<br>CR4 Auditorium (8,657 m³)</span>
+            </td>
+            <td class="num">
+              <span class="ok">CR2 1.84%</span> · <span class="ok">CR3 6.40%</span> · <span class="ok">CR4 8.14%</span><br>
+              <span class="small faint">C80 0.32–0.74 dB · D50 2.5–3.3 pp</span>
+            </td>
+            <td>
+              <span class="badge ok"><span data-lang="zh">全部达标</span><span data-lang="en">All Passed</span></span>
+              <span data-lang="zh"> 1:1 封闭流形壳与实测吻合</span>
+              <span data-lang="en"> 1:1 watertight manifold agreement</span>
+            </td>
+            <td class="num"><a href="rooms.html#cr2">CR2</a> · <a href="rooms.html#cr3">CR3</a> · <a href="rooms.html#cr4">CR4</a></td>
+          </tr>
+          <tr>
+            <td>
+              <strong><span data-lang="zh">2. BRAS 物理基准 (RS)</span><span data-lang="en">2. BRAS Reference Scenes (RS)</span></strong><br>
+              <span class="small faint"><span data-lang="zh">TU Berlin · 自由场反射与衍射</span><span data-lang="en">TU Berlin · Free-Field Reflection &amp; Diffraction</span></span>
+            </td>
+            <td>
+              <span data-lang="zh">RS1 无限板 · RS2 有限方板<br>RS3 平行板 · RS4 反射板阵列<br>RS5 无限楔 · RS6 有限厚体</span>
+              <span data-lang="en">RS1 Infinite Plate · RS2 Finite Plate<br>RS3 Parallel Plates · RS4 9-Plate Array<br>RS5 Infinite Wedge · RS6 Thick Body</span>
+            </td>
+            <td class="num">
+              <span class="ok"><span data-lang="zh">首达</span><span data-lang="en">Onset</span> 0.15–1.02 ms</span> · <span class="ok"><span data-lang="zh">镜面反射达标</span><span data-lang="en">Specular OK</span></span><br>
+              <span class="small faint"><span data-lang="zh">3D 二阶 BTM 远场比值 0.9997</span><span data-lang="en">3D 2nd-order BTM far-field ratio 0.9997</span></span>
+            </td>
+            <td>
+              <span class="badge warn"><span data-lang="zh">时延/镜面达标 · 衍射持续优化</span><span data-lang="en">Timing/Specular OK · Diffraction WIP</span></span>
+            </td>
+            <td class="num"><a href="rooms.html#rs1">RS1</a> – <a href="rooms.html#rs6">RS6</a></td>
+          </tr>
+          <tr>
+            <td>
+              <strong><span data-lang="zh">3. SRIRACHA 实验室</span><span data-lang="en">3. SRIRACHA Lab</span></strong><br>
+              <span class="small faint"><span data-lang="zh">TU Berlin · 64 麦 × 32×32 声源</span><span data-lang="en">TU Berlin · 64 Mics × 32×32 Source Grid</span></span>
+            </td>
+            <td>
+              <span data-lang="zh">SR 空房 (73.5 m³)<br>SRA 强非均匀吸声 (73.5 m³)</span>
+              <span data-lang="en">SR Bare Room (73.5 m³)<br>SRA Non-Uniform Absorption (73.5 m³)</span>
+            </td>
+            <td class="num">
+              <span class="ok">SR 3.88%</span> · <span class="ok">SRA 6.35%</span><br>
+              <span class="small faint"><span data-lang="zh">576 / 512 条实测 RIR 中位数对拍</span><span data-lang="en">Median of 576 / 512 measured RIRs</span></span>
+            </td>
+            <td>
+              <span class="badge ok"><span data-lang="zh">全部达标</span><span data-lang="en">All Passed</span></span>
+              <span data-lang="zh"> 强非均匀吸声稳健收敛</span>
+              <span data-lang="en"> Robust under non-uniform absorption</span>
+            </td>
+            <td class="num"><a href="rooms.html#sr">SR</a> · <a href="rooms.html#sra">SRA</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>RART — Rust Acoustic Radiance Transfer · Licensed under <strong>GNU GPL-3.0-or-later</strong>.</div>
+    <div class="faint">
+      <span data-lang="zh">three.js r160 · ECharts 5.5 · KaTeX（纯静态本地依赖，直接部署 GitHub Pages）</span>
+      <span data-lang="en">three.js r160 · ECharts 5.5 · KaTeX (100% self-hosted static site for GitHub Pages)</span>
+    </div>
+  </div>
+</footer>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="assets/site.js?v=9"></script>
+</body>
+</html>
