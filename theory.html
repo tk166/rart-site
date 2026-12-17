@@ -18,7 +18,7 @@
 })();
 </script>
 <link rel="stylesheet" href="assets/site.css?v=11">
-<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css?v=2">
 <style>
 /* ── Sticky Mini Table-of-Contents Bar ──────────────────────────── */
 .toc-bar {
@@ -343,7 +343,7 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
           <tspan data-lang="zh">直达声 · Direct Sound</tspan>
           <tspan data-lang="en">Direct Sound</tspan>
         </text>
-        <text x="338" y="88" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="10.5">1/r · D_src · exp(−½ m_b r) · delay = 0 (ITDG ref)</text>
+        <text x="338" y="88" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="9.6">1/r · D_src · exp(−½ m_b r) · Δt = 0 (ITDG ref)</text>
 
         <!-- ═══════════ PATH 2: EARLY SPECULAR ═══════════ -->
         <rect x="328" y="106" width="332" height="52" rx="9" fill="url(#smGeo)" stroke="#e0a94a" stroke-opacity="0.55" stroke-width="1.3"/>
@@ -353,7 +353,7 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
           <tspan data-lang="zh">早期镜面 · Early Specular (ISM)</tspan>
           <tspan data-lang="en">Early Specular (ISM + BVH)</tspan>
         </text>
-        <text x="338" y="148" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="10.5">1/(d₁+d₂) · √((1−α)(1−s)) · air · Δt = (d₁+d₂−r)/c</text>
+        <text x="338" y="148" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="9.4">1/(d₁+d₂) · √((1−α)(1−s)) · air · Δt = (d₁+d₂−r)/c</text>
 
         <!-- ═══════════ PATH 3: EARLY DIFFUSE ═══════════ -->
         <rect x="328" y="166" width="332" height="52" rx="9" fill="url(#smGeo)" stroke="#e0a94a" stroke-opacity="0.45" stroke-width="1.3"/>
@@ -363,7 +363,7 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
           <tspan data-lang="zh">早期散射 · Early Diffuse</tspan>
           <tspan data-lang="en">Early Diffuse (Lambertian)</tspan>
         </text>
-        <text x="338" y="208" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="10.5">N_l hemisphere lobes · √((1−α)s / N_l) / (d₁+d₂)</text>
+        <text x="338" y="208" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="9.6">N_l hemisphere lobes · √((1−α)s / N_l) / (d₁+d₂)</text>
 
         <!-- ═══════════ PATH 4: MODAL FEM ═══════════ -->
         <rect x="328" y="242" width="332" height="60" rx="9" fill="url(#smMod)" stroke="#a78bfa" stroke-opacity="0.6" stroke-width="1.3"/>
@@ -373,8 +373,8 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
           <tspan data-lang="zh">低频声压模态 · Low-Freq Modal (FEM)</tspan>
           <tspan data-lang="en">Low-Freq Modal (FEM Pressure)</tspan>
         </text>
-        <text x="338" y="284" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="10.5">Parallel Biquads · g_n = 4π ψ_n(x_s) ψ_n(x_r) / M_n</text>
-        <text x="338" y="297" fill="#c4a4f5" font-family="ui-monospace, monospace" font-size="9.5">ModalDrive::Pressure (f &lt; f_x · optional fem_modes.bin)</text>
+        <text x="338" y="284" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="9.4">Parallel Biquads · g_n = 4π ψ_n(x_s) ψ_n(x_r) / M_n</text>
+        <text x="338" y="297" fill="#c4a4f5" font-family="ui-monospace, monospace" font-size="9.2">ModalDrive::Pressure (f &lt; f_x · optional fem_modes.bin)</text>
 
         <!-- ═══════════ PATH 5 -> PATH 6: ART + FDN ═══════════ -->
         <!-- Path 5 Offline Param Badge -->
@@ -396,8 +396,8 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
           <tspan data-lang="zh">多带正交 FDN · Late Diffuse Tail</tspan>
           <tspan data-lang="en">Multiband Orthogonal FDN</tspan>
         </text>
-        <text x="338" y="412" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="10.2">PowerBandSplit6 → 6×16 Unitary Hadamard (¼ H₁₆)</text>
-        <text x="338" y="429" fill="#86efac" font-family="ui-monospace, monospace" font-size="10">g_i = 10^(−3M_i/(fs·T60)) · L₀, L₁ → coh (c, √(1−c²))</text>
+        <text x="338" y="412" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="9.6">PowerBandSplit6 → 6×16 Unitary Hadamard (¼ H₁₆)</text>
+        <text x="338" y="429" fill="#86efac" font-family="ui-monospace, monospace" font-size="9.3">g_i = 10^(−3M_i/(fs·T60)) · L₀, L₁ → coh (c, √(1−c²))</text>
 
         <!-- ═══════════ CROSSOVER COLUMN: HP2 / LP2 (f_x) ═══════════ -->
         <!-- Path 1..3 -> HP2 -->
@@ -485,7 +485,7 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
           <tspan data-lang="zh">双耳输出</tspan>
           <tspan data-lang="en">Binaural Out</tspan>
         </text>
-        <text x="1045" y="294" text-anchor="middle" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5">(y_L[n], y_R[n])</text>
+        <text x="1045" y="294" text-anchor="middle" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="10.5">(y_L[n], y_R[n])</text>
         <rect x="1010" y="303" width="70" height="18" rx="9" fill="#0d2922" stroke="#4ade80" stroke-opacity="0.45"/>
         <text x="1045" y="315" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, monospace" font-size="9.5">0 allocs</text>
       </svg>
@@ -605,7 +605,7 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <div data-lang="en">
         <strong>Energy vs. Amplitude Decay &amp; Center-Frequency Convention</strong>:
         Energy-domain transport (ART kernels and Eyring's $4m_b V$ term) applies $e^{-m_b d}$ and $m_b$; pressure-domain tap gains (Paths 1–2) operate on <strong>pressure amplitude</strong> and therefore apply $e^{-\frac{1}{2}m_b d}$.
-        Because atmospheric attenuation scales approximately as $f^2$, RART evaluates $\mathrm{dB}(f)$ at octave <strong>center frequencies</strong> $f_c \in \{125, 250, 500, 1000, 2000, 4000\}\;\text{Hz}$ (evaluating at the lower edge $f_c/\sqrt{2}$ underestimates 4 kHz attenuation by $\sim 46\%$, introducing $>16\%$ error in large-hall $T_{60}$).
+        Because atmospheric attenuation scales approximately as $f^2$, RART evaluates $\mathrm{dB}(f)$ at octave <strong>center frequencies</strong> $f_c \in \{125, 250, 500, 1000, 2000, 4000\}\;\text{Hz}$ (evaluating at the lower edge $f_c/\sqrt{2}$ underestimates 4 kHz attenuation by $\sim 46\%$, introducing $&gt;16\%$ error in large-hall $T_{60}$).
       </div>
     </div>
 
@@ -692,7 +692,7 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       房间声场存在从离散驻波（波动区）到统计叠加（几何区）的过渡边界，由 Schroeder 频率 $f_s$ 与带表面修正项的 Neumann 边界 Weyl 模态计数共同界定 <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-8">[8]</a>：
     </p>
     <p data-lang="en">
-      Room acoustics transitions from discrete standing waves to dense statistical overlap across the Schroeder frequency $f_s$ and the Neumann-boundary Weyl modal count (including the surface correction term, without which mode density is underestimated by $>30\%$ at 250 Hz) <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-8">[8]</a>:
+      Room acoustics transitions from discrete standing waves to dense statistical overlap across the Schroeder frequency $f_s$ and the Neumann-boundary Weyl modal count (including the surface correction term, without which mode density is underestimated by $&gt;30\%$ at 250 Hz) <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-8">[8]</a>:
     </p>
     <div class="eq-block">
       $$ f_s = 2000\sqrt{\frac{T_{60}}{V}}\;\;[\text{Hz}], \qquad N(f) \approx \frac{4\pi V}{3}\left(\frac{f}{c}\right)^{3} + \frac{\pi S}{4}\left(\frac{f}{c}\right)^{2}, \qquad N_{\text{oct}}(f) = N\!\left(f\sqrt{2}\right) - N\!\left(f/\sqrt{2}\right) $$
@@ -871,7 +871,7 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </p>
     <p data-lang="en">
       After deducting the scattered energy fraction $s_b$, the specular pressure reflection magnitude is $|R_{\text{spec},b}(\theta)| = \sqrt{(1-\alpha_b(\theta))(1-s_b)}$ (or $\prod_{j=1}^{K}\sqrt{(1-\alpha_{b,j}(\theta_j))(1-s_{b,j})}$ for $K$-th order paths).
-      Because an image source radiates a spherical wave, its geometric spreading factor is strictly $1/(d_1 + d_2)$ (never $1/\sqrt{d_1 d_2}$, which errs by $>10\;\text{dB}$ for asymmetric paths). Including source directivity (evaluated along source $\to$ reflection point) and air attenuation:
+      Because an image source radiates a spherical wave, its geometric spreading factor is strictly $1/(d_1 + d_2)$ (never $1/\sqrt{d_1 d_2}$, which errs by $&gt;10\;\text{dB}$ for asymmetric paths). Including source directivity (evaluated along source $\to$ reflection point) and air attenuation:
     </p>
     <div class="eq-block">
       $$ g_{\text{early},b} = \frac{g_{\text{src}}}{d_1 + d_2}\;D_{\text{src},b}\!\left(\frac{\mathbf{x}_p - \mathbf{x}_s}{d_1},\,\hat{\mathbf{a}}\right)\;\sqrt{\big(1 - \alpha_b(\theta)\big)\big(1 - s_b\big)}\;\exp\!\left(-\frac{1}{2}\,m_b(d_1+d_2)\right) $$
@@ -1329,19 +1329,31 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
   </div>
 </footer>
 
-<script src="vendor/katex/katex.min.js"></script>
-<script src="vendor/katex/contrib/auto-render.min.js"></script>
+<script src="vendor/katex/katex.min.js?v=2"></script>
+<script src="vendor/katex/contrib/auto-render.min.js?v=2"></script>
 <script src="assets/site.js?v=9"></script>
 <script>
-renderMathInElement(document.body, {
-  delimiters: [
-    { left: "$$", right: "$$", display: true },
-    { left: "\\[", right: "\\]", display: true },
-    { left: "$", right: "$", display: false },
-    { left: "\\(", right: "\\)", display: false }
-  ],
-  throwOnError: false
-});
+(function () {
+  function typeset() {
+    if (typeof window.renderMathInElement !== "function") return;
+    window.renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "\\[", right: "\\]", display: true },
+        { left: "$", right: "$", display: false },
+        { left: "\\(", right: "\\)", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option", "svg", "math"],
+      ignoredClasses: ["katex"],
+      strict: "ignore",
+      throwOnError: false
+    });
+  }
+  typeset();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", typeset, { once: true });
+  }
+})();
 </script>
 </body>
 </html>
