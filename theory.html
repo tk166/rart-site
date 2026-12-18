@@ -399,8 +399,8 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
         <text x="338" y="412" fill="#9aa7b8" font-family="ui-monospace, monospace" font-size="9.6">PowerBandSplit6 → 6×16 Unitary Hadamard (¼ H₁₆)</text>
         <text x="338" y="429" fill="#86efac" font-family="ui-monospace, monospace" font-size="9.3">g_i = 10^(−3M_i/(fs·T60)) · L₀, L₁ → coh (c, √(1−c²))</text>
 
-        <!-- ═══════════ CROSSOVER COLUMN: HP2 / LP2 (f_x) ═══════════ -->
-        <!-- Path 1..3 -> HP2 -->
+        <!-- ═══════════ CROSSOVER COLUMN: HP3 / LP3 (f_x) ═══════════ -->
+        <!-- Path 1..3 -> HP3 -->
         <line x1="660" y1="72"  x2="686" y2="72"  stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arCyan)"/>
         <line x1="660" y1="132" x2="686" y2="132" stroke="#e0a94a" stroke-width="1.6" marker-end="url(#arAmber)"/>
         <line x1="660" y1="192" x2="686" y2="192" stroke="#e0a94a" stroke-width="1.6" marker-end="url(#arAmber)"/>
@@ -631,12 +631,12 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <span class="eq-num">(0.4)</span>
     </div>
     <p data-lang="zh">
-      由此在任意频段 $b$ 上，临界距离 $r_{c,b} = \sqrt{A_b / (16\pi)} \approx 0.1414\sqrt{A_b}$ 处严格满足直达能量与扩散混响能量的 $1:1$ 平衡：
+      由此在任意频段 $b$ 上，临界距离 $r_{c,b} = \sqrt{A_b / (16\pi)} \approx 0.1410\sqrt{A_b}$ 处严格满足直达能量与扩散混响能量的 $1:1$ 平衡：
       $|H_{\text{dir}}(r_{c,b})|^2 = 1/r_{c,b}^2 = 16\pi/A_b = |H_{\text{diff},b}|^2$。
       对于互不相关的多条声学路径，能量（$|H|^2$）线性叠加，而各路径的时域滤波器增益始终按声压振幅 $\sqrt{|H|^2}$ 施加。
     </p>
     <p data-lang="en">
-      This calibration guarantees exact $1:1$ direct-to-diffuse energy balance at the room's critical distance $r_{c,b} = \sqrt{A_b / (16\pi)} \approx 0.1414\sqrt{A_b}$ in every octave band:
+      This calibration guarantees exact $1:1$ direct-to-diffuse energy balance at the room's critical distance $r_{c,b} = \sqrt{A_b / (16\pi)} \approx 0.1410\sqrt{A_b}$ in every octave band:
       $|H_{\text{dir}}(r_{c,b})|^2 = 1/r_{c,b}^2 = 16\pi/A_b = |H_{\text{diff},b}|^2$.
       Uncorrelated paths sum linearly in energy ($|H|^2$), while time-domain tap weights always act on pressure amplitude $\sqrt{|H|^2}$.
     </p>
@@ -689,20 +689,20 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <span data-lang="en">0.4 Schroeder Frequency ($f_x$) &amp; 3rd-Order Butterworth Power-Complementary All-Pass Crossover</span>
     </h3>
     <p data-lang="zh">
-      房间声场存在从离散驻波（波动区）到统计叠加（几何区）的过渡边界，由 Schroeder 频率 $f_s$ 与带表面修正项的 Neumann 边界 Weyl 模态计数共同界定 <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-8">[8]</a>：
+      房间声场存在从离散驻波（波动区）到统计叠加（几何区）的过渡边界，由 Schroeder 频率 $f_{\text{Sch}}$ 与带表面修正项的 Neumann 边界 Weyl 模态计数共同界定 <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-8">[8]</a>：
     </p>
     <p data-lang="en">
-      Room acoustics transitions from discrete standing waves to dense statistical overlap across the Schroeder frequency $f_s$ and the Neumann-boundary Weyl modal count (including the surface correction term, without which mode density is underestimated by $&gt;30\%$ at 250 Hz) <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-8">[8]</a>:
+      Room acoustics transitions from discrete standing waves to dense statistical overlap across the Schroeder frequency $f_{\text{Sch}}$ and the Neumann-boundary Weyl modal count (including the surface correction term, without which mode density is underestimated by $&gt;30\%$ at 250 Hz) <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-8">[8]</a>:
     </p>
     <div class="eq-block">
-      $$ f_s = 2000\sqrt{\frac{T_{60}}{V}}\;\;[\text{Hz}], \qquad N(f) \approx \frac{4\pi V}{3}\left(\frac{f}{c}\right)^{3} + \frac{\pi S}{4}\left(\frac{f}{c}\right)^{2}, \qquad N_{\text{oct}}(f) = N\!\left(f\sqrt{2}\right) - N\!\left(f/\sqrt{2}\right) $$
+      $$ f_{\text{Sch}} = 2000\sqrt{\frac{T_{60}}{V}}\;\;[\text{Hz}], \qquad N(f) \approx \frac{4\pi V}{3}\left(\frac{f}{c}\right)^{3} + \frac{\pi S}{4}\left(\frac{f}{c}\right)^{2}, \qquad N_{\text{oct}}(f) = N\!\left(f\sqrt{2}\right) - N\!\left(f/\sqrt{2}\right) $$
       <span class="eq-num">(0.7)</span>
     </div>
     <p data-lang="zh">
-      RART 选择满足 $b \ge f_s$ 且 $N_{\text{oct}}(b) \ge 10$ 的最低标准倍频程 $b \in \{63, 125, 250, 500, 1000, 2000\}\;\text{Hz}$ 作为混合分频点 $f_x$；若 $f_s &lt; 63\;\text{Hz}$（如大型音乐厅与礼堂），连最低倍频程也已处于统计场，自动旁路模态路而全频段采用几何 + ART/FDN 渲染。
+      RART 选择满足 $b \ge f_{\text{Sch}}$ 且 $N_{\text{oct}}(b) \ge 10$ 的最低标准倍频程 $b \in \{63, 125, 250, 500, 1000, 2000\}\;\text{Hz}$ 作为混合分频点 $f_x$；若 $f_{\text{Sch}} &lt; 63\;\text{Hz}$（如大型音乐厅与礼堂），连最低倍频程也已处于统计场，自动旁路模态路而全频段采用几何 + ART/FDN 渲染。
     </p>
     <p data-lang="en">
-      The automatic crossover frequency $f_x$ is chosen as the lowest standard octave band $b \in \{63, 125, 250, 500, 1000, 2000\}\;\text{Hz}$ satisfying $b \ge f_s$ and $N_{\text{oct}}(b) \ge 10$. When $f_s &lt; 63\;\text{Hz}$ (large concert halls and auditoriums), even the lowest band is statistically dense, so the modal path is bypassed and the geometric + ART/FDN pipeline spans the entire spectrum.
+      The automatic crossover frequency $f_x$ is chosen as the lowest standard octave band $b \in \{63, 125, 250, 500, 1000, 2000\}\;\text{Hz}$ satisfying $b \ge f_{\text{Sch}}$ and $N_{\text{oct}}(b) \ge 10$. When $f_{\text{Sch}} &lt; 63\;\text{Hz}$ (large concert halls and auditoriums), even the lowest band is statistically dense, so the modal path is bypassed and the geometric + ART/FDN pipeline spans the entire spectrum.
     </p>
     <div class="note ok">
       <div data-lang="zh">
@@ -957,14 +957,14 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </p>
     <div class="eq-block">
       $$ z = \sqrt{u}, \qquad \rho = \sqrt{1 - z^2}, \qquad \phi = 2\pi v, \qquad \hat{\mathbf{d}}_{\text{out}} = z\,\hat{\mathbf{n}} + \rho\big(\cos\phi\,\hat{\mathbf{t}}_1 + \sin\phi\,\hat{\mathbf{t}}_2\big) $$
-      $$ g_{\text{diff},b}^{(l)} = \frac{1}{d_1 + d_2}\sqrt{\frac{\big(1 - \alpha_b(\theta)\big)\,s_b}{N_{\text{lobes}}}}, \qquad \hat{\mathbf{d}}_{\text{HRTF}}^{(l)} = -\hat{\mathbf{d}}_{\text{out}}, \qquad \sum_{l=1}^{N_{\text{lobes}}} \big(g_{\text{diff},b}^{(l)}\big)^2 = \frac{(1-\alpha_b(\theta))\,s_b}{(d_1+d_2)^2} $$
+      $$ g_{\text{diff},b}^{(l)} = \frac{g_{\text{src}}\,D_{\text{src},b}\,e^{-\frac{1}{2}m_b(d_1+d_2)}}{d_1 + d_2}\sqrt{\frac{\big(1 - \alpha_b(\theta)\big)\,s_b}{N_{\text{lobes}}}}, \qquad \hat{\mathbf{d}}_{\text{HRTF}}^{(l)} = -\hat{\mathbf{d}}_{\text{out}}, \qquad \sum_{l=1}^{N_{\text{lobes}}} \big(g_{\text{diff},b}^{(l)}\big)^2 = \frac{g_{\text{src}}^2 D_{\text{src},b}^2 e^{-m_b(d_1+d_2)}(1-\alpha_b(\theta))\,s_b}{(d_1+d_2)^2} $$
       <span class="eq-num">(3.2)</span>
     </div>
     <p data-lang="zh">
-      所有子瓣与早期镜面共享同一套点源几何标度 $1/(d_1+d_2)$，保证总散射能量严格守恒；同时每条子瓣进入独立的 HRTF 方向总线，使宽带信号在双耳处呈现多方向非相干叠加，自然降低早期耳间相干性。在晚期统计层（通路五），散射能量亦通过漫射形状因子矩阵 $D_{mn}$ 持续参与房间能量再分配。
+      上式与式 (2.3) 共享同一套点源几何与衰减口径（核心原语 <code>diffuse_taps</code> 返回单位全向无空气吸收的基元增益，接入完整场景时按上式叠加声源增益、指向性与空气吸收），保证总散射能量严格守恒；每条子瓣进入独立 HRTF 方向总线，在双耳处形成多方向非相干叠加，自然降低早期耳间相干性。在默认实时管线（<code>rart-spatial</code>）中，早期散射子瓣默认关闭，该部分 $(1-\alpha_b)s_b$ 散射能量全部保留在晚期扩散 FDN 与 ART 漫射形状因子矩阵 $D_{mn}$ 中，避免与通路六重复记账。
     </p>
     <p data-lang="en">
-      Sharing the point-source geometric factor $1/(d_1+d_2)$ with specular taps ensures exact energy accounting across $N_{\text{lobes}}$ sub-taps. Because each sub-tap feeds its own directional HRTF bus, broadband energy arrives from distributed angles across the hemisphere, naturally lowering early interaural coherence. In the late statistical layer (Path 5), scattered energy simultaneously drives the diffuse radiance transfer matrix $D_{mn}$.
+      This shares the exact point-source spreading and attenuation convention of Eq. (2.3) (the core primitive <code>diffuse_taps</code> emits unit-omni, lossless lobe gains, scaled by source gain, directivity, and air attenuation when instantiated in a scene), ensuring exact energy accounting across $N_{\text{lobes}}$ sub-taps. Because each sub-tap feeds its own directional HRTF bus, broadband energy arrives from distributed angles across the hemisphere, naturally lowering early interaural coherence. In the default <code>rart-spatial</code> real-time pipeline, explicit Path 3 lobes are disabled so that $(1-\alpha_b)s_b$ remains in the late diffuse FDN and ART matrix $D_{mn}$ without double-counting.
     </p>
   </section>
 
@@ -990,15 +990,15 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       RART discretizes the Neumann-boundary Helmholtz equation $(\nabla^2 + k^2)\psi = 0$ on a 3D hexahedral brick mesh, solving the symmetric generalized eigenproblem for eigenfrequencies $f_n = \omega_n/(2\pi)$, mode shapes $\boldsymbol{\psi}_n$, and modal mass norms $M_n$:
     </p>
     <div class="eq-block">
-      $$ \mathbf{K}\,\boldsymbol{\psi}_n = \omega_n^2\,\mathbf{M}\,\boldsymbol{\psi}_n, \qquad M_n = \boldsymbol{\psi}_n^\top \mathbf{M}\,\boldsymbol{\psi}_n $$
-      $$ \zeta_n = \frac{c}{16\pi f_n}\,\frac{\sum_i \alpha_i A_i \langle |\psi_n|^2 \rangle_i}{\int_V |\psi_n|^2\,\mathrm{d}V} $$
+      $$ \mathbf{K}\,\boldsymbol{\psi}_n = \omega_n^2\,\mathbf{M}\,\boldsymbol{\psi}_n, \qquad K_{ij} = \int_V \nabla\phi_i\cdot\nabla\phi_j\,\mathrm{d}V, \qquad M_{ij} = \frac{1}{c^2}\int_V \phi_i\,\phi_j\,\mathrm{d}V, \qquad M_n = \boldsymbol{\psi}_n^\top \mathbf{M}\,\boldsymbol{\psi}_n = \frac{1}{c^2}\int_V |\psi_n|^2\,\mathrm{d}V $$
+      $$ \zeta_n = \frac{c}{16\pi f_n}\,\frac{\sum_i \alpha_i A_i \langle |\psi_n|^2 \rangle_i}{c^2 M_n} = \frac{c}{16\pi f_n}\,\frac{\sum_i \alpha_i A_i \langle |\psi_n|^2 \rangle_i}{\int_V |\psi_n|^2\,\mathrm{d}V} $$
       <span class="eq-num">(4.1)</span>
     </div>
     <p data-lang="zh">
-      上式中 $\langle|\psi_n|^2\rangle_i$ 通过双线性形函数在各壁面单元上精确积分。系数 $16\pi$ 与阻尼项 $2\zeta_n\omega_n$ 严格自洽：当声场趋于空间均匀的扩散极限时，$\sum_i \alpha_i A_i \langle|\psi_n|^2\rangle_i / \int_V |\psi_n|^2\,\mathrm{d}V \to A/V$，立即可得 $2\zeta_n\omega_n = \frac{c A}{4V}$，进而 $T_{60,n} = \frac{\ln(10^6)}{2\zeta_n\omega_n} = \frac{24\ln 10\,V}{c A}$，与 Sabine 公式完全一致。
+      注意集中质量矩阵 $\mathbf{M}$ 已按波动方程 $\nabla^2 p - c^{-2}\partial_t^2 p = 0$ 吸收了 $1/c^2$ 因子（即 $M_n$ 量纲为 $\text{m}\cdot\text{s}^2$，分母体积积分满足 $\int_V |\psi_n|^2\,\mathrm{d}V = c^2 M_n$）。上式中 $\langle|\psi_n|^2\rangle_i$ 通过双线性形函数在各壁面单元上精确积分。系数 $16\pi$ 与阻尼项 $2\zeta_n\omega_n$ 严格自洽：当声场趋于空间均匀的扩散极限时，$\sum_i \alpha_i A_i \langle|\psi_n|^2\rangle_i / \int_V |\psi_n|^2\,\mathrm{d}V \to A/V$，立即可得 $2\zeta_n\omega_n = \frac{c A}{4V}$，进而 $T_{60,n} = \frac{\ln(10^6)}{2\zeta_n\omega_n} = \frac{24\ln 10\,V}{c A}$，与 Sabine 公式完全一致。
     </p>
     <p data-lang="en">
-      Here $\langle|\psi_n|^2\rangle_i$ is integrated exactly over each boundary face using bilinear shape functions. The factor $16\pi$ is self-consistent with Sabine theory: in the diffuse limit of spatially uniform $|\psi_n|^2$, the ratio reduces to $A/V$, giving $2\zeta_n\omega_n = \frac{c A}{4V}$ and $T_{60,n} = \frac{\ln(10^6)}{2\zeta_n\omega_n} = \frac{24\ln 10\,V}{c A}$.
+      Note that the lumped mass matrix $\mathbf{M}$ absorbs the $1/c^2$ factor from the wave equation $\nabla^2 p - c^{-2}\partial_t^2 p = 0$ (giving $M_n$ units of $\text{m}\cdot\text{s}^2$, with $\int_V |\psi_n|^2\,\mathrm{d}V = c^2 M_n$). Here $\langle|\psi_n|^2\rangle_i$ is integrated exactly over each boundary face using bilinear shape functions. The factor $16\pi$ is self-consistent with Sabine theory: in the diffuse limit of spatially uniform $|\psi_n|^2$, the ratio reduces to $A/V$, giving $2\zeta_n\omega_n = \frac{c A}{4V}$ and $T_{60,n} = \frac{\ln(10^6)}{2\zeta_n\omega_n} = \frac{24\ln 10\,V}{c A}$.
     </p>
 
     <h3>
@@ -1006,26 +1006,26 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <span data-lang="en">4.2 Modal Residue, Biquad Mapping &amp; <code>ModalDrive::Pressure</code> Normalization</span>
     </h3>
     <p data-lang="zh">
-      将连续时间模态叠加传递函数按冲激不变法离散为并联二阶节（Direct Form II Transposed，采样周期 $T = 1/f_s$，振幅衰减率 $\sigma_n = \zeta_n\omega_n$，阻尼角频率 $\omega_{d,n} = \omega_n\sqrt{1-\zeta_n^2}$，极点半径 $r_n = e^{-\sigma_n T}$）：
+      将连续时间模态叠加传递函数按冲激不变法离散为并联二阶节（Direct Form II Transposed，采样周期 $T = 1/f_s$，振幅衰减率 $\sigma_n = \zeta_n\omega_n$，阻尼角频率 $\omega_{d,n} = \omega_n\sqrt{1-\zeta_n^2}$，极点半径 $r_n = e^{-\sigma_n T}$）。标准因果冲激不变形式为 $H_n^{\text{ii}}(z) = \frac{T g_n r_n (\sin(\omega_{d,n}T)/\omega_{d,n})\,z^{-1}}{1 + a_{1,n} z^{-1} + a_{2,n} z^{-2}}$；为消除 1 样本额外延迟并在 $n=0$ 零延迟起振，<code>room/fem/resonator.rs</code> 将分子提前一拍（省去 $z^{-1}$ 并以 $r_n \approx 1 - O(10^{-4})$ 近似，在 $f &lt; 0.4 f_s$ 内与连续解相对误差 $&lt; 10^{-3}$）：
     </p>
     <p data-lang="en">
-      The continuous-time modal transfer function is mapped via impulse invariance onto a bank of parallel Direct Form II Transposed biquad resonators ($T = 1/f_s$, decay rate $\sigma_n = \zeta_n\omega_n$, damped angular frequency $\omega_{d,n} = \omega_n\sqrt{1-\zeta_n^2}$, pole radius $r_n = e^{-\sigma_n T}$):
+      The continuous-time modal transfer function is mapped via impulse invariance onto a bank of parallel Direct Form II Transposed biquad resonators ($T = 1/f_s$, decay rate $\sigma_n = \zeta_n\omega_n$, damped angular frequency $\omega_{d,n} = \omega_n\sqrt{1-\zeta_n^2}$, pole radius $r_n = e^{-\sigma_n T}$). Strict causal impulse invariance yields $H_n^{\text{ii}}(z) = \frac{T g_n r_n (\sin(\omega_{d,n}T)/\omega_{d,n})\,z^{-1}}{1 + a_{1,n} z^{-1} + a_{2,n} z^{-2}}$; to avoid an extra 1-sample onset delay, <code>room/fem/resonator.rs</code> advances the numerator by one sample (dropping $z^{-1}$ with $r_n \approx 1 - O(10^{-4})$, keeping relative error vs. continuous $H(\omega)$ below $10^{-3}$ for $f &lt; 0.4 f_s$):
     </p>
     <div class="eq-block">
-      $$ H_{\text{modal}}(\omega) = \sum_{n:\, f_n \le 1.5 f_x} \frac{g_n}{(\omega_n^2 - \omega^2) + 2j\zeta_n\omega_n\omega} \;\;\longleftrightarrow\;\; H_n(z) = \frac{b_{1,n}}{1 + a_{1,n} z^{-1} + a_{2,n} z^{-2}} $$
-      $$ b_{1,n} = T\,g_n\,\frac{\sin(\omega_{d,n} T)}{\omega_{d,n}}, \qquad a_{1,n} = -2r_n\cos(\omega_{d,n} T), \qquad a_{2,n} = r_n^2 $$
+      $$ H_{\text{modal}}(\omega) = \sum_{n:\, f_n \le 1.5 f_x} \frac{g_n}{(\omega_n^2 - \omega^2) + 2j\zeta_n\omega_n\omega} \;\;\longleftrightarrow\;\; H_n(z) = \frac{b_{0,n}}{1 + a_{1,n} z^{-1} + a_{2,n} z^{-2}} $$
+      $$ b_{0,n} = T\,g_n\,\frac{\sin(\omega_{d,n} T)}{\omega_{d,n}}, \qquad a_{1,n} = -2r_n\cos(\omega_{d,n} T), \qquad a_{2,n} = r_n^2 $$
       <span class="eq-num">(4.2)</span>
     </div>
     <p data-lang="zh">
       在有限元压力弱形式中，右端激励项对应体积<em>加速度</em> $\rho\,\mathrm{d}Q/\mathrm{d}t$，因此单位体积速度源（<code>ModalDrive::VolumeVelocity</code>，$Q=1$）需要额外的微分算子 $\times j\omega$ 与残差 $g_{Q,n} = \psi_n(\mathbf{x}_s)\psi_n(\mathbf{x}_r)/M_n$。
-      切换到 1 m 自由场声压参考口径（<code>ModalDrive::Pressure</code>）时，将传递函数除以 $P_{1\,\text{m}}(\omega) = j\omega/(4\pi)$，<strong>因子 $j\omega$ 精确约消</strong>并引入因子 $4\pi$：
+      切换到 1 m 自由场声压参考口径（<code>ModalDrive::Pressure</code>）时，将传递函数除以 $P_{1\,\text{m}}(\omega) = j\omega/(4\pi)$，<strong>因子 $j\omega$ 精确约消</strong>并引入因子 $4\pi$（因 $M_n$ 已含 $1/c^2$，下式等价于几何质量范数口径的 $4\pi c^2 \psi_n(\mathbf{x}_s)\psi_n(\mathbf{x}_r)/\int_V |\psi_n|^2\,\mathrm{d}V$）：
     </p>
     <p data-lang="en">
       In the pressure FEM weak form, the right-hand side represents volume <em>acceleration</em> $\rho\,\mathrm{d}Q/\mathrm{d}t$; hence a unit volume-velocity source (<code>ModalDrive::VolumeVelocity</code>, $Q=1$) applies a discrete differentiator ($\times j\omega$) with residue $g_{Q,n} = \psi_n(\mathbf{x}_s)\psi_n(\mathbf{x}_r)/M_n$.
-      Normalizing to the 1 m reference pressure $P_{1\,\text{m}}(\omega) = j\omega/(4\pi)$ (<code>ModalDrive::Pressure</code>) <strong>cancels $j\omega$ analytically</strong> and introduces $4\pi$:
+      Normalizing to the 1 m reference pressure $P_{1\,\text{m}}(\omega) = j\omega/(4\pi)$ (<code>ModalDrive::Pressure</code>) <strong>cancels $j\omega$ analytically</strong> and introduces $4\pi$ (since $M_n$ already carries $1/c^2$, this is dimensionally identical to $4\pi c^2 \psi_n(\mathbf{x}_s)\psi_n(\mathbf{x}_r)/\int_V |\psi_n|^2\,\mathrm{d}V$):
     </p>
     <div class="eq-block">
-      $$ H_{p,\text{modal}}(\omega) = \frac{j\omega\,\sum_n \frac{\psi_n(\mathbf{x}_s)\psi_n(\mathbf{x}_r)/M_n}{(\omega_n^2-\omega^2)+2j\zeta_n\omega_n\omega}}{j\omega / (4\pi)} = \sum_n \frac{g_{p,n}}{(\omega_n^2-\omega^2)+2j\zeta_n\omega_n\omega}, \qquad g_{p,n} = \frac{4\pi\,\psi_n(\mathbf{x}_s)\,\psi_n(\mathbf{x}_r)}{M_n} $$
+      $$ H_{p,\text{modal}}(\omega) = \frac{j\omega\,\sum_n \frac{\psi_n(\mathbf{x}_s)\psi_n(\mathbf{x}_r)/M_n}{(\omega_n^2-\omega^2)+2j\zeta_n\omega_n\omega}}{j\omega / (4\pi)} = \sum_n \frac{g_{p,n}}{(\omega_n^2-\omega^2)+2j\zeta_n\omega_n\omega}, \qquad g_{p,n} = \frac{4\pi\,\psi_n(\mathbf{x}_s)\,\psi_n(\mathbf{x}_r)}{M_n} = \frac{4\pi c^2\,\psi_n(\mathbf{x}_s)\,\psi_n(\mathbf{x}_r)}{\int_V |\psi_n|^2\,\mathrm{d}V} $$
       <span class="eq-num">(4.3)</span>
     </div>
     <p data-lang="zh">
@@ -1136,14 +1136,14 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </div>
     <p data-lang="zh">
       在晚期参数组装（<code>LateTail::build_pressure</code>）中，各频段的<strong>衰减率 $T_{60,b}$ 优先取自 ART/MoD-ART 的 EDC 拟合值</strong>（缺失时退回 Sabine），而<strong>稳态扩散能量电平由功率平衡给出</strong> $|H_{\text{diff},b}|^2 = 16\pi\,g_{\text{src}}^2 / A_b$。
-      由于该公式计入了全部反射阶次的混响总能量，而已在通路二显式渲染的一阶镜面反射不能重复计入，<code>conserve_first_order</code> 执行严格的一阶能量扣减：
+      由于该公式计入了全部反射阶次的混响总能量，凡已由早期路径显式渲染的能量均不能重复计入，<code>conserve_first_order</code> 执行严格的早期能量扣减（默认实时管线未启用通路三散射子瓣，因此仅扣减通路二一阶镜面能量，一阶散射能量 $(1-\alpha_b)s_b$ 保留在晚期 FDN 中；若显式启用通路三子瓣，须将其能量一并计入扣减集合）：
     </p>
     <p data-lang="en">
       In <code>LateTail::build_pressure</code>, <strong>decay times $T_{60,b}$ come from ART/MoD-ART EDC</strong> (falling back to Sabine when unavailable), while <strong>total reverberant energy comes from diffuse power balance</strong> $|H_{\text{diff},b}|^2 = 16\pi\,g_{\text{src}}^2 / A_b$.
-      Because diffuse power balance counts all reflection orders—including first-order specular taps already rendered explicitly in Path 2—<code>conserve_first_order</code> subtracts early specular energy to prevent double-counting:
+      Because diffuse power balance counts all reflection orders, <code>conserve_first_order</code> subtracts all explicitly rendered early energy to prevent double-counting (in the default real-time pipeline Path 3 lobes are off, so only Path 2 specular taps are subtracted while $(1-\alpha_b)s_b$ stays in the FDN; when Path 3 lobes are enabled, their energy is deducted alongside specular taps):
     </p>
     <div class="eq-block">
-      $$ |H_{\text{late},b}|^2 = \max\!\left(0,\;\; \frac{16\pi\,g_{\text{src}}^2}{A_b} - \sum_{j \in \text{early}} \big|g_{\text{early},j,b}\big|^2\right) $$
+      $$ |H_{\text{late},b}|^2 = \max\!\left(0,\;\; \frac{16\pi\,g_{\text{src}}^2}{A_b} - \sum_{j \in \text{early}_{\text{rendered}}} \big|g_{\text{early},j,b}\big|^2\right) $$
       <span class="eq-num">(5.5)</span>
     </div>
   </section>
@@ -1351,9 +1351,10 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       throwOnError: false
     });
   }
-  typeset();
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", typeset, { once: true });
+  } else {
+    typeset();
   }
 })();
 </script>
