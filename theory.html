@@ -405,26 +405,26 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
         <line x1="660" y1="132" x2="686" y2="132" stroke="#e0a94a" stroke-width="1.6" marker-end="url(#arAmber)"/>
         <line x1="660" y1="192" x2="686" y2="192" stroke="#e0a94a" stroke-width="1.6" marker-end="url(#arAmber)"/>
         <rect x="692" y="50" width="76" height="164" rx="9" fill="#121a27" stroke="#38bdf8" stroke-opacity="0.45"/>
-        <text x="730" y="122" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">HP₂(f_x)</text>
+        <text x="730" y="122" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">HP₃(f_x)</text>
         <text x="730" y="140" text-anchor="middle" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10">
           <tspan data-lang="zh">逐路高通</tspan>
           <tspan data-lang="en">Per-Path HP</tspan>
         </text>
-        <text x="730" y="155" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="9.5">Butter-2</text>
+        <text x="730" y="155" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="9.5">Butter-3</text>
 
-        <!-- Path 4 -> LP2 -->
+        <!-- Path 4 -> LP3 -->
         <line x1="660" y1="272" x2="686" y2="272" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arPurple)"/>
         <rect x="692" y="246" width="76" height="52" rx="9" fill="#1a162b" stroke="#a78bfa" stroke-opacity="0.5"/>
-        <text x="730" y="269" text-anchor="middle" fill="#c4a4f5" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">LP₂(f_x)</text>
+        <text x="730" y="269" text-anchor="middle" fill="#c4a4f5" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">LP₃(f_x)</text>
         <text x="730" y="286" text-anchor="middle" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10">
           <tspan data-lang="zh">模态低通</tspan>
           <tspan data-lang="en">Modal LP</tspan>
         </text>
 
-        <!-- Path 6 -> HP2 -->
+        <!-- Path 6 -> HP3 -->
         <line x1="660" y1="406" x2="686" y2="406" stroke="#4ade80" stroke-width="1.6" marker-end="url(#arGreen)"/>
         <rect x="692" y="380" width="76" height="52" rx="9" fill="#10221c" stroke="#4ade80" stroke-opacity="0.5"/>
-        <text x="730" y="403" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">HP₂(f_x)</text>
+        <text x="730" y="403" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">HP₃(f_x)</text>
         <text x="730" y="420" text-anchor="middle" fill="#8899aa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10">
           <tspan data-lang="zh">晚场高通</tspan>
           <tspan data-lang="en">Late HP</tspan>
@@ -685,8 +685,8 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
 
     <!-- 0.4 Schroeder Crossover -->
     <h3 id="f-fx">
-      <span data-lang="zh">0.4 Schroeder 频率（$f_x$）与 2 阶 Butterworth 功率互补分频</span>
-      <span data-lang="en">0.4 Schroeder Frequency ($f_x$) &amp; 2nd-Order Butterworth Power-Complementary Crossover</span>
+      <span data-lang="zh">0.4 Schroeder 频率（$f_x$）与 3 阶 Butterworth 功率互补全通分频</span>
+      <span data-lang="en">0.4 Schroeder Frequency ($f_x$) &amp; 3rd-Order Butterworth Power-Complementary All-Pass Crossover</span>
     </h3>
     <p data-lang="zh">
       房间声场存在从离散驻波（波动区）到统计叠加（几何区）的过渡边界，由 Schroeder 频率 $f_s$ 与带表面修正项的 Neumann 边界 Weyl 模态计数共同界定 <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-8">[8]</a>：
@@ -706,20 +706,22 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </p>
     <div class="note ok">
       <div data-lang="zh">
-        <strong>为什么 $f_x$ 分频必须使用 2 阶 Butterworth 而非 LR-4？</strong>
-        低频模态路与高频几何路是对同一物理声场的两种独立近似，二者在 $f_x$ 处幅值可比但<strong>相位任意</strong>。
-        LR-4 是<em>幅度互补</em>（$|H_{\text{LP}}+H_{\text{HP}}|=1$，交叉点各 $-6\;\text{dB}$），对不相干信号会产生 $-3\;\text{dB}$ 功率凹陷；
-        而 2 阶 Butterworth 对（$Q=1/\sqrt{2}$，交叉点各 $-3.01\;\text{dB}$、相差 $90^\circ$）严格满足<strong>功率互补</strong>：
-        $$ |H_{\text{LP2}}(e^{j\omega})|^2 + |H_{\text{HP2}}(e^{j\omega})|^2 \equiv 1 $$
-        使交叉点处总功率恒等于 $0.5\,P_{\text{modal}} + 0.5\,P_{\text{geo}}$，与两路相对相位无关。
+        <strong>为什么 $f_x$ 分频采用奇数阶 3 阶 Butterworth（而非 LR-4 或 Butter-2）？</strong>
+        在 $f_x$ 处，低频模态路与高频路同时面临两类信号：晚期 FDN 尾与模态<strong>不相干</strong>，而直达声/早反与模态则存在<strong>部分相干</strong>。
+        LR-4 仅<em>幅度互补</em>（交叉点各 $-6\;\text{dB}$），对不相干晚场会产生 $-3\;\text{dB}$ 功率凹陷；
+        2 阶 Butterworth 虽功率互补，但低高通全频段相位差恒为 $180^\circ$——对同相相干成分直接相加会在 $f_x$ 处砸出 $-\infty\;\text{dB}$ 深谷，即便将一路极性翻转也会形成 $+3.01\;\text{dB}$ 尖峰。
+        唯有奇数阶 <strong>3 阶 Butterworth 对</strong>（1 阶节串联 $Q=1$ 二阶节，$-18\;\text{dB/oct}$，交叉点各 $-3.01\;\text{dB}$ 且全频段严格<strong>相差 $90^\circ$ 正交</strong>）同时满足<strong>功率互补</strong>与<strong>幅度全通</strong>：
+        $$ |H_{\text{LP3}}(e^{j\omega})|^2 + |H_{\text{HP3}}(e^{j\omega})|^2 \equiv 1, \qquad \big|H_{\text{LP3}}(e^{j\omega}) \pm H_{\text{HP3}}(e^{j\omega})\big| \equiv 1 $$
+        使不相干晚场功率恒为 $0.5\,P_{\text{modal}} + 0.5\,P_{\text{geo}}$，同时相干直达/模态成分在 $f_x$ 处也保持 $0\;\text{dB}$ 平坦全通，既无相消深谷也无极性翻转尖峰。
       </div>
       <div data-lang="en">
-        <strong>Why Butterworth-2 (Not LR-4) at $f_x$?</strong>
-        The modal sum and geometric/FDN sum are independent approximations of the same physical field with <strong>arbitrary relative phase</strong> near $f_x$.
-        LR-4 is <em>amplitude-complementary</em> ($-6\;\text{dB}$ per branch), which yields a $-3\;\text{dB}$ power dip for uncorrelated signals.
-        A 2nd-order Butterworth pair ($Q=1/\sqrt{2}$, $-3.01\;\text{dB}$ each with $90^\circ$ phase quadrature) is strictly <strong>power-complementary</strong>:
-        $$ |H_{\text{LP2}}(e^{j\omega})|^2 + |H_{\text{HP2}}(e^{j\omega})|^2 \equiv 1 $$
-        guaranteeing constant combined power $0.5\,P_{\text{modal}} + 0.5\,P_{\text{geo}}$ at $f_x$ regardless of relative phase.
+        <strong>Why Odd-Order Butterworth-3 (Not LR-4 or Butter-2) at $f_x$?</strong>
+        Near $f_x$, the modal path overlaps both <strong>uncorrelated</strong> late FDN tails and <strong>partially coherent</strong> direct/early arrivals.
+        LR-4 ($-6\;\text{dB}$ per branch) is only amplitude-complementary and drops $-3\;\text{dB}$ in power for uncorrelated signals.
+        Even-order Butter-2 is power-complementary, but maintains a $180^\circ$ phase difference at all frequencies—causing a $-\infty\;\text{dB}$ notch for coherent in-phase summation (and a $+3.01\;\text{dB}$ peak if one branch is polarity-inverted).
+        An odd-order <strong>3rd-order Butterworth pair</strong> (1st-order + $Q=1$ biquad, $-18\;\text{dB/oct}$, $-3.01\;\text{dB}$ each with exact <strong>$90^\circ$ quadrature</strong> across all frequencies) is simultaneously <strong>power-complementary</strong> and <strong>all-pass</strong>:
+        $$ |H_{\text{LP3}}(e^{j\omega})|^2 + |H_{\text{HP3}}(e^{j\omega})|^2 \equiv 1, \qquad \big|H_{\text{LP3}}(e^{j\omega}) \pm H_{\text{HP3}}(e^{j\omega})\big| \equiv 1 $$
+        delivering flat $0.5\,P_{\text{modal}} + 0.5\,P_{\text{geo}}$ power for diffuse tails and flat $0\;\text{dB}$ all-pass summation for coherent components without notches or peaks.
       </div>
     </div>
 
@@ -1027,10 +1029,10 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <span class="eq-num">(4.3)</span>
     </div>
     <p data-lang="zh">
-      输入波形直接驱动谐振器组（无 $+6\;\text{dB/oct}$ 微分器失真），输出随后通过 $f_x$ 处的 2 阶 Butterworth 低通滤波器，并经<strong>扩散场 HRIR</strong> 卷积送入双耳——因为低频驻波场缺乏单一到达方向，不随头部偏航刚性旋转。
+      输入波形直接驱动谐振器组（无 $+6\;\text{dB/oct}$ 微分器失真），输出随后通过 $f_x$ 处的 3 阶 Butterworth 低通滤波器，并经<strong>扩散场 HRIR</strong> 卷积送入双耳——因为低频驻波场缺乏单一到达方向，不随头部偏航刚性旋转。
     </p>
     <p data-lang="en">
-      The dry audio signal drives the parallel biquad bank directly (no $+6\;\text{dB/oct}$ differentiator tilt), passes through the 2nd-order Butterworth low-pass at $f_x$, and is convolved with the <strong>diffuse-field HRIR</strong>—since standing waves lack a single incident direction and do not rotate rigidly with head yaw.
+      The dry audio signal drives the parallel biquad bank directly (no $+6\;\text{dB/oct}$ differentiator tilt), passes through the 3rd-order Butterworth low-pass at $f_x$, and is convolved with the <strong>diffuse-field HRIR</strong>—since standing waves lack a single incident direction and do not rotate rigidly with head yaw.
     </p>
 
     <div class="note bad">
@@ -1219,14 +1221,14 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </h3>
     <p data-lang="zh">
       每频段 FDN 通过两条零直流、单位范数且严格正交的 16 维投影向量 $\mathbf{c}_0 \perp \mathbf{c}_1$（各拾取全部 16 条延迟线以最大化早期回声密度）输出 $(L_0, L_1)$；右支路再串联两级无染色短 Schroeder 全通扩散节（48 kHz 下延迟 7、17 样本，增益 $-0.55, -0.50$，$|H(e^{j\omega})|\equiv 1$）进一步消除耳间相位相干，随后按式 (0.9) 以相干度 $c$ 混合并经扩散场 HRIR 卷积。
-      当通路四（FEM 模态路）处于激活状态时，晚期 FDN 输出经过与模态低通互补的 2 阶 Butterworth 高通滤波器 $\mathrm{HP}_2(f_x)$，确保 $f_x$ 处功率无缝衔接。
+      当通路四（FEM 模态路）处于激活状态时，晚期 FDN 输出经过与模态低通正交互补的 3 阶 Butterworth 高通滤波器 $\mathrm{HP}_3(f_x)$，确保 $f_x$ 处功率与相干全通无缝衔接。
     </p>
     <p data-lang="en">
       Each band extracts stereo outputs $(L_0, L_1)$ via two zero-DC, unit-norm, mutually orthogonal 16-tap projections $\mathbf{c}_0 \perp \mathbf{c}_1$ (reading all 16 lines for maximum echo density). Channel 1 passes through two short lossless Schroeder all-pass diffusers (7 and 17 samples at 48 kHz, $g = -0.55, -0.50$, $|H(e^{j\omega})|\equiv 1$) for zero-coloration phase decorrelation, followed by coherence mixing (Eq. 0.9) and diffuse-field HRIR convolution.
-      Whenever Path 4 (FEM modal path) is active, the late FDN output passes through the complementary 2nd-order Butterworth high-pass $\mathrm{HP}_2(f_x)$.
+      Whenever Path 4 (FEM modal path) is active, the late FDN output passes through the complementary 3rd-order Butterworth high-pass $\mathrm{HP}_3(f_x)$.
     </p>
     <div class="eq-block">
-      $$ x_{\text{late,mix}}[n] = \sum_{k=1}^{K} g_k\,x_k[n] \;\;\xrightarrow{\;\text{1 shared }\mathrm{FDN}\;}\;\; (L_0[n], L_1[n]) \;\;\xrightarrow{\;[\mathrm{HP}_2(f_x)]\;}\;\; \text{Coherence }(c)\;\longrightarrow\;\text{Diffuse HRIR} $$
+      $$ x_{\text{late,mix}}[n] = \sum_{k=1}^{K} g_k\,x_k[n] \;\;\xrightarrow{\;\text{1 shared }\mathrm{FDN}\;}\;\; (L_0[n], L_1[n]) \;\;\xrightarrow{\;[\mathrm{HP}_3(f_x)]\;}\;\; \text{Coherence }(c)\;\longrightarrow\;\text{Diffuse HRIR} $$
       <span class="eq-num">(6.3)</span>
     </div>
     <p data-lang="zh">
