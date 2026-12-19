@@ -10,7 +10,7 @@
 <script>
 (function(){try{var l=localStorage.getItem("rart_site_lang")||localStorage.getItem("rart_theory_lang");if(l==="en"||l==="zh"){document.documentElement.dataset.lang=l;document.documentElement.lang=l==="en"?"en":"zh-CN";}}catch(e){}})();
 </script>
-<link rel="stylesheet" href="assets/site.css?v=12">
+<link rel="stylesheet" href="assets/site.css?v=13">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 </head>
 <body>
@@ -35,6 +35,35 @@
 </nav>
 
 <main class="wrap">
+
+  <!-- ═══════════════ FULL-WIDTH LIVE WEBASSEMBLY SHOWCASE HERO ═══════════════ -->
+  <section class="hero-showcase" aria-label="RART WebAssembly Live Showcase">
+    <a class="hero-showcase-media" href="https://tk166.github.io/rart-showcase/" target="_blank" rel="noopener">
+      <img class="hero-showcase-img" src="assets/showcase01.jpeg" width="3216" height="1790" alt="RART BRAS CR4 Concert Hall real-time WebAssembly 3D spatial audio showcase" loading="eager" decoding="async">
+      <div class="hero-showcase-vignette"></div>
+    </a>
+    <div class="hero-showcase-live">
+      <span class="live-dot"></span>
+      <span data-lang="en">LIVE WEBASSEMBLY · 48 kHz BINAURAL</span>
+      <span data-lang="zh">实时 WebAssembly · 48 kHz 双耳漫游</span>
+    </div>
+    <div class="hero-showcase-bar">
+      <div class="hero-showcase-copy">
+        <div class="hero-showcase-eyebrow">BRAS CR4 AUDITORIUM · 8,657 m³ · 5,136 FACETS</div>
+        <p class="hero-showcase-desc" data-lang="en">Walk the concert hall, climb to the balcony, and audition measured JBL line arrays &amp; studio monitors — 100% client-side Rust WASM.</p>
+        <p class="hero-showcase-desc" data-lang="zh">在 1:1 真实音乐厅与二层看台自由漫游，实时切换实测 JBL 线阵与监听音箱 —— 纯浏览器端 Rust WASM 运行。</p>
+      </div>
+      <div class="showcase-cta-wrap">
+        <a class="showcase-cta" href="https://tk166.github.io/rart-showcase/" target="_blank" rel="noopener">
+          <span data-lang="en">Try it in this browser right now</span>
+          <span data-lang="zh">立即在当前浏览器中实时试听</span>
+          <span class="showcase-cta-arrow">→</span>
+        </a>
+        <span class="showcase-cta-note" data-lang="en">🎧 Headphones recommended · Zero install</span>
+        <span class="showcase-cta-note" data-lang="zh">🎧 建议佩戴耳机 · 零安装即开即听</span>
+      </div>
+    </div>
+  </section>
 
   <!-- ═══════════════ HERO & 3-LINE VALUE PROPOSITION ═══════════════ -->
   <section>
