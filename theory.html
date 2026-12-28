@@ -17,7 +17,7 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="assets/site.css?v=11">
+<link rel="stylesheet" href="assets/site.css?v=14">
 <link rel="stylesheet" href="vendor/katex/katex.min.css?v=2">
 <style>
 /* ── Sticky Mini Table-of-Contents Bar ──────────────────────────── */
@@ -186,6 +186,8 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
 .ul-clean strong { color: var(--fg); }
 
 @media (max-width: 680px) {
+  .toc-bar { position: static; }
+  .toc-inner { padding: 8px 14px; }
   .eq-block { padding: 12px 14px 28px 14px; }
   .eq-num { top: auto; bottom: 6px; transform: none; }
 }
@@ -616,28 +618,28 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </h3>
     <p data-lang="zh">
       在声学理论中，单位体积速度点源（$Q = 1\;\text{m}^3/\text{s}$，$\rho_0 = 1\;\text{kg/m}^3$）产生的直达声、镜像反射与扩散场均方声压分别为
-      $|P_{\text{dir}}| = \frac{\omega Q}{4\pi r}$、$|P_{\text{img}}| = \frac{\omega Q}{4\pi(d_1+d_2)}|R_b|$ 与 $|P_{\text{diff},b}|^2 = \frac{\omega^2 Q^2}{\pi A_b}$ <a class="cite" href="#ref-8">[8]</a>。
+      $|P_{\text{dir}}| = \frac{\omega Q}{4\pi r}$、$|P_{\text{img}}| = \frac{\omega Q}{4\pi(d_1+d_2)}|R_b|$ 与 $|P_{\text{diff},b}|^2 = \frac{\omega^2 Q^2 (1 - \bar{\alpha}_b)}{\pi A_b} = \frac{\omega^2 Q^2}{\pi R_b}$ <a class="cite" href="#ref-8">[8]</a>（其中 $R_b = A_b / (1 - \bar{\alpha}_b)$ 为房间常数，确保消声室极限 $\bar{\alpha}_b \to 1$ 时扩散混响严格归零）。
       若直接将此口径用于真实干声音乐或语音渲染，因子 $\omega = 2\pi f$ 会带来 $+6\;\text{dB/oct}$ 的高频倾斜。
       因此，RART 实时渲染全链路以<strong>自由场 1 m 处的直达声压</strong> $P_{1\,\text{m}}(\omega) = \frac{j\omega Q}{4\pi \cdot 1\,\text{m}}$ 进行归一化：
     </p>
     <p data-lang="en">
       For a unit volume-velocity monopole ($Q = 1\;\text{m}^3/\text{s}$, $\rho_0 = 1\;\text{kg/m}^3$), the free-field direct pressure, image-source pressure, and diffuse mean-square pressure are
-      $|P_{\text{dir}}| = \frac{\omega Q}{4\pi r}$, $|P_{\text{img}}| = \frac{\omega Q}{4\pi(d_1+d_2)}|R_b|$, and $|P_{\text{diff},b}|^2 = \frac{\omega^2 Q^2}{\pi A_b}$ <a class="cite" href="#ref-8">[8]</a>.
+      $|P_{\text{dir}}| = \frac{\omega Q}{4\pi r}$, $|P_{\text{img}}| = \frac{\omega Q}{4\pi(d_1+d_2)}|R_b|$, and $|P_{\text{diff},b}|^2 = \frac{\omega^2 Q^2 (1 - \bar{\alpha}_b)}{\pi A_b} = \frac{\omega^2 Q^2}{\pi R_b}$ <a class="cite" href="#ref-8">[8]</a> (with room constant $R_b = A_b / (1 - \bar{\alpha}_b)$, ensuring reverberant energy vanishes cleanly in an anechoic enclosure $\bar{\alpha}_b \to 1$).
       Feeding recorded dry audio directly into a volume-velocity transfer function introduces an unwanted $+6\;\text{dB/oct}$ tilt ($\propto \omega$).
       RART therefore normalizes every real-time rendering path by the <strong>1 m free-field reference pressure</strong> $P_{1\,\text{m}}(\omega) = \frac{j\omega Q}{4\pi \cdot 1\,\text{m}}$:
     </p>
     <div class="eq-block">
-      $$ |H_{\text{dir}}(r)| = \frac{1}{r}, \qquad |H_{\text{img},b}| = \frac{|R_b|}{d_1 + d_2}, \qquad |H_{\text{diff},b}|^2 = \frac{|P_{\text{diff},b}|^2}{|P_{1\,\text{m}}|^2} = \frac{\omega^2/(\pi A_b)}{\omega^2/(16\pi^2)} = \frac{16\pi}{A_b} $$
+      $$ |H_{\text{dir}}(r)| = \frac{1}{r}, \qquad |H_{\text{img},b}| = \frac{|R_b|}{d_1 + d_2}, \qquad |H_{\text{diff},b}|^2 = \frac{|P_{\text{diff},b}|^2}{|P_{1\,\text{m}}|^2} = \frac{16\pi(1 - \bar{\alpha}_b)}{A_b} = \frac{16\pi}{R_b} $$
       <span class="eq-num">(0.4)</span>
     </div>
     <p data-lang="zh">
-      由此在任意频段 $b$ 上，临界距离 $r_{c,b} = \sqrt{A_b / (16\pi)} \approx 0.1410\sqrt{A_b}$ 处严格满足直达能量与扩散混响能量的 $1:1$ 平衡：
-      $|H_{\text{dir}}(r_{c,b})|^2 = 1/r_{c,b}^2 = 16\pi/A_b = |H_{\text{diff},b}|^2$。
+      由此在任意频段 $b$ 上，临界距离 $r_{c,b} = \sqrt{R_b / (16\pi)} = \sqrt{A_b / \big(16\pi(1 - \bar{\alpha}_b)\big)}$ 处严格满足直达能量与扩散混响能量的 $1:1$ 平衡：
+      $|H_{\text{dir}}(r_{c,b})|^2 = 1/r_{c,b}^2 = 16\pi/R_b = |H_{\text{diff},b}|^2$。
       对于互不相关的多条声学路径，能量（$|H|^2$）线性叠加，而各路径的时域滤波器增益始终按声压振幅 $\sqrt{|H|^2}$ 施加。
     </p>
     <p data-lang="en">
-      This calibration guarantees exact $1:1$ direct-to-diffuse energy balance at the room's critical distance $r_{c,b} = \sqrt{A_b / (16\pi)} \approx 0.1410\sqrt{A_b}$ in every octave band:
-      $|H_{\text{dir}}(r_{c,b})|^2 = 1/r_{c,b}^2 = 16\pi/A_b = |H_{\text{diff},b}|^2$.
+      This calibration guarantees exact $1:1$ direct-to-diffuse energy balance at the room's critical distance $r_{c,b} = \sqrt{R_b / (16\pi)} = \sqrt{A_b / \big(16\pi(1 - \bar{\alpha}_b)\big)}$ in every octave band:
+      $|H_{\text{dir}}(r_{c,b})|^2 = 1/r_{c,b}^2 = 16\pi/R_b = |H_{\text{diff},b}|^2$.
       Uncorrelated paths sum linearly in energy ($|H|^2$), while time-domain tap weights always act on pressure amplitude $\sqrt{|H|^2}$.
     </p>
 
@@ -659,10 +661,10 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       Each crossover cascades two identical 2nd-order Butterworth sections ($Q = 1/\sqrt{2}$), giving $-6.02\;\text{dB}$ per branch at $e_j$, $-24\;\text{dB/oct}$ roll-off, and an exact all-pass sum $\mathrm{AP}(e_j) = \mathrm{LP}_4(e_j) + \mathrm{HP}_4(e_j)$ with $|\mathrm{AP}(e_j)| \equiv 1$.
     </p>
     <p data-lang="zh">
-      在多级级联树中，朴素划分会导致低频带与经过高段全通相移的高频带叠加时产生高达 $-4.43\;\text{dB}$ 的幅度凹陷。RART 在每条低频支路尾部补齐高段全通补偿链（共 42 个二阶节/样本/通道）：
+      在多级级联树中，朴素划分会导致低频带与经过高段全通相移的高频带叠加时产生高达 $-4.43\;\text{dB}$ 的幅度凹陷。RART 在每条低频支路尾部补齐高段全通补偿链（共 60 个二阶节/样本/通道：10 节 HP + 10 节 LP + 10 组 4 节全通补偿）：
     </p>
     <p data-lang="en">
-      In a naive cascaded tree, lower bands sum out of phase with upper bands that pass through additional crossovers, creating up to a $-4.43\;\text{dB}$ magnitude dip around 250–500 Hz. RART appends a matching all-pass phase-compensation chain to each lower band (42 biquads/sample/channel total):
+      In a naive cascaded tree, lower bands sum out of phase with upper bands that pass through additional crossovers, creating up to a $-4.43\;\text{dB}$ magnitude dip around 250–500 Hz. RART appends a matching all-pass phase-compensation chain to each lower band (60 biquads/sample/channel total: 10 HP + 10 LP + 10 × 4 AP):
     </p>
     <div class="eq-block">
       $$ B_i(z) = \left(\prod_{j=0}^{i-1}\mathrm{HP}_4(e_j)\right)\mathrm{LP}_4(e_i)\left(\prod_{k=i+1}^{4}\mathrm{AP}(e_k)\right)\;\;(0 \le i \le 4), \qquad B_5(z) = \prod_{j=0}^{4}\mathrm{HP}_4(e_j) $$
@@ -745,13 +747,13 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     <ul class="ul-clean" data-lang="zh">
       <li><strong>去 ITD 对齐插值与 $O(1)$ 球面索引</strong>：离线烘焙的 HRIR 表将各方向脉冲响应剥离耳间延迟（残余延迟 $d_L, d_R$ 独立存储），避免直接插值引发的高频梳状滤波。运行时在 $72\times 36$ 球面经纬网格上 $O(1)$ 检索 $k=4$ 近邻并按球面角距离倒数加权（命中实测点 $\theta &lt; 10^{-4}\;\text{rad}$ 时直接精确返回，保护耳廓陷波特征）。</li>
       <li><strong>Hann 窗控 Sinc 分数延迟重建</strong>：对插值后的双耳 HRIR 施加连续子采样延迟 $d = i + f$，核函数为 $h[n] \propto \operatorname{sinc}(n-f)\cdot\tfrac{1}{2}\!\left(1+\cos\tfrac{\pi(n-f)}{M}\right)$（$|n-f|\le M$，归一化使 $\sum h[n]=1$），再送入分区 overlap-save FFT 卷积器。</li>
-      <li><strong>阈值刷新与转头防尖刺</strong>：头动角位移超过 <code>ir_update_deg</code>（默认 $2^\circ$）时触发无缝交叉淡变；直达路径永远立即刷新，早期路径按角度误差最大优先、每块分摊限流（默认最多 4 条/块），保持稳态与转头全程零堆分配。</li>
+      <li><strong>阈值刷新与转头防尖刺</strong>：头动角位移超过 <code>ir_update_deg</code>（默认 $2^\circ$）时触发无缝交叉淡变；直达路径永远立即刷新，早期路径按角度误差最大优先、每块分摊限流（默认最多 2 条/块），保持稳态与转头全程零堆分配。</li>
       <li><strong>扩散场 HRIR 与耳间相干度（IACC）混合</strong>：无单一方向的低频模态路（Path 4）与晚期混响（Path 6）采用全方向球面平均的<strong>扩散场 HRIR</strong>。对晚期正交双通道输出 $(L_0, L_1)$，按目标相干系数 $c \in [0, 1]$（默认 $c = 0.3$）执行功率守恒混合：</li>
     </ul>
     <ul class="ul-clean" data-lang="en">
       <li><strong>ITD-Stripped Interpolation &amp; $O(1)$ Spherical Grid</strong>: Pre-baked HRIR tables store time-aligned impulse taps separately from per-ear residual delays $(d_L, d_R)$, preventing high-frequency comb filtering during interpolation. A $72\times 36$ spherical grid provides $O(1)$ $k=4$ nearest-neighbor lookup with inverse-angle weights (snapping directly to exact measured directions within $\theta &lt; 10^{-4}\;\text{rad}$ to preserve pinna notches).</li>
       <li><strong>Hann-Windowed Sinc Fractional Delay</strong>: Continuous sub-sample ear delays $d = i + f$ are reconstructed via $h[n] \propto \operatorname{sinc}(n-f)\cdot\tfrac{1}{2}\!\left(1+\cos\tfrac{\pi(n-f)}{M}\right)$ for $|n-f|\le M$ (DC-normalized to $\sum h[n]=1$) before partitioned overlap-save FFT convolution.</li>
-      <li><strong>Hysteresis &amp; Amortized Head-Tracking</strong>: HRIR crossfades trigger only when angular displacement exceeds <code>ir_update_deg</code> (default $2^\circ$). The direct path always updates immediately; early reflections update in priority order of largest angular error (default budget 4 paths/block) with strictly zero heap allocations.</li>
+      <li><strong>Hysteresis &amp; Amortized Head-Tracking</strong>: HRIR crossfades trigger only when angular displacement exceeds <code>ir_update_deg</code> (default $2^\circ$). The direct path always updates immediately; early reflections update in priority order of largest angular error (default budget 2 paths/block) with strictly zero heap allocations.</li>
       <li><strong>Diffuse-Field HRIR &amp; Interaural Coherence Control</strong>: Non-directional standing waves (Path 4) and late reverberation (Path 6) use the spherically averaged <strong>diffuse-field HRIR</strong>. The two orthogonal late FDN outputs $(L_0, L_1)$ are blended with coherence parameter $c \in [0,1]$ (default $c=0.3$) before diffuse HRIR convolution:</li>
     </ul>
     <div class="eq-block">
@@ -796,15 +798,15 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
         </p>
       </div>
       <div class="card card-good">
-        <h4 data-lang="zh">ITDG 零延迟锚定（<code>delay = 0</code>）</h4>
-        <h4 data-lang="en">ITDG Zero-Delay Anchoring (<code>delay = 0</code>)</h4>
+        <h4 data-lang="zh">统一全局时基 $t_{\text{ref}}$（Haas 时差与模态对齐）</h4>
+        <h4 data-lang="en">Unified Global Time Origin $t_{\text{ref}}$ (Haas &amp; Modal Alignment)</h4>
         <p class="small" data-lang="zh">
-          在实时交互听音中，若把直达声延迟设为绝对传播时间 $r/c$，大厅内 15 m 听距会凭空引入 $44\;\text{ms}$ 的端到端操作延迟。
-          RART 将直达声统一锚定在相对延迟 $\tau_0 = 0$，同时从所有早期反射中扣除同一个 $\tau_{\text{dir}} = r/c$，既保证零自由飞行延迟，又严格保留初始时间延迟间隙（ITDG）与先达效应定位精度。
+          在无低频 FEM 模态的大型厅堂中，RART 对全场景取最近声源的直达传播时间 $t_{\text{ref}} = \min_k(r_k/c)$ 作为共享零点：最近声源直达延迟为 $0$，其余声源保留精确的源间相对先达时差（Haas 效应）$\tau_{\text{dir},k} = (r_k/c) - t_{\text{ref}}$（以及多单元线阵/低音炮的物理时间对齐），同时所有早期反射统一扣除 $t_{\text{ref}}$。
+          当房间启用低频 FEM 模态（Path 4）时，因模态格林函数天然包含绝对飞行时间 $r_k/c$，RART 自动将 $t_{\text{ref}} = 0$，使直达、早反与低频模态严格共享同一绝对物理时间轴，保障 $f_x$ 分频处的 3 阶 Butterworth 相位衔接。
         </p>
         <p class="small" data-lang="en">
-          Delaying the direct sound by its absolute flight time $r/c$ would inject $44\;\text{ms}$ of latency at a 15 m hall distance.
-          RART anchors the direct tap at relative delay $\tau_0 = 0$ and subtracts $\tau_{\text{dir}} = r/c$ uniformly from every early reflection, achieving zero artificial flight latency while preserving exact Initial Time Delay Gaps (ITDG) and precedence-effect localization.
+          In large halls without Path 4 FEM modes, RART sets a single global reference $t_{\text{ref}} = \min_k(r_k/c)$ across all sources: the nearest source sits at zero excess latency while every other source preserves its true inter-source Haas arrival offset $\tau_{\text{dir},k} = (r_k/c) - t_{\text{ref}}$ (and physical top/subwoofer alignment), with all early reflections shifted by the same $t_{\text{ref}}$.
+          Whenever low-frequency FEM modes are active, because the modal Green's function inherently carries absolute flight time $r_k/c$, RART sets $t_{\text{ref}} = 0$ so direct, early specular, and modal paths share the exact same physical time axis for phase-coherent <code>Butter-3</code> crossover summation at $f_x$.
         </p>
       </div>
     </div>
@@ -945,26 +947,26 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </p>
 
     <h3>
-      <span data-lang="zh">3.1 法向半球 Lambert 漫射子瓣合成与空间去相关</span>
-      <span data-lang="en">3.1 Cosine-Weighted Lambertian Lobe Synthesis &amp; Spatial Decorrelation</span>
+      <span data-lang="zh">3.1 物理 Lambert 面元散射与半球子瓣原语</span>
+      <span data-lang="en">3.1 Physical Lambertian Facet Scattering &amp; Hemisphere Lobe Primitives</span>
     </h3>
     <p data-lang="zh">
-      为在早期声场中还原表面漫反射带来的表观声源宽度（ASW）与包围感，RART 的 <code>diffuse_taps</code> 将每个反射点视为沿表面法向 $\hat{\mathbf{n}}$ 辐射的 Lambert 点源，
-      以固定随机种子生成 $N_{\text{lobes}}$ 条可复现的余弦加权半球方向抽头（局部切向正交基 $\hat{\mathbf{t}}_1, \hat{\mathbf{t}}_2$；均匀随机数 $u, v \in [0,1)$）：
+      在物理几何声学中，面积为 $\Delta A$ 的漫反射面元在入射角 $\theta_i$、出射角 $\theta_r$ 下服从 Lambert 双向散射分布（$\mathrm{BRDF} = \cos\theta_r/\pi$），其声压幅值按两段传播距离之积 $1/(d_1 d_2)$ 衰减，且听者接收到的到达方向始终指向面元中心 $\hat{\mathbf{d}}_{\text{HRTF}} = (\mathbf{x}_p - \mathbf{x}_r)/d_2$。
+      <code>rart-core</code> 同时提供物理面元原语 <code>diffuse_taps_from_facet</code>（面向显式面元二次辐射）与单点多瓣去相关原语 <code>diffuse_taps</code>（以 $N_{\text{lobes}}$ 条余弦加权半球子瓣保持 $c_{s,b}+c_{d,b}=1-\alpha_b(\theta)$ 能量口径）：
     </p>
     <p data-lang="en">
-      To capture the apparent source width (ASW) and spatial envelopment produced by diffuse early reflections, <code>diffuse_taps</code> treats each reflection point as a hemisphere Lambertian emitter oriented around surface normal $\hat{\mathbf{n}}$, spawning $N_{\text{lobes}}$ reproducible sub-taps using cosine-weighted sampling (with tangent basis $\hat{\mathbf{t}}_1, \hat{\mathbf{t}}_2$ and deterministic uniforms $u, v \in [0,1)$):
+      In physical room acoustics, a Lambertian scattering patch of area $\Delta A$ with incidence angle $\theta_i$ and exit angle $\theta_r$ obeys $\mathrm{BRDF} = \cos\theta_r/\pi$: its pressure amplitude decays as the two-segment product $1/(d_1 d_2)$ and arrives strictly from the scattering patch toward the listener ($\hat{\mathbf{d}}_{\text{HRTF}} = (\mathbf{x}_p - \mathbf{x}_r)/d_2$).
+      <code>rart-core</code> provides both the physical facet primitive <code>diffuse_taps_from_facet</code> and the single-point decorrelating lobe primitive <code>diffuse_taps</code> ($N_{\text{lobes}}$ cosine-weighted hemisphere lobes preserving $c_{s,b}+c_{d,b}=1-\alpha_b(\theta)$):
     </p>
     <div class="eq-block">
-      $$ z = \sqrt{u}, \qquad \rho = \sqrt{1 - z^2}, \qquad \phi = 2\pi v, \qquad \hat{\mathbf{d}}_{\text{out}} = z\,\hat{\mathbf{n}} + \rho\big(\cos\phi\,\hat{\mathbf{t}}_1 + \sin\phi\,\hat{\mathbf{t}}_2\big) $$
-      $$ g_{\text{diff},b}^{(l)} = \frac{g_{\text{src}}\,D_{\text{src},b}\,e^{-\frac{1}{2}m_b(d_1+d_2)}}{d_1 + d_2}\sqrt{\frac{\big(1 - \alpha_b(\theta)\big)\,s_b}{N_{\text{lobes}}}}, \qquad \hat{\mathbf{d}}_{\text{HRTF}}^{(l)} = -\hat{\mathbf{d}}_{\text{out}}, \qquad \sum_{l=1}^{N_{\text{lobes}}} \big(g_{\text{diff},b}^{(l)}\big)^2 = \frac{g_{\text{src}}^2 D_{\text{src},b}^2 e^{-m_b(d_1+d_2)}(1-\alpha_b(\theta))\,s_b}{(d_1+d_2)^2} $$
+      $$ g_{\text{facet},b} = \frac{g_{\text{src}}\,D_{\text{src},b}\,e^{-\frac{1}{2}m_b(d_1+d_2)}}{d_1\,d_2}\sqrt{\frac{\Delta A\,\cos\theta_i\,\cos\theta_r}{\pi}\big(1 - \alpha_b(\theta_i)\big)\,s_b}, \qquad \hat{\mathbf{d}}_{\text{HRTF}} = \frac{\mathbf{x}_p - \mathbf{x}_r}{d_2} $$
       <span class="eq-num">(3.2)</span>
     </div>
     <p data-lang="zh">
-      上式与式 (2.3) 共享同一套点源几何与衰减口径（核心原语 <code>diffuse_taps</code> 返回单位全向无空气吸收的基元增益，接入完整场景时按上式叠加声源增益、指向性与空气吸收），保证总散射能量严格守恒；每条子瓣进入独立 HRTF 方向总线，在双耳处形成多方向非相干叠加，自然降低早期耳间相干性。在默认实时管线（<code>rart-spatial</code>）中，早期散射子瓣默认关闭，该部分 $(1-\alpha_b)s_b$ 散射能量全部保留在晚期扩散 FDN 与 ART 漫射形状因子矩阵 $D_{mn}$ 中，避免与通路六重复记账。
+      在当前默认实时管线（<code>rart-spatial</code> 与 <code>MultiSourceEngine</code>）中，显式早期散射抽头默认关闭（<code>diffuse: Vec::new()</code>），全部 $(1-\alpha_b)s_b$ 散射能量保留在晚期正交 FDN 与 ART 漫射形状因子矩阵 $D_{mn}$ 中，避免与通路六重复记账；若在自定义管线中显式启用通路三面元散射，其能量须一并计入式 (5.5) 的早期扣减集合。
     </p>
     <p data-lang="en">
-      This shares the exact point-source spreading and attenuation convention of Eq. (2.3) (the core primitive <code>diffuse_taps</code> emits unit-omni, lossless lobe gains, scaled by source gain, directivity, and air attenuation when instantiated in a scene), ensuring exact energy accounting across $N_{\text{lobes}}$ sub-taps. Because each sub-tap feeds its own directional HRTF bus, broadband energy arrives from distributed angles across the hemisphere, naturally lowering early interaural coherence. In the default <code>rart-spatial</code> real-time pipeline, explicit Path 3 lobes are disabled so that $(1-\alpha_b)s_b$ remains in the late diffuse FDN and ART matrix $D_{mn}$ without double-counting.
+      In the default real-time pipeline (<code>rart-spatial</code> and <code>MultiSourceEngine</code>), explicit Path 3 taps are currently disabled (<code>diffuse: Vec::new()</code>) so that all $(1-\alpha_b)s_b$ scattered energy remains inside the late orthogonal FDN and ART diffuse form-factor matrix $D_{mn}$ without double-counting; if explicit Path 3 facets are enabled in a custom pipeline, their energy is deducted alongside specular taps in Eq. (5.5).
     </p>
   </section>
 
@@ -1006,10 +1008,10 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <span data-lang="en">4.2 Modal Residue, Biquad Mapping &amp; <code>ModalDrive::Pressure</code> Normalization</span>
     </h3>
     <p data-lang="zh">
-      将连续时间模态叠加传递函数按冲激不变法离散为并联二阶节（Direct Form II Transposed，采样周期 $T = 1/f_s$，振幅衰减率 $\sigma_n = \zeta_n\omega_n$，阻尼角频率 $\omega_{d,n} = \omega_n\sqrt{1-\zeta_n^2}$，极点半径 $r_n = e^{-\sigma_n T}$）。标准因果冲激不变形式为 $H_n^{\text{ii}}(z) = \frac{T g_n r_n (\sin(\omega_{d,n}T)/\omega_{d,n})\,z^{-1}}{1 + a_{1,n} z^{-1} + a_{2,n} z^{-2}}$；为消除 1 样本额外延迟并在 $n=0$ 零延迟起振，<code>room/fem/resonator.rs</code> 将分子提前一拍（省去 $z^{-1}$ 并以 $r_n \approx 1 - O(10^{-4})$ 近似，在 $f &lt; 0.4 f_s$ 内与连续解相对误差 $&lt; 10^{-3}$）：
+      将连续时间模态叠加传递函数按冲激不变法离散为并联二阶节（Direct Form II Transposed，采样周期 $T = 1/f_s$，振幅衰减率 $\sigma_n = \zeta_n\omega_n$，阻尼角频率 $\omega_{d,n} = \omega_n\sqrt{1-\zeta_n^2}$，极点半径 $r_n = e^{-\sigma_n T}$）。标准因果冲激不变形式为 $H_n^{\text{ii}}(z) = \frac{T g_n r_n (\sin(\omega_{d,n}T)/\omega_{d,n})\,z^{-1}}{1 + a_{1,n} z^{-1} + a_{2,n} z^{-2}}$；为消除 1 样本额外延迟并在 $n=0$ 零延迟起振，<code>room/fem/resonator.rs</code> 将分子提前一拍（省去 $z^{-1}$ 并以 $r_n \approx 1 - O(10^{-4})$ 近似，在 $f &lt; 0.4 f_s$ 内与连续解的<strong>幅值</strong>相对误差 $&lt; 10^{-3}$；代价是引入 1 样本相位超前 $+2\pi f/f_s$，在模态工作区 $f \le f_x \approx 200\;\text{Hz}$（48 kHz 下）仅 $&lt; 1.5^\circ$）：
     </p>
     <p data-lang="en">
-      The continuous-time modal transfer function is mapped via impulse invariance onto a bank of parallel Direct Form II Transposed biquad resonators ($T = 1/f_s$, decay rate $\sigma_n = \zeta_n\omega_n$, damped angular frequency $\omega_{d,n} = \omega_n\sqrt{1-\zeta_n^2}$, pole radius $r_n = e^{-\sigma_n T}$). Strict causal impulse invariance yields $H_n^{\text{ii}}(z) = \frac{T g_n r_n (\sin(\omega_{d,n}T)/\omega_{d,n})\,z^{-1}}{1 + a_{1,n} z^{-1} + a_{2,n} z^{-2}}$; to avoid an extra 1-sample onset delay, <code>room/fem/resonator.rs</code> advances the numerator by one sample (dropping $z^{-1}$ with $r_n \approx 1 - O(10^{-4})$, keeping relative error vs. continuous $H(\omega)$ below $10^{-3}$ for $f &lt; 0.4 f_s$):
+      The continuous-time modal transfer function is mapped via impulse invariance onto a bank of parallel Direct Form II Transposed biquad resonators ($T = 1/f_s$, decay rate $\sigma_n = \zeta_n\omega_n$, damped angular frequency $\omega_{d,n} = \omega_n\sqrt{1-\zeta_n^2}$, pole radius $r_n = e^{-\sigma_n T}$). Strict causal impulse invariance yields $H_n^{\text{ii}}(z) = \frac{T g_n r_n (\sin(\omega_{d,n}T)/\omega_{d,n})\,z^{-1}}{1 + a_{1,n} z^{-1} + a_{2,n} z^{-2}}$; to avoid an extra 1-sample onset delay, <code>room/fem/resonator.rs</code> advances the numerator by one sample (dropping $z^{-1}$ with $r_n \approx 1 - O(10^{-4})$, keeping relative <strong>magnitude</strong> error vs. continuous $|H(\omega)|$ below $10^{-3}$ for $f &lt; 0.4 f_s$; this adds a 1-sample phase advance $+2\pi f/f_s$, which is $&lt; 1.5^\circ$ across the active modal passband $f \le f_x \approx 200\;\text{Hz}$ at $48\;\text{kHz}$):
     </p>
     <div class="eq-block">
       $$ H_{\text{modal}}(\omega) = \sum_{n:\, f_n \le 1.5 f_x} \frac{g_n}{(\omega_n^2 - \omega^2) + 2j\zeta_n\omega_n\omega} \;\;\longleftrightarrow\;\; H_n(z) = \frac{b_{0,n}}{1 + a_{1,n} z^{-1} + a_{2,n} z^{-2}} $$
@@ -1066,11 +1068,11 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </h3>
     <p data-lang="zh">
       不同于假设吸声均匀分布的扩散场公式，声学辐射度传递（ART）<a class="cite" href="#ref-4">[4]</a> 将房间边界离散为 $N_p$ 个面片（patches），并在可见面片对 $(i,j)$ 构成的“路径空间”上建模多次反射的能量流动。
-      对每片表面的采样点向法向半球发射余弦加权与镜面追踪射线，积分得到仅依赖几何的列归一化漫射形状因子矩阵 $D_{mn}$、镜面形状因子矩阵 $S_{mn}$、路径平均长度 $L_n$、传播延迟 $\tau_n = L_n/c$ 以及光学扩展量（étendue）$\mathcal{E}_n = \frac{\pi A_i}{N_{\text{rays}} N_{\text{pts},i}}\sum\cos\theta_{ij}$。
+      对每片表面的采样点向法向半球发射<strong>均匀立体角采样</strong>射线（$\mathrm{d}\Omega = 2\pi / N_{\text{rays}}$，辅以镜面反射追踪），按 $\cos\theta_{ij}$ 加权积分得到仅依赖几何的列归一化漫射形状因子矩阵 $D_{mn}$、镜面形状因子矩阵 $S_{mn}$、路径平均长度 $L_n$、传播延迟 $\tau_n = L_n/c$ 以及光学扩展量（étendue）$\mathcal{E}_n = \frac{2\pi A_i}{N_{\text{rays}} N_{\text{pts},i}}\sum\cos\theta_{ij}$。
     </p>
     <p data-lang="en">
       Unlike diffuse-field formulas that smear absorption uniformly across all walls, Acoustic Radiance Transfer (ART) <a class="cite" href="#ref-4">[4]</a> discretizes the room boundary into $N_p$ surface patches and tracks multi-bounce energy transport in the space of visible patch-to-patch paths $(i, j)$.
-      Hemisphere Monte Carlo ray integration yields purely geometric, column-normalized diffuse ($D_{mn}$) and specular ($S_{mn}$) form-factor matrices, mean path lengths $L_n$, propagation delays $\tau_n = L_n/c$, and path étendues $\mathcal{E}_n = \frac{\pi A_i}{N_{\text{rays}} N_{\text{pts},i}}\sum\cos\theta_{ij}$.
+      Uniform solid-angle hemisphere ray sampling ($\mathrm{d}\Omega = 2\pi / N_{\text{rays}}$, paired with specular ray tracking) weighted by $\cos\theta_{ij}$ yields purely geometric, column-normalized diffuse ($D_{mn}$) and specular ($S_{mn}$) form-factor matrices, mean path lengths $L_n$, propagation delays $\tau_n = L_n/c$, and path étendues $\mathcal{E}_n = \frac{2\pi A_i}{N_{\text{rays}} N_{\text{pts},i}}\sum\cos\theta_{ij}$.
     </p>
     <p data-lang="zh">
       在每个倍频程 $b$ 上，将出发面片 $p$ 的吸声系数 $\alpha_{p,b}$、散射系数 $s_{p,b}$ 与沿路径 $L_n$ 的 ISO 9613-1 空气吸收合成完整能量转移核 $v_{mn}(f_b)$：
@@ -1090,15 +1092,15 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     <p data-lang="zh">
       能量转移核 $v(f_b)$ 仅描述单次反射的能量交换，不同路径的物理飞行时间 $\tau_i = L_i/c$ 并不相等。
       MoD-ART（Modal Decomposition of ART）<a class="cite" href="#ref-5">[5]</a> 在包络采样率 $f_{s,\text{echo}}$ 下将每条路径延迟量化为整数抽头 $m_i = \lfloor f_{s,\text{echo}}\,\tau_i \rfloor \ge 3$，将 $N$ 路径核展开为 $M \times M$ 稀疏延迟线状态转移矩阵 $\mathbf{A}_{\text{SSM}}$（$M = \sum_{i=1}^{N} m_i$，包含内部移位块、末样本块与由 $v(f_b)$ 耦合的首样本块）。
-      状态转移矩阵的特征值（极点）$z_k$ 直接决定每个能量衰减模态的混响时间与离散极点能量：
+      状态转移矩阵的特征值（极点）$z_k$ 直接决定每个能量衰减模态的混响时间（稳态总混响电平不再由非正交模态残差和估算，而是严格由式 (5.5) 的房间常数功率平衡锚定）：
     </p>
     <p data-lang="en">
       The kernel $v(f_b)$ captures single-bounce energy exchange, while each path has its own flight time $\tau_i = L_i/c$.
       MoD-ART (Modal Decomposition of ART) <a class="cite" href="#ref-5">[5]</a> quantizes each path delay at echogram rate $f_{s,\text{echo}}$ to $m_i = \lfloor f_{s,\text{echo}}\,\tau_i \rfloor \ge 3$ samples, unfolding the $N$-path kernel into an $M \times M$ sparse state-space transition matrix $\mathbf{A}_{\text{SSM}}$ ($M = \sum_{i=1}^{N} m_i$, partitioned into internal shift blocks, a last-sample block, and a first-sample block coupled through $v(f_b)$).
-      Each eigenvalue (pole) $z_k$ maps directly to a modal reverberation time and discrete pole energy:
+      Each eigenvalue (pole) $z_k$ maps directly to an energy-domain modal reverberation time (steady-state diffuse level is anchored strictly by room-constant power balance in Eq. 5.5 rather than non-orthogonal pole-residue sums):
     </p>
     <div class="eq-block">
-      $$ T_{60,k} = \frac{-6}{\log_{10}(|z_k|)\cdot f_{s,\text{echo}}} = \frac{6\ln 10}{-\operatorname{Re}(s_k)}, \qquad |z_k| = 10^{-\frac{6}{T_{60,k}\,f_{s,\text{echo}}}}, \qquad E_k = \frac{|r_k|^2}{1 - |z_k|^2}\,\frac{1}{f_{s,\text{echo}}} $$
+      $$ T_{60,k} = \frac{-6}{\log_{10}(|z_k|)\cdot f_{s,\text{echo}}} = \frac{6\ln 10}{-\operatorname{Re}(s_k)}, \qquad |z_k| = 10^{-\frac{6}{T_{60,k}\,f_{s,\text{echo}}}} $$
       <span class="eq-num">(5.2)</span>
     </div>
     <p data-lang="zh">
@@ -1135,15 +1137,15 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <span class="eq-num">(5.4)</span>
     </div>
     <p data-lang="zh">
-      在晚期参数组装（<code>LateTail::build_pressure</code>）中，各频段的<strong>衰减率 $T_{60,b}$ 优先取自 ART/MoD-ART 的 EDC 拟合值</strong>（缺失时退回 Sabine），而<strong>稳态扩散能量电平由功率平衡给出</strong> $|H_{\text{diff},b}|^2 = 16\pi\,g_{\text{src}}^2 / A_b$。
-      由于该公式计入了全部反射阶次的混响总能量，凡已由早期路径显式渲染的能量均不能重复计入，<code>conserve_first_order</code> 执行严格的早期能量扣减（默认实时管线未启用通路三散射子瓣，因此仅扣减通路二一阶镜面能量，一阶散射能量 $(1-\alpha_b)s_b$ 保留在晚期 FDN 中；若显式启用通路三子瓣，须将其能量一并计入扣减集合）：
+      在晚期参数组装（<code>LateTail::build_pressure</code>）中，各频段的<strong>衰减率 $T_{60,b}$ 优先取自 ART/MoD-ART 的 EDC 拟合值</strong>（缺失时退回 Sabine），而<strong>稳态扩散能量电平由房间常数功率平衡给出</strong> $|H_{\text{diff},b}|^2 = 16\pi(1 - \bar{\alpha}_b)\,g_{\text{src}}^2 / A_b = 16\pi\,g_{\text{src}}^2 / R_b$。
+      由于该公式计入了全部反射阶次的混响总能量，凡已由早期路径显式渲染的能量均不能重复计入，<code>conserve_first_order</code> 执行严格的早期能量扣减（默认实时管线未启用通路三散射子瓣，因此仅扣减通路二一阶镜面能量，一阶散射能量 $(1-\alpha_b)s_b$ 保留在晚期 FDN 中；若显式启用通路三面元散射，须将其能量一并计入扣减集合）：
     </p>
     <p data-lang="en">
-      In <code>LateTail::build_pressure</code>, <strong>decay times $T_{60,b}$ come from ART/MoD-ART EDC</strong> (falling back to Sabine when unavailable), while <strong>total reverberant energy comes from diffuse power balance</strong> $|H_{\text{diff},b}|^2 = 16\pi\,g_{\text{src}}^2 / A_b$.
-      Because diffuse power balance counts all reflection orders, <code>conserve_first_order</code> subtracts all explicitly rendered early energy to prevent double-counting (in the default real-time pipeline Path 3 lobes are off, so only Path 2 specular taps are subtracted while $(1-\alpha_b)s_b$ stays in the FDN; when Path 3 lobes are enabled, their energy is deducted alongside specular taps):
+      In <code>LateTail::build_pressure</code>, <strong>decay times $T_{60,b}$ come from ART/MoD-ART EDC</strong> (falling back to Sabine when unavailable), while <strong>total reverberant energy comes from room-constant diffuse power balance</strong> $|H_{\text{diff},b}|^2 = 16\pi(1 - \bar{\alpha}_b)\,g_{\text{src}}^2 / A_b = 16\pi\,g_{\text{src}}^2 / R_b$.
+      Because diffuse power balance counts all reflection orders, <code>conserve_first_order</code> subtracts all explicitly rendered early energy to prevent double-counting (in the default real-time pipeline Path 3 facets are off, so only Path 2 specular taps are subtracted while $(1-\alpha_b)s_b$ stays in the FDN; when Path 3 facets are enabled, their energy is deducted alongside specular taps):
     </p>
     <div class="eq-block">
-      $$ |H_{\text{late},b}|^2 = \max\!\left(0,\;\; \frac{16\pi\,g_{\text{src}}^2}{A_b} - \sum_{j \in \text{early}_{\text{rendered}}} \big|g_{\text{early},j,b}\big|^2\right) $$
+      $$ |H_{\text{late},b}|^2 = \max\!\left(0,\;\; \frac{16\pi(1 - \bar{\alpha}_b)\,g_{\text{src}}^2}{A_b} - \sum_{j \in \text{early}_{\text{rendered}}} \big|g_{\text{early},j,b}\big|^2\right) $$
       <span class="eq-num">(5.5)</span>
     </div>
   </section>
@@ -1216,30 +1218,30 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </p>
 
     <h3>
-      <span data-lang="zh">6.3 正交立体声输出、$f_x$ 高通分频与多声源共享 FDN 线性叠加</span>
-      <span data-lang="en">6.3 Orthogonal Stereo Projections, $f_x$ High-Pass &amp; Shared-FDN Multi-Source Linearity</span>
+      <span data-lang="zh">6.3 正交立体声输出、$f_x$ 高通分频与多声源正交注入共享 FDN</span>
+      <span data-lang="en">6.3 Orthogonal Stereo Projections, $f_x$ High-Pass &amp; Orthogonal Multi-Source Shared FDN</span>
     </h3>
     <p data-lang="zh">
-      每频段 FDN 通过两条零直流、单位范数且严格正交的 16 维投影向量 $\mathbf{c}_0 \perp \mathbf{c}_1$（各拾取全部 16 条延迟线以最大化早期回声密度）输出 $(L_0, L_1)$；右支路再串联两级无染色短 Schroeder 全通扩散节（48 kHz 下延迟 7、17 样本，增益 $-0.55, -0.50$，$|H(e^{j\omega})|\equiv 1$）进一步消除耳间相位相干，随后按式 (0.9) 以相干度 $c$ 混合并经扩散场 HRIR 卷积。
+      每频段 FDN 通过两条零直流、单位范数且严格正交的 16 维投影向量 $\mathbf{c}_0 \perp \mathbf{c}_1$（各拾取全部 16 条延迟线以最大化早期回声密度）输出 $(L_0, L_1)$；左右双耳支路再分别串联两级对称短 Schroeder 全通扩散节（48 kHz 下左耳 17 / 37 样本、右耳 23 / 31 样本，增益 $-0.54, -0.52$，$|H(e^{j\omega})|\equiv 1$）在零频响染色下消除双耳相干与左右不对称，随后按式 (0.9) 以相干度 $c$ 混合并经扩散场 HRIR 卷积。
       当通路四（FEM 模态路）处于激活状态时，晚期 FDN 输出经过与模态低通正交互补的 3 阶 Butterworth 高通滤波器 $\mathrm{HP}_3(f_x)$，确保 $f_x$ 处功率与相干全通无缝衔接。
     </p>
     <p data-lang="en">
-      Each band extracts stereo outputs $(L_0, L_1)$ via two zero-DC, unit-norm, mutually orthogonal 16-tap projections $\mathbf{c}_0 \perp \mathbf{c}_1$ (reading all 16 lines for maximum echo density). Channel 1 passes through two short lossless Schroeder all-pass diffusers (7 and 17 samples at 48 kHz, $g = -0.55, -0.50$, $|H(e^{j\omega})|\equiv 1$) for zero-coloration phase decorrelation, followed by coherence mixing (Eq. 0.9) and diffuse-field HRIR convolution.
+      Each band extracts stereo outputs $(L_0, L_1)$ via two zero-DC, unit-norm, mutually orthogonal 16-tap projections $\mathbf{c}_0 \perp \mathbf{c}_1$ (reading all 16 lines for maximum echo density). Both ears then pass through symmetric lossless Schroeder all-pass diffusers (left ear 17 &amp; 37 samples, right ear 23 &amp; 31 samples at 48 kHz, $g = -0.54, -0.52$, $|H(e^{j\omega})|\equiv 1$) for zero-coloration bilateral decorrelation, followed by coherence mixing (Eq. 0.9) and diffuse-field HRIR convolution.
       Whenever Path 4 (FEM modal path) is active, the late FDN output passes through the complementary 3rd-order Butterworth high-pass $\mathrm{HP}_3(f_x)$.
     </p>
     <div class="eq-block">
-      $$ x_{\text{late,mix}}[n] = \sum_{k=1}^{K} g_k\,x_k[n] \;\;\xrightarrow{\;\text{1 shared }\mathrm{FDN}\;}\;\; (L_0[n], L_1[n]) \;\;\xrightarrow{\;[\mathrm{HP}_3(f_x)]\;}\;\; \text{Coherence }(c)\;\longrightarrow\;\text{Diffuse HRIR} $$
+      $$ \mathbf{u}_{\text{in},b}[n] = \sum_{k=0}^{K-1} \mathbf{b}_k\,x_{k,b}[n] \quad (\mathbf{b}_j^\top \mathbf{b}_k = \delta_{jk}) \;\;\xrightarrow{\;\text{1 shared }\mathrm{FDN}\;}\;\; (L_0[n], L_1[n]) \;\;\xrightarrow{\;[\mathrm{HP}_3(f_x)]\;}\;\; \text{Coherence }(c)\;\longrightarrow\;\text{Diffuse HRIR} $$
       <span class="eq-num">(6.3)</span>
     </div>
     <p data-lang="zh">
-      <strong>多声源共享 FDN 线性原理</strong>：由于晚期扩散混响算子 $\mathcal{L}_{\text{FDN}}$ 是严格线性时不变算子，同一房间内 $K$ 个同时发声的声源满足叠加原理
-      $\sum_{k=1}^{K} \mathcal{L}_{\text{FDN}}(g_k x_k) = \mathcal{L}_{\text{FDN}}\!\big(\sum_{k=1}^{K} g_k x_k\big)$。
-      在 <code>MultiSourceEngine</code> 中，每个声源独立运行各自的直达声、一阶镜像反射、可选 FEM 模态路与逐路头追 HRTF，而全场景仅<strong>共享一套 16 路正交 FDN 与一对扩散场 HRIR 卷积器</strong>（一阶能量扣减按各声源单位增益早期镜面能量的均值计账），将多声源晚期混响的 CPU 开销降低 $(K-1)/K$，同时严格保持物理一致的共享房间尾。
+      <strong>多声源正交注入共享 FDN（非相干功率守恒）</strong>：若将 $K$ 个空间分离声源先混成单声道再注入同一条向量 $\mathbf{b}_0$，同相居中双声道会产生 $+6\;\text{dB}$ 相干能量暴涨，而反相声源（$L = -R$）则会在晚场彻底相消为 $-\infty\;\text{dB}$。
+      在 <code>MultiSourceEngine</code> 中，各声源保持独立的直达声、早反、可选 FEM 模态与逐路头追 HRTF，而共享 16 路正交 FDN 为每个声源 $k \in \{0,\dots,K-1\}$（最多 8 路）分配<strong>两两正交的单位范数 16 维 Walsh–Hadamard 注入向量</strong> $\mathbf{b}_k$（$\mathbf{b}_j^\top\mathbf{b}_k = \delta_{jk}$）。
+      每条延迟线接收 $\sum_k b_{k,i}\,x_{k,b}[n]$，既保持单套 FDN 的 $(K-1)/K$ CPU 节省，又使任意同相或反相多声源的晚期混响严格遵循 $+3.01\;\text{dB}$ 非相干功率叠加。
     </p>
     <p data-lang="en">
-      <strong>Shared-FDN Multi-Source Linearity</strong>: Because the late FDN operator $\mathcal{L}_{\text{FDN}}$ is strictly LTI, $K$ concurrent sources in the same enclosure obey exact superposition:
-      $\sum_{k=1}^{K} \mathcal{L}_{\text{FDN}}(g_k x_k) = \mathcal{L}_{\text{FDN}}\!\big(\sum_{k=1}^{K} g_k x_k\big)$.
-      In <code>MultiSourceEngine</code>, each source maintains its own direct, early specular, optional FEM modal, and head-tracked directional HRTF buses, while the entire scene shares <strong>one 16-line orthogonal FDN and one diffuse-HRIR convolver pair</strong> (deducting the scene-averaged unit-gain early specular energy via <code>conserve_first_order</code>)—cutting late-field CPU cost by $(K-1)/K$ with zero compromise in physical superposition.
+      <strong>Orthogonal Multi-Source Shared FDN (Incoherent Power Superposition)</strong>: Naively summing $K$ spatially separated sources into a mono bus before a single injection vector $\mathbf{b}_0$ causes a $+6\;\text{dB}$ coherent blowup for center-panned stereo and $-\infty\;\text{dB}$ cancellation for anti-phase signals ($L = -R$).
+      In <code>MultiSourceEngine</code>, each source maintains its own direct, early specular, optional FEM modal, and directional HRTF buses, while the shared 16-line FDN assigns each source $k \in \{0,\dots,K-1\}$ (up to 8 sources) a <strong>mutually orthogonal unit-norm 16-vector from the Walsh–Hadamard basis</strong> $\mathbf{b}_k$ ($\mathbf{b}_j^\top \mathbf{b}_k = \delta_{jk}$).
+      Injecting $\sum_k b_{k,i}\,x_{k,b}[n]$ into delay line $i$ retains the $(K-1)/K$ CPU savings of a single shared FDN while ensuring exact $+3.01\;\text{dB}$ incoherent power summation for both in-phase and anti-phase multi-source signals.
     </p>
   </section>
 

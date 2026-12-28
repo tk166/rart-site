@@ -10,7 +10,7 @@
 <script>
 (function(){try{var l=localStorage.getItem("rart_site_lang")||localStorage.getItem("rart_theory_lang");if(l==="en"||l==="zh"){document.documentElement.dataset.lang=l;document.documentElement.lang=l==="en"?"en":"zh-CN";}}catch(e){}})();
 </script>
-<link rel="stylesheet" href="assets/site.css?v=12">
+<link rel="stylesheet" href="assets/site.css?v=14">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 </head>
 <body>
@@ -39,7 +39,7 @@
   <section>
     <div class="hero-meta">
       <span class="pill pill-green">GNU GPL-3.0-or-later</span>
-      <span class="pill pill-cyan">383 Automated Tests · 0 Warnings</span>
+      <span class="pill pill-cyan">399 Core Tests (+125 Integration/App) · 0 Warnings</span>
       <span class="pill pill-amber">Zero-Alloc Audio Hot Path</span>
     </div>
     <h1><span data-lang="zh">工程架构与开源仓库</span><span data-lang="en">Engineering &amp; Open-Source Repositories</span></h1>
@@ -56,8 +56,8 @@
     <div class="grid grid-4">
       <div class="card metric">
         <div class="k"><span data-lang="zh">自动化测试</span><span data-lang="en">Automated Tests</span></div>
-        <div class="v ok">383</div>
-        <div class="n"><span data-lang="zh">core 313 · baker 26 · spatial 44（全组合 0 告警）</span><span data-lang="en">core 313 · baker 26 · spatial 44 (0 warnings)</span></div>
+        <div class="v ok">399+</div>
+        <div class="n"><span data-lang="zh">core 320 · baker 26 · spatial 53（另含 125 项集成与 AR/WASM 测试，0 告警）</span><span data-lang="en">core 320 · baker 26 · spatial 53 (+125 integration/AR/WASM, 0 warnings)</span></div>
       </div>
       <div class="card metric">
         <div class="k"><span data-lang="zh">实时渲染依赖</span><span data-lang="en">Runtime FFI Surface</span></div>
@@ -116,7 +116,7 @@
           <li><code>pose</code> / <code>runtime</code>: soft-gated Fusion, single-channel <code>YawAnchor</code>, lock-free SPSC queue</li>
         </ul>
         <div class="repo-foot">
-          <span class="badge ok">313 tests · 0 warn</span>
+          <span class="badge ok">320 lib tests · 0 warn</span>
           <a class="repo-link" href="https://github.com/tk166/rart-core" target="_blank" rel="noopener">tk166/rart-core ↗</a>
         </div>
       </article>

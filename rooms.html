@@ -10,7 +10,7 @@
 <script>
 (function(){try{var l=localStorage.getItem("rart_site_lang")||localStorage.getItem("rart_theory_lang");if(l==="en"||l==="zh"){document.documentElement.dataset.lang=l;document.documentElement.lang=l==="en"?"en":"zh-CN";}}catch(e){}})();
 </script>
-<link rel="stylesheet" href="assets/site.css?v=11">
+<link rel="stylesheet" href="assets/site.css?v=14">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <script type="importmap">
 {
@@ -186,7 +186,7 @@
         <div class="kpi-mini">
           <div class="k"><span data-lang="zh">网格拓扑健康度</span><span data-lang="en">Mesh Topology Health</span></div>
           <div class="v ok"><span data-lang="zh">0 开放边</span><span data-lang="en">0 open edges</span></div>
-          <div class="n"><span data-lang="zh">508 三角 · 拓扑法向 100% 朝内</span><span data-lang="en">508 tris · 100% inward normals</span></div>
+          <div class="n"><span data-lang="zh">514 三角 · 拓扑法向 100% 朝内</span><span data-lang="en">514 tris · 100% inward normals</span></div>
         </div>
       </div>
 
@@ -473,18 +473,18 @@
         </div>
         <div class="kpi-mini">
           <div class="k"><span data-lang="zh">吸声板均值</span><span data-lang="en">Absorber Plate Mean</span></div>
-          <div class="v ok">1.1 dB</div>
-          <div class="n"><span data-lang="zh">全频段通过 ±3 dB 参考带</span><span data-lang="en">All bands within ±3 dB tolerance</span></div>
+          <div class="v ok">0.90 dB</div>
+          <div class="n"><span data-lang="zh">5 带等权 |Δ|（n=34 格加权 1.1 dB）</span><span data-lang="en">5-band |Δ| (n=34 cell-weighted 1.1 dB)</span></div>
         </div>
         <div class="kpi-mini">
           <div class="k"><span data-lang="zh">刚性板均值</span><span data-lang="en">Rigid Plate Mean</span></div>
-          <div class="v warn">1.2 dB</div>
-          <div class="n"><span data-lang="zh">1–4 kHz 误差 ≤0.5 dB，250 Hz −6.1 dB</span><span data-lang="en">≤0.5 dB at 1–4 kHz; −6.1 dB at 250 Hz</span></div>
+          <div class="v warn">2.04 dB</div>
+          <div class="n"><span data-lang="zh">5 带等权 |Δ|（n=38 格加权 1.2 dB · 1–4 kHz ≤0.5 dB）</span><span data-lang="en">5-band |Δ| (n=38 1.2 dB; ≤0.5 dB at 1–4 kHz)</span></div>
         </div>
         <div class="kpi-mini">
           <div class="k"><span data-lang="zh">扩散板均值</span><span data-lang="en">Diffuser Plate Mean</span></div>
-          <div class="v warn">3.0 dB</div>
-          <div class="n"><span data-lang="zh">500 Hz 结构谐振待精细建模</span><span data-lang="en">500 Hz structural resonance open work</span></div>
+          <div class="v warn">2.84 dB</div>
+          <div class="n"><span data-lang="zh">5 带等权 |Δ|（n=37 加权 3.0 dB · 500 Hz 谐振待建模）</span><span data-lang="en">5-band |Δ| (n=37 3.0 dB; 500 Hz resonance open)</span></div>
         </div>
       </div>
       <div class="card">
@@ -550,14 +550,14 @@
           <div class="n"><span data-lang="zh">频带格满足 |Δt| ≤ 1 ms</span><span data-lang="en">Band cells within |Δt| ≤ 1 ms</span></div>
         </div>
         <div class="kpi-mini">
-          <div class="k"><span data-lang="zh">各带均值偏差</span><span data-lang="en">Per-Band Mean Error</span></div>
-          <div class="v ok">≤ 2.8 dB</div>
-          <div class="n"><span data-lang="zh">6 个倍频程均值全在 ±3 dB 内</span><span data-lang="en">All 6 octave means within ±3 dB</span></div>
+          <div class="k"><span data-lang="zh">1–4 阶平均 |Δ|</span><span data-lang="en">Orders 1–4 Mean |Δ|</span></div>
+          <div class="v warn">3.75 dB</div>
+          <div class="n"><span data-lang="zh">6 条反射路径 6 带均 |Δ|（不含 0 阶直达）</span><span data-lang="en">6 reflections × 6 bands (excl. Order 0)</span></div>
         </div>
         <div class="kpi-mini">
-          <div class="k"><span data-lang="zh">单路径待优化项</span><span data-lang="en">Per-Path Refinement</span></div>
-          <div class="v warn">23 / 42</div>
-          <div class="n"><span data-lang="zh">高阶低频有限板截断持续攻关</span><span data-lang="en">High-order low-freq truncation work</span></div>
+          <div class="k"><span data-lang="zh">反射单格达标率</span><span data-lang="en">Reflection Cell Pass</span></div>
+          <div class="v warn">17 / 36</div>
+          <div class="n"><span data-lang="zh">1–4 阶反射格 |Δ| ≤ 3 dB（不含 0 阶直达）</span><span data-lang="en">Orders 1–4 cells |Δ| ≤ 3 dB (excl. direct)</span></div>
         </div>
       </div>
       <div class="chart-stack">
@@ -705,9 +705,9 @@
           <div class="n"><span data-lang="zh">高频 1k–4k 偏低 −5.6…−8.6 dB</span><span data-lang="en">1–4 kHz low by −5.6 to −8.6 dB</span></div>
         </div>
         <div class="kpi-mini">
-          <div class="k"><span data-lang="zh">实测峰覆盖率</span><span data-lang="en">Measured Peak Coverage</span></div>
+          <div class="k"><span data-lang="zh">实测峰窗覆盖率</span><span data-lang="en">Peak Window Coverage</span></div>
           <div class="v warn">60%</div>
-          <div class="n"><span data-lang="zh">命中 21 / 35 条实测脉冲峰</span><span data-lang="en">Matched 21 / 35 measured peaks</span></div>
+          <div class="n"><span data-lang="zh">21 / 35 实测峰窗内有到达（18 仿真路径，非 1:1）</span><span data-lang="en">21 / 35 peaks covered in window (18 sim paths, non-1:1)</span></div>
         </div>
       </div>
       <div class="chart-stack">
@@ -786,7 +786,7 @@
             </tr>
             <tr>
               <td><span data-lang="zh">体积 / 面积</span><span data-lang="en">Volume / Surface Area</span></td>
-              <td class="mono">73.517 m³ / 109.724 m²</td>
+              <td class="mono"><span data-lang="zh">73.5 m³ · 裸腔 109.7 m² / 含内构 127.8 m²</span><span data-lang="en">73.5 m³ · Shell 109.7 m² / Meshed 127.8 m²</span></td>
             </tr>
             <tr>
               <td><span data-lang="zh">声学配置</span><span data-lang="en">Acoustic Setup</span></td>
@@ -878,11 +878,11 @@
   </div>
 </footer>
 
-<script src="data/benchmarks.js?v=2"></script>
+<script src="data/benchmarks.js?v=3"></script>
 <script src="data/scene.js?v=45"></script>
 <script src="vendor/echarts/echarts.min.js"></script>
 <script src="vendor/katex/katex.min.js"></script>
 <script src="assets/site.js?v=9"></script>
-<script type="module" src="assets/benchmarks.js?v=6"></script>
+<script type="module" src="assets/benchmarks.js?v=7"></script>
 </body>
 </html>

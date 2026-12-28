@@ -543,8 +543,8 @@ function deltaBandChart(elId, seriesList, yMin, yMax, explainItems, isEn) {
 }
 
 function renderRs3(isEn) {
-  const timeSeriesName = isEn ? "Arrival Time Error Δt" : "到达时刻误差 Δt";
-  const timeGateLabel = isEn ? "1.0 ms criterion" : "1.0 ms 判据";
+  const timeSeriesName = isEn ? "Arrival Time Error Δt (Sim − Meas)" : "到达时刻误差 Δt（仿真 − 实测）";
+  const timeGateLabel = isEn ? "−1.0 ms criterion" : "−1.0 ms 判据";
 
   makeChart(
     "chart-rs3-time",
@@ -552,7 +552,7 @@ function renderRs3(isEn) {
       grid: { left: 56, right: 20, top: 44, bottom: 54 },
       tooltip: Object.assign({}, window.chartTheme.tooltip, {
         trigger: "axis",
-        valueFormatter: (v) => `+${Number(v).toFixed(2)} ms`,
+        valueFormatter: (v) => `${fmtSigned(v, 2, " ms")}`,
       }),
       legend: Object.assign({}, window.chartTheme.legend, {
         data: [timeSeriesName],
@@ -563,8 +563,8 @@ function renderRs3(isEn) {
         axisLabel: { color: "#9aa7b8", rotate: 18, fontSize: 11 },
       }),
       yAxis: Object.assign(
-        window.axisY(isEn ? "Time Deviation (ms)" : "时刻偏差 (ms)"),
-        { type: "value", min: 0, max: 1.4 }
+        window.axisY(isEn ? "Time Deviation Δt (ms)" : "时刻偏差 Δt (ms)"),
+        { type: "value", min: -1.4, max: 0.2 }
       ),
       series: [
         {
@@ -572,21 +572,21 @@ function renderRs3(isEn) {
           type: "bar",
           barMaxWidth: 28,
           data: B.rs.rs3.paths.map((p) => p.dtMs),
-          itemStyle: { color: "#4ade80", borderRadius: [4, 4, 0, 0] },
+          itemStyle: { color: "#4ade80", borderRadius: [0, 0, 4, 4] },
           label: {
             show: true,
-            position: "top",
+            position: "bottom",
             color: "#cbd5e1",
             fontFamily: "ui-monospace, monospace",
             fontSize: 11,
-            formatter: (p) => `+${p.value.toFixed(2)}`,
+            formatter: (p) => fmtSigned(p.value, 2),
           },
           markLine: {
             silent: true,
             symbol: "none",
             lineStyle: { color: "#fbbf24", type: "dashed" },
             label: { color: "#fbbf24", fontSize: 11, formatter: timeGateLabel },
-            data: [{ yAxis: 1.0 }],
+            data: [{ yAxis: -1.0 }],
           },
         },
       ],
@@ -600,13 +600,13 @@ function renderRs3(isEn) {
           [
             "#4ade80",
             "bar",
-            "Arrival Time Error Δt",
-            "Difference between image-source predicted arrival times (0th-order direct sound through 4th-order bounce) and measured impulse peaks (all 7 paths ≤1.13 ms).",
+            "Arrival Time Error Δt (Sim − Meas)",
+            "Unified Sim − Meas convention matching level deviations: predicted image-source arrival minus measured impulse peak across orders 0–4 (all 7 paths within |Δt| ≤ 1.13 ms).",
           ],
           [
             "#fbbf24",
             "dashed",
-            "1.0 ms Reference Line",
+            "−1.0 ms Reference Line",
             "Early-reflection arrival timing reference threshold (equivalent to ~34 cm acoustic path length).",
           ],
         ]
@@ -614,13 +614,13 @@ function renderRs3(isEn) {
           [
             "#4ade80",
             "bar",
-            "到达时刻误差 Δt",
-            "镜像源法预测的 0 阶直达声至 4 阶来回反射到达时间与实测脉冲峰时刻之差（7 条路径全部 ≤1.13 ms）。",
+            "到达时刻误差 Δt（仿真 − 实测）",
+            "与电平偏差统一采用「仿真 − 实测」符号口径：镜像源法预测到达时刻减实测脉冲峰时刻（0–4 阶 7 条路径全部 |Δt| ≤ 1.13 ms）。",
           ],
           [
             "#fbbf24",
             "dashed",
-            "1.0 ms 判据线",
+            "−1.0 ms 判据线",
             "早期反射到达时刻精度参考线（对应声程误差约 34 cm）。",
           ],
         ],
@@ -631,51 +631,70 @@ function renderRs3(isEn) {
     "chart-rs3-level",
     [
       {
-        name: "相对直达平均电平偏差 Δ (dB)",
-        nameEn: "Mean Level Deviation vs. Direct Δ (dB)",
-        data: B.rs.rs3.s2BandMean,
+        name: "1–4 阶反射平均绝对误差 |Δ| (dB)",
+        nameEn: "Orders 1–4 Reflection Mean |Δ| (dB)",
+        data: B.rs.rs3.s2ReflMeanAbs,
+        color: "#fbbf24",
+      },
+      {
+        name: "1–4 阶反射带符号均值 Δ (dB)",
+        nameEn: "Orders 1–4 Reflection Signed Mean Δ (dB)",
+        data: B.rs.rs3.s2ReflSignedMean,
         color: "#38bdf8",
+        dashed: true,
       },
     ],
     -5,
-    5,
+    10,
     isEn
       ? [
           [
-            "#38bdf8",
+            "#fbbf24",
             "solid",
-            "Mean Level Deviation vs. Direct",
-            "Per-band average energy decay deviation (simulated − measured) across all 7 reflection paths (orders 0–4) normalized to the direct sound.",
+            "Orders 1–4 Mean |Δ|",
+            "Unbiased mean absolute deviation across the 6 reflection paths (excluding Order 0 direct sound, which is 0.0 dB by definition): 8.12 dB at 125 Hz and 4.45 dB at 2 kHz due to finite-plate Fresnel truncation.",
+          ],
+          [
+            "#38bdf8",
+            "dashed",
+            "Orders 1–4 Signed Mean Δ",
+            "Signed arithmetic average of the 6 reflection paths (note that large opposite-sign errors such as +18.8 dB and −11.8 dB at 125 Hz partially cancel in signed means).",
           ],
           [
             "#4ade80",
             "dashed",
             "±3 dB Tolerance Band",
-            "Per-band reflection attenuation reference range (all 6 octave-band averages fall within ±3 dB).",
+            "Per-band reflection attenuation reference band.",
           ],
         ]
       : [
           [
-            "#38bdf8",
+            "#fbbf24",
             "solid",
-            "相对直达平均电平偏差",
-            "0–4 阶共 7 条反射路径相对于直达声的能量衰减偏差（仿真 − 实测）按频段取平均。",
+            "1–4 阶反射平均绝对误差 |Δ|",
+            "严格排除恒为 0.0 dB 的 0 阶直达声，仅对 6 条反射路径取平均绝对误差（125 Hz 为 8.12 dB、2 kHz 为 4.45 dB，反映有限板低频/高阶 Fresnel 截断偏差）。",
+          ],
+          [
+            "#38bdf8",
+            "dashed",
+            "1–4 阶反射带符号均值 Δ",
+            "6 条反射路径的带符号算术平均（注意 125 Hz 存在 +18.8 与 −11.8 dB 异号抵消，不能替代 |Δ| 评估单路径精度）。",
           ],
           [
             "#4ade80",
             "dashed",
             "±3 dB 判据线",
-            "逐频段反射衰减精度参考区间（全 6 个倍频程均值均落在 ±3 dB 以内）。",
+            "逐频段反射衰减精度参考区间。",
           ],
         ],
     isEn
   );
 
   document.getElementById("thead-rs3").innerHTML = isEn
-    ? `<tr><th>Reflection Order / Path</th><th class="num">Path (m)</th><th class="num">Pred / Meas Time (ms)</th><th class="num">Time Err</th>${B.bandLabels
+    ? `<tr><th>Reflection Order / Path</th><th class="num">Path (m)</th><th class="num">Pred / Meas Time (ms)</th><th class="num">Δt (Sim−Meas)</th>${B.bandLabels
         .map((b) => `<th class="num">${b} Δ(dB)</th>`)
         .join("")}</tr>`
-    : `<tr><th>反射阶数 / 路径</th><th class="num">路程 (m)</th><th class="num">预测 / 实测时刻 (ms)</th><th class="num">时刻偏差</th>${B.bandLabels
+    : `<tr><th>反射阶数 / 路径</th><th class="num">路程 (m)</th><th class="num">预测 / 实测时刻 (ms)</th><th class="num">时刻偏差 (仿−测)</th>${B.bandLabels
         .map((b) => `<th class="num">${b} Δ(dB)</th>`)
         .join("")}</tr>`;
 
@@ -684,7 +703,7 @@ function renderRs3(isEn) {
       (p) =>
         `<tr><td><strong>${isEn ? p.labelEn : p.label}</strong></td><td class="num">${p.dist.toFixed(1)}</td><td class="num">${p.tAnalytic.toFixed(
           2
-        )} / ${p.tMeas.toFixed(2)}</td><td class="num ok">+${p.dtMs.toFixed(2)} ms</td>${p.s2
+        )} / ${p.tMeas.toFixed(2)}</td><td class="num ok">${fmtSigned(p.dtMs, 2, " ms")}</td>${p.s2
           .map((d) => `<td class="num ${window.fmt.cls(d, 3, 6)}">${fmtSigned(d, 1)}</td>`)
           .join("")}</tr>`
     )
@@ -832,8 +851,8 @@ function renderRsDiff(utdElId, covElId, rsObj, sceneDescZh, sceneDescEn, isEn) {
           [
             "#38bdf8",
             "bar",
-            "RART Arrival Coverage",
-            `Fraction of measured impulse peaks matched by simulated paths with 1st-order reflection–diffraction coupling enabled (${rsObj.coverageStr} peaks; ${rsObj.simArrivals} simulated vs. ${rsObj.measArrivals} measured arrivals).`,
+            "RART Arrival Coverage (Time-Window)",
+            `Fraction of measured impulse peaks that have at least one simulated arrival inside the time-tolerance window with 1st-order reflection–diffraction coupling enabled (${rsObj.coverageStr} peaks; ${rsObj.simArrivals} total simulated arrivals vs. ${rsObj.measArrivals} measured — non-1:1 window coverage, so a single simulated edge arrival can cover adjacent measured peaks).`,
           ],
           [
             "#4ade80",
@@ -846,8 +865,8 @@ function renderRsDiff(utdElId, covElId, rsObj, sceneDescZh, sceneDescEn, isEn) {
           [
             "#38bdf8",
             "bar",
-            "RART 到达覆盖率",
-            `默认开启一阶反射+衍射耦合时，仿真预测路径成功命中实测脉冲峰的比例（${rsObj.coverageStr} 条峰，仿真总到达 ${rsObj.simArrivals} vs 实测 ${rsObj.measArrivals} 条）。`,
+            "RART 到达覆盖率（时间容差窗口径）",
+            `默认开启一阶反射+衍射耦合时，实测脉冲峰在时间容差窗内存在至少一条仿真到达的比例（${rsObj.coverageStr} 条峰；仿真总到达 ${rsObj.simArrivals} vs 实测 ${rsObj.measArrivals} 条——非一对一匹配，单条仿真棱衍射到达可落入相邻多个实测峰的时间窗内）。`,
           ],
           [
             "#4ade80",

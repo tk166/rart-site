@@ -78,9 +78,9 @@ window.BENCHMARKS = {
   rs: {
     rs1: {
       series: [
-        { name: "刚性板（均|Δ| 1.2 dB）", nameEn: "Rigid Plate (mean |Δ| 1.2 dB)",    data: [null, -6.1, -3.2, -0.2, -0.5, -0.2], color: "#38bdf8" },
-        { name: "吸声板（均|Δ| 1.1 dB）", nameEn: "Absorber Plate (mean |Δ| 1.1 dB)", data: [null, -1.9, -0.6,  0.7, -0.8,  0.5], color: "#4ade80" },
-        { name: "扩散板（均|Δ| 3.0 dB）", nameEn: "Diffuser Plate (mean |Δ| 3.0 dB)", data: [null, -0.9,  9.1,  1.0,  0.4, -2.8], color: "#fbbf24" },
+        { name: "刚性板（5带均|Δ| 2.04 dB；n=38加权 1.2 dB）", nameEn: "Rigid Plate (5-band |Δ| 2.04 dB; n=38 1.2 dB)",    data: [null, -6.1, -3.2, -0.2, -0.5, -0.2], color: "#38bdf8" },
+        { name: "吸声板（5带均|Δ| 0.90 dB；n=34加权 1.1 dB）", nameEn: "Absorber Plate (5-band |Δ| 0.90 dB; n=34 1.1 dB)", data: [null, -1.9, -0.6,  0.7, -0.8,  0.5], color: "#4ade80" },
+        { name: "扩散板（5带均|Δ| 2.84 dB；n=37加权 3.0 dB）", nameEn: "Diffuser Plate (5-band |Δ| 2.84 dB; n=37 3.0 dB)", data: [null, -0.9,  9.1,  1.0,  0.4, -2.8], color: "#fbbf24" },
       ],
     },
     rs2: {
@@ -101,15 +101,17 @@ window.BENCHMARKS = {
     },
     rs3: {
       paths: [
-        { label: "0 阶 · 直达",    labelEn: "Order 0 · Direct",    dist: 4.0,  tAnalytic: 11.66, tMeas: 11.79, dtMs: 0.13, s2: [  0.0,  0.0,  0.0,  0.0,  0.0,  0.0] },
-        { label: "1 阶 · 板0",     labelEn: "Order 1 · Plate 0",   dist: 10.0, tAnalytic: 29.16, tMeas: 29.27, dtMs: 0.12, s2: [ -3.4, -1.5,  1.7,  5.3,  3.5,  0.6] },
-        { label: "2 阶 · 0→1",     labelEn: "Order 2 · 0→1",       dist: 16.0, tAnalytic: 46.65, tMeas: 47.78, dtMs: 1.13, s2: [  5.8, -4.0, -2.6, -0.1, -1.5, -0.2] },
-        { label: "2 阶 · 1→0",     labelEn: "Order 2 · 1→0",       dist: 24.0, tAnalytic: 69.97, tMeas: 70.45, dtMs: 0.48, s2: [  4.5,  1.6, -3.6, -6.6, -4.2, -0.1] },
-        { label: "3 阶 · 0→1→0",   labelEn: "Order 3 · 0→1→0",     dist: 30.0, tAnalytic: 87.46, tMeas: 88.03, dtMs: 0.56, s2: [ 18.8,  6.3, -0.9, -1.3, -1.7,  2.5] },
-        { label: "4 阶 · 0→1→0→1", labelEn: "Order 4 · 0→1→0→1",   dist: 36.0, tAnalytic: 104.96,tMeas: 105.69,dtMs: 0.74, s2: [  4.4,  3.4,  1.9, -0.2, -7.4, -5.1] },
-        { label: "4 阶 · 1→0→1→0", labelEn: "Order 4 · 1→0→1→0",   dist: 44.0, tAnalytic: 128.28,tMeas: 128.93,dtMs: 0.65, s2: [-11.8,  1.0,  0.1, -4.9, -8.4, -4.2] },
+        { label: "0 阶 · 直达",    labelEn: "Order 0 · Direct",    dist: 4.0,  tAnalytic: 11.66, tMeas: 11.79, dtMs: -0.13, s2: [  0.0,  0.0,  0.0,  0.0,  0.0,  0.0] },
+        { label: "1 阶 · 板0",     labelEn: "Order 1 · Plate 0",   dist: 10.0, tAnalytic: 29.16, tMeas: 29.27, dtMs: -0.11, s2: [ -3.4, -1.5,  1.7,  5.3,  3.5,  0.6] },
+        { label: "2 阶 · 0→1",     labelEn: "Order 2 · 0→1",       dist: 16.0, tAnalytic: 46.65, tMeas: 47.78, dtMs: -1.13, s2: [  5.8, -4.0, -2.6, -0.1, -1.5, -0.2] },
+        { label: "2 阶 · 1→0",     labelEn: "Order 2 · 1→0",       dist: 24.0, tAnalytic: 69.97, tMeas: 70.45, dtMs: -0.48, s2: [  4.5,  1.6, -3.6, -6.6, -4.2, -0.1] },
+        { label: "3 阶 · 0→1→0",   labelEn: "Order 3 · 0→1→0",     dist: 30.0, tAnalytic: 87.46, tMeas: 88.03, dtMs: -0.57, s2: [ 18.8,  6.3, -0.9, -1.3, -1.7,  2.5] },
+        { label: "4 阶 · 0→1→0→1", labelEn: "Order 4 · 0→1→0→1",   dist: 36.0, tAnalytic: 104.96,tMeas: 105.69,dtMs: -0.73, s2: [  4.4,  3.4,  1.9, -0.2, -7.4, -5.1] },
+        { label: "4 阶 · 1→0→1→0", labelEn: "Order 4 · 1→0→1→0",   dist: 44.0, tAnalytic: 128.28,tMeas: 128.93,dtMs: -0.65, s2: [-11.8,  1.0,  0.1, -4.9, -8.4, -4.2] },
       ],
-      s2BandMean: [2.6, 1.0, -0.5, -1.1, -2.8, -0.9],
+      /* 仅统计 1–4 阶 6 条反射路径（不含恒为 0.0 dB 的 0 阶直达声） */
+      s2ReflMeanAbs: [8.12, 2.97, 1.80, 3.07, 4.45, 2.12],
+      s2ReflSignedMean: [3.05, 1.13, -0.57, -1.30, -3.28, -1.08],
     },
     rs4: {
       series: [
