@@ -210,7 +210,7 @@ function micMarker(color = C.receiver, r = 0.032) {
   );
 }
 
-/* ── 房间一的测量装置：64 麦克风阵列 + 32×32 声源扫描面 ── */
+/* ── 房间一的测量装置：64 麦克风阵列 + D 组声源扫描面 ── */
 function buildRig(rig) {
   const group = new THREE.Group();
   const dz = RIG_MIC_Z;
@@ -249,15 +249,18 @@ function buildRig(rig) {
     new THREE.LineBasicMaterial({ color: C.source, transparent: true, opacity: 0.42 })
   ));
 
-  /* 扫描面四角 + 中心，标出它是一整块"面" */
-  [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy], [0, 0]].forEach(([x, y]) => {
-    const s = speakerMarker(C.source);
-    s.position.set(x, y, zs);
-    s.scale.setScalar(0.8);
-    group.add(s);
+  // D-grid subset positions are closely spaced, so use small individual markers.
+  rig.samples.forEach(([x, y, z]) => {
+    const point = micMarker(C.source, 0.011);
+    point.position.set(x, y, z + dz);
+    group.add(point);
   });
+  const emitter = speakerMarker(C.source);
+  emitter.scale.setScalar(0.9);
+  emitter.children[0].visible = false;
+  emitter.position.set(0, 0, zs);
+  group.add(emitter);
 
-  /* 阵列中心到扫描面中心的连线：表明两者的高度差是实测的 0.753 m */
   group.add(new THREE.Line(
     new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(0, 0, dz), new THREE.Vector3(0, 0, zs),
@@ -362,8 +365,19 @@ export function mountRoom(hostId, room) {
     shell.add(buildMesh(room, cutOn ? { atY: 0 } : null));
   };
   rebuild();
-  if (room.rig) scene.add(buildRig(room.rig));
-  if (room.sources || room.receivers) scene.add(buildSourcesAndReceivers(room));
+  // Keep the measurement overlay visible through seats, panels and glass walls.
+  const markers = room.rig ? buildRig(room.rig) :
+    (room.sources || room.receivers) ? buildSourcesAndReceivers(room) : null;
+  if (markers) {
+    markers.traverse(obj => {
+      if (!obj.isMesh) return;
+      obj.renderOrder = 100;
+      obj.material.transparent = true;
+      obj.material.depthTest = false;
+      obj.material.depthWrite = false;
+    });
+    scene.add(markers);
+  }
 
   /* 只在可见时渲染；不可见时停掉，避免两个 WebGL 上下文同时占 GPU */
   let visible = true;

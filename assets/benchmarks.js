@@ -1,5 +1,5 @@
 /* 声学基准测试页：双语图表 + 5 房 3D 几何 + 左侧导航 Scroll-Spy + 每图下方图例含义说明 */
-import { mountRoom, meshAreas } from "./room3d.js?v=20";
+import { mountRoom, meshAreas } from "./room3d.js?v=21";
 
 const B = window.BENCHMARKS;
 const S = window.SCENE;
@@ -170,7 +170,12 @@ function render3DLabels(isEn) {
 }
 
 for (const key of Object.keys(B.rooms)) {
-  register3DScene("stage-"+key, "hud-"+key, "legend-"+key, key, [], []);
+  const room = S.rooms[key];
+  const ns = room.rig ? room.rig.samples.length : room.sources.length;
+  const nr = room.rig ? room.rig.mics.length : room.receivers.length;
+  register3DScene("stage-"+key, "hud-"+key, "legend-"+key, key,
+    [[C.source, "声源位置 × "+ns, "dot"], [C.receiver, "麦克风位置 × "+nr, "dot"]],
+    [[C.source, "Source positions × "+ns, "dot"], [C.receiver, "Microphone positions × "+nr, "dot"]]);
 }
 
 function renderRetest(en) {
@@ -184,7 +189,12 @@ function renderRetest(en) {
   });
   makeChart("chart-overview", {
     ...axes(keys.map(k=>k.toUpperCase()), "MAPE (%)"),
-    series:[{type:"bar", barMaxWidth:64, itemStyle:{color:"#22d3ee"},
+    yAxis:{...window.axisY("MAPE (%)"),type:"value",min:0,max:v=>Math.max(12,Math.ceil(v.max+2))},
+    series:[{type:"bar", markLine:{
+      silent:true,symbol:"none",lineStyle:{type:"dashed",width:2,color:"#fbbf24"},
+      label:{position:"insideEndTop",color:"#fbbf24",formatter:t("10% 验收线","10% acceptance threshold")},
+      data:[{yAxis:10}]
+    }, barMaxWidth:64, itemStyle:{color:"#22d3ee"},
       label:{show:true,position:"top",color:"#cbd5e1",formatter:"{c}%"},
       data:keys.map(k=>+B.rooms[k].mape.toFixed(2))}]
   });
@@ -193,25 +203,23 @@ function renderRetest(en) {
     const series = [
       [t("实测中位数","Measured median"),r.t20,"#22d3ee"],
       ["ART",r.sim,"#fbbf24"],
-      [t("ART 双倍射线","ART twice the rays"),r.double,"#a78bfa"]
     ];
     makeChart("chart-"+k+"-rt", {
       ...axes(labels,"T20 (s)"),
-      series: series.map(([name,data,color],i)=>({
-        type:"line",name,data,color,symbolSize:7,lineStyle:{type:i===2?"dashed":"solid"}
+      series: series.map(([name,data,color])=>({
+        type:"line",name,data,color,symbolSize:7
       }))
     });
     document.getElementById("thead-"+k).innerHTML = "<tr><th>T20 (s)</th>"+labels.map(b=>'<th class="num">'+b+'</th>').join("")+"</tr>";
     const rows = [...series,[t("相对偏差","Relative error"),r.error]];
     document.getElementById("tbody-"+k).innerHTML = rows.map(([name,values],i)=>
-      "<tr><td>"+name+"</td>"+values.map(v=>'<td class="num">'+(v===null?"—":i===3?fmtSigned(v,2,"%"):v.toFixed(4))+"</td>").join("")+"</tr>").join("");
+      "<tr><td>"+name+"</td>"+values.map(v=>'<td class="num">'+(v===null?"—":i===2?fmtSigned(v,2,"%"):v.toFixed(4))+"</td>").join("")+"</tr>").join("");
     document.getElementById("stats-"+k).textContent =
       "MAPE "+r.mape.toFixed(2)+"% · "+r.count+" RIR · "+r.temperature+" °C · "+r.humidity+"% RH · "+
       r.geometry.area_m2.toFixed(2)+" m² · "+t("边界边 ","Boundary edges ")+r.geometry.edges_used_once+
       t(" · 多于两面共边 "," · Edges with >2 faces ")+r.geometry.edges_used_gt2;
     document.getElementById("sampling-"+k).textContent =
       r.points+t(" 点/m²"," points/m²")+" × "+r.rays+t(" 射线/点"," rays/point")+
-      t(" · 射线加倍后的最大相对变化 "," · Largest shift with twice the rays ")+r.sensitivity.toFixed(2)+"%"+
       t(" · 基准逃逸射线 "," · Escaped rays ")+r.primaryQC.escaped+"/"+r.primaryQC.total+
       t(" · 镜面缺样回退列 "," · Specular fallback columns ")+r.primaryQC.specularFallback+"/"+r.primaryQC.paths;
   }

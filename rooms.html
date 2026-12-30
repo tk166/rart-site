@@ -143,7 +143,7 @@
       <div id="retest" class="scene-header"><h1><span data-lang="zh">五个房间的混响时间</span><span data-lang="en">Reverberation in five rooms</span></h1><span class="scene-cat">ART · T20 · 125 Hz – 4 kHz</span></div>
       <p class="lead"><span data-lang="zh">在每条实测脉冲响应上按一倍频程计算 T20，再取各频带的中位数。仿真使用房间整体 ART 能量衰减曲线。两侧均拟合 −5 至 −25 dB，逐房统计有效频带的平均绝对百分比误差（MAPE）。</span><span data-lang="en">Each octave band uses the median T20 across individual measured impulses. ART models room-wide energy decay. Both fits span −5 to −25 dB. Each bar shows the mean absolute percentage error over included bands.</span></p>
       <div class="card"><h3><span data-lang="zh">每个房间的 T20 误差</span><span data-lang="en">T20 error by room</span></h3><div id="chart-overview" class="chart chart-sm"></div></div>
-      <p><span data-lang="zh">星号标出因截断排除的频带。图中温湿度是仿真输入，BRAS 采用场景设定，SR 与 SRA 取自 D 组文件。双倍射线用于检查采样敏感性，误差始终按基准射线数计算。BRAS 使用官方拟合材料在中心频率的取值，SR 与 SRA 沿用既有标定吸声率，散射系数固定为 0.5。材料经过标定，结果不能代表盲测精度。</span><span data-lang="en">An asterisk marks bands excluded for truncation. Temperature and humidity are scenario inputs for BRAS and D-file metadata for SR and SRA. Doubling rays tests sampling sensitivity. Errors always use the baseline. BRAS uses fitted material values at band centers. SR and SRA use previously calibrated absorption and assumed scattering of 0.5. This is a calibrated comparison.</span></p>
+      <p><span data-lang="zh">星号标出因截断排除的频带。图中温湿度是仿真输入，BRAS 采用场景设定，SR 与 SRA 取自 D 组文件。BRAS 使用官方拟合材料在中心频率的取值，SR 与 SRA 沿用既有标定吸声率，散射系数固定为 0.5。材料经过标定，结果不能代表盲测精度。</span><span data-lang="en">An asterisk marks bands excluded for truncation. Temperature and humidity are scenario inputs for BRAS and D-file metadata for SR and SRA. BRAS uses fitted material values at band centers. SR and SRA use previously calibrated absorption and assumed scattering of 0.5. This is a calibrated comparison.</span></p>
       <p class="source-note"><a href="https://doi.org/10.14279/depositonce-6726.3">BRAS v3</a> · <a href="https://doi.org/10.14279/depositonce-23943">SRIRACHA</a> · <a href="data/benchmarks.json"><span data-lang="zh">数据及复测参数</span><span data-lang="en">Results and settings</span> ↓</a> · <a href="data/retest.zip"><span data-lang="zh">仿真输入与日志</span><span data-lang="en">Simulation inputs and logs</span> ↓</a> · <a href="data/scene.json"><span data-lang="zh">仿真网格</span><span data-lang="en">Simulation meshes</span> ↓</a></p>
     </section>
 
@@ -157,8 +157,16 @@
       <div class="split">
         <div><div class="stage" id="stage-cr2"><div class="hud" id="hud-cr2"></div>
           <div class="overlay-controls"><button id="stage-cr2-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
-        </div><div class="legend-box" id="legend-cr2"></div></div>
-        <div class="card"><div id="chart-cr2-rt" class="chart chart-sm"></div><p id="sampling-cr2" class="source-note"></p></div>
+        </div></div>
+        <div class="card">
+          <h4 style="margin-top:0"><span data-lang="zh">测量布置与材质</span><span data-lang="en">Measurement setup and materials</span></h4>
+          <div class="legend-box" id="legend-cr2"></div>
+          <p id="sampling-cr2" class="source-note"></p>
+        </div>
+      </div>
+      <div class="card" style="margin:16px 0">
+        <h4 style="margin-top:0"><span data-lang="zh">逐频带混响时间 T20（秒）</span><span data-lang="en">Octave-band reverberation time T20 (s)</span></h4>
+        <div id="chart-cr2-rt" class="chart chart-sm"></div>
       </div>
       <div class="table-wrap"><table><thead id="thead-cr2"></thead><tbody id="tbody-cr2"></tbody></table></div>
 
@@ -172,8 +180,16 @@
       <div class="split">
         <div><div class="stage" id="stage-cr3"><div class="hud" id="hud-cr3"></div>
           <div class="overlay-controls"><button id="stage-cr3-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
-        </div><div class="legend-box" id="legend-cr3"></div></div>
-        <div class="card"><div id="chart-cr3-rt" class="chart chart-sm"></div><p id="sampling-cr3" class="source-note"></p></div>
+        </div></div>
+        <div class="card">
+          <h4 style="margin-top:0"><span data-lang="zh">测量布置与材质</span><span data-lang="en">Measurement setup and materials</span></h4>
+          <div class="legend-box" id="legend-cr3"></div>
+          <p id="sampling-cr3" class="source-note"></p>
+        </div>
+      </div>
+      <div class="card" style="margin:16px 0">
+        <h4 style="margin-top:0"><span data-lang="zh">逐频带混响时间 T20（秒）</span><span data-lang="en">Octave-band reverberation time T20 (s)</span></h4>
+        <div id="chart-cr3-rt" class="chart chart-sm"></div>
       </div>
       <div class="table-wrap"><table><thead id="thead-cr3"></thead><tbody id="tbody-cr3"></tbody></table></div>
 
@@ -187,8 +203,16 @@
       <div class="split">
         <div><div class="stage" id="stage-cr4"><div class="hud" id="hud-cr4"></div>
           <div class="overlay-controls"><button id="stage-cr4-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
-        </div><div class="legend-box" id="legend-cr4"></div></div>
-        <div class="card"><div id="chart-cr4-rt" class="chart chart-sm"></div><p id="sampling-cr4" class="source-note"></p></div>
+        </div></div>
+        <div class="card">
+          <h4 style="margin-top:0"><span data-lang="zh">测量布置与材质</span><span data-lang="en">Measurement setup and materials</span></h4>
+          <div class="legend-box" id="legend-cr4"></div>
+          <p id="sampling-cr4" class="source-note"></p>
+        </div>
+      </div>
+      <div class="card" style="margin:16px 0">
+        <h4 style="margin-top:0"><span data-lang="zh">逐频带混响时间 T20（秒）</span><span data-lang="en">Octave-band reverberation time T20 (s)</span></h4>
+        <div id="chart-cr4-rt" class="chart chart-sm"></div>
       </div>
       <div class="table-wrap"><table><thead id="thead-cr4"></thead><tbody id="tbody-cr4"></tbody></table></div>
 
@@ -487,8 +511,16 @@
       <div class="split">
         <div><div class="stage" id="stage-sr"><div class="hud" id="hud-sr"></div>
           <div class="overlay-controls"><button id="stage-sr-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
-        </div><div class="legend-box" id="legend-sr"></div></div>
-        <div class="card"><div id="chart-sr-rt" class="chart chart-sm"></div><p id="sampling-sr" class="source-note"></p></div>
+        </div></div>
+        <div class="card">
+          <h4 style="margin-top:0"><span data-lang="zh">测量布置与材质</span><span data-lang="en">Measurement setup and materials</span></h4>
+          <div class="legend-box" id="legend-sr"></div><p class="source-note"><span data-lang="zh">阵列按实测相对坐标绘制，在房间中的位置仅作示意。放大可查看声源采样点。</span><span data-lang="en">Measured array coordinates, illustrative room placement. Zoom in for source positions.</span></p>
+          <p id="sampling-sr" class="source-note"></p>
+        </div>
+      </div>
+      <div class="card" style="margin:16px 0">
+        <h4 style="margin-top:0"><span data-lang="zh">逐频带混响时间 T20（秒）</span><span data-lang="en">Octave-band reverberation time T20 (s)</span></h4>
+        <div id="chart-sr-rt" class="chart chart-sm"></div>
       </div>
       <div class="table-wrap"><table><thead id="thead-sr"></thead><tbody id="tbody-sr"></tbody></table></div>
 
@@ -502,8 +534,16 @@
       <div class="split">
         <div><div class="stage" id="stage-sra"><div class="hud" id="hud-sra"></div>
           <div class="overlay-controls"><button id="stage-sra-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
-        </div><div class="legend-box" id="legend-sra"></div></div>
-        <div class="card"><div id="chart-sra-rt" class="chart chart-sm"></div><p id="sampling-sra" class="source-note"></p></div>
+        </div></div>
+        <div class="card">
+          <h4 style="margin-top:0"><span data-lang="zh">测量布置与材质</span><span data-lang="en">Measurement setup and materials</span></h4>
+          <div class="legend-box" id="legend-sra"></div><p class="source-note"><span data-lang="zh">阵列按实测相对坐标绘制，在房间中的位置仅作示意。放大可查看声源采样点。</span><span data-lang="en">Measured array coordinates, illustrative room placement. Zoom in for source positions.</span></p>
+          <p id="sampling-sra" class="source-note"></p>
+        </div>
+      </div>
+      <div class="card" style="margin:16px 0">
+        <h4 style="margin-top:0"><span data-lang="zh">逐频带混响时间 T20（秒）</span><span data-lang="en">Octave-band reverberation time T20 (s)</span></h4>
+        <div id="chart-sra-rt" class="chart chart-sm"></div>
       </div>
       <div class="table-wrap"><table><thead id="thead-sra"></thead><tbody id="tbody-sra"></tbody></table></div>
       <span data-lang="zh">* 125 Hz 的记录只有 0.5 秒，尾部截断影响拟合。此列仅供参考。</span><span data-lang="en">* The 0.5 s record truncates the 125 Hz decay. This column is for reference only.</span>
@@ -523,10 +563,10 @@
 </footer>
 
 <script src="data/benchmarks.js?v=4"></script>
-<script src="data/scene.js?v=46"></script>
+<script src="data/scene.js?v=47"></script>
 <script src="vendor/echarts/echarts.min.js"></script>
 <script src="vendor/katex/katex.min.js"></script>
 <script src="assets/site.js?v=9"></script>
-<script type="module" src="assets/benchmarks.js?v=8"></script>
+<script type="module" src="assets/benchmarks.js?v=9"></script>
 </body>
 </html>

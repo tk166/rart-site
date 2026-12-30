@@ -127,16 +127,16 @@
   <!-- ═══════════════ BENCHMARK SNAPSHOT TABLE ═══════════════ -->
   <section>
     <h2><span data-lang="zh">声学基准测试速览</span><span data-lang="en">Benchmark Highlights</span></h2>
-    <p><span data-lang="zh">按一倍频程比较 ART 仿真与实测 T20 中位数。材料采用既有拟合值，双倍射线用于检查采样敏感性。</span><span data-lang="en">Octave-band ART estimates compared with median measured T20 using previously fitted materials. A second run doubles the rays to test sampling sensitivity.</span></p>
+    <p><span data-lang="zh">按一倍频程比较 ART 仿真与实测 T20 中位数。材料采用既有拟合值。</span><span data-lang="en">Octave-band ART estimates compared with median measured T20 using previously fitted materials.</span></p>
     <div class="table-wrap"><table>
-      <thead><tr><th><span data-lang="zh">房间</span><span data-lang="en">Room</span></th><th>RIR</th><th>T20 MAPE</th><th><span data-lang="zh">最大采样变化</span><span data-lang="en">Max sampling shift</span></th></tr></thead>
+      <thead><tr><th><span data-lang="zh">房间</span><span data-lang="en">Room</span></th><th>RIR</th><th>T20 MAPE</th></tr></thead>
       <tbody id="retest-rows"></tbody>
     </table></div>
     <p><a href="rooms.html#retest"><span data-lang="zh">查看逐频带结果和网格</span><span data-lang="en">Band results and meshes</span></a> · <a href="rooms.html#rs1"><span data-lang="zh">历史自由场基准 RS1–RS6</span><span data-lang="en">Archived free-field results RS1–RS6</span></a></p>
     <script src="data/benchmarks.js?v=4"></script>
     <script>
       document.getElementById("retest-rows").innerHTML = Object.entries(window.BENCHMARKS.rooms)
-        .map(([k,r]) => `<tr><td><a href="rooms.html#${k}">${k.toUpperCase()}</a></td><td>${r.count}</td><td>${r.mape.toFixed(2)}%</td><td>${r.sensitivity.toFixed(2)}%</td></tr>`).join("");
+        .map(([k,r]) => `<tr><td><a href="rooms.html#${k}">${k.toUpperCase()}</a></td><td>${r.count}</td><td>${r.mape.toFixed(2)}%</td></tr>`).join("");
     </script>
   </section>
 
