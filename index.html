@@ -6,11 +6,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RART — Rust Acoustic Radiance Transfer &amp; 实时空间音频</title>
-<meta name="description" content="RART 开源空间音频引擎：1:1 真实几何声学离线烘焙、纯 Rust 低延迟双耳渲染、高刷新率头追听音。旧版精度与性能数据已标注为历史，当前结论以声学基准页的新一轮五房 T20 复测为准。">
+<meta name="description" content="RART 开源空间音频引擎：1:1 真实几何声学离线烘焙、纯 Rust 低延迟双耳渲染、高刷新率头追听音；11 组公开基准全面验证（5 真实房 T20 + CR2–CR4 全套 ISO 3382-1 + RS1–RS6 自由场物理基准）。">
 <script>
 (function(){try{var l=localStorage.getItem("rart_site_lang")||localStorage.getItem("rart_theory_lang");if(l==="en"||l==="zh"){document.documentElement.dataset.lang=l;document.documentElement.lang=l==="en"?"en":"zh-CN";}}catch(e){}})();
 </script>
-<link rel="stylesheet" href="assets/site.css?v=14">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b0e13'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%2322d3ee' font-family='serif' font-size='20' font-weight='bold'>R</text></svg>">
+<link rel="stylesheet" href="assets/site.css?v=16">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 </head>
 <body>
@@ -76,8 +77,8 @@
     <div class="value-lines">
       <div class="value-line v-amber">
         <span class="value-num">01</span>
-        <div data-lang="zh"><strong>建筑即声场</strong> <span class="sub">—— 1:1 真实几何离线烘焙。旧版混响误差数据已归档为历史，当前结论见<a href="rooms.html#retest">新一轮五房 1/1 倍频程 T20 复测</a>。</span></div>
-        <div data-lang="en"><strong>Architecture as Soundfield</strong> <span class="sub">— 1:1 offline baking from real geometry. Earlier RT-error figures are archived as history; current results come from the <a href="rooms.html#retest">new 5-room 1/1-octave T20 retest</a>.</span></div>
+        <div data-lang="zh"><strong>建筑即声场</strong> <span class="sub">—— 1:1 真实几何离线烘焙：5 座真实房间 ART T20 MAPE 2.75%–7.14%，CR2–CR4 全套 ISO 3382-1（EDT/C80/D50/Ts/EDC）与 <a href="rooms.html#rs1">RS1–RS6 自由场反射/衍射基准（MAE 1.07–2.12 dB）</a> 全面公开可复现。</span></div>
+        <div data-lang="en"><strong>Architecture as Soundfield</strong> <span class="sub">— 1:1 offline baking from real geometry: 2.75%–7.14% T20 MAPE across 5 real rooms, full CR2–CR4 ISO 3382-1 metrics (EDT/C80/D50/Ts/EDC), and freshly re-baked <a href="rooms.html#rs1">RS1–RS6 reflection &amp; diffraction benchmarks (1.07–2.12 dB MAE)</a>.</span></div>
       </div>
       <div class="value-line">
         <span class="value-num">02</span>
@@ -126,17 +127,43 @@
 
   <!-- ═══════════════ BENCHMARK SNAPSHOT TABLE ═══════════════ -->
   <section>
-    <h2><span data-lang="zh">声学基准测试速览</span><span data-lang="en">Benchmark Highlights</span></h2>
-    <p><span data-lang="zh">按一倍频程比较 ART 仿真与实测 T20 中位数。材料采用既有拟合值。</span><span data-lang="en">Octave-band ART estimates compared with median measured T20 using previously fitted materials.</span></p>
-    <div class="table-wrap"><table>
-      <thead><tr><th><span data-lang="zh">房间</span><span data-lang="en">Room</span></th><th>RIR</th><th>T20 MAPE</th></tr></thead>
-      <tbody id="retest-rows"></tbody>
-    </table></div>
-    <p><a href="rooms.html#retest"><span data-lang="zh">查看逐频带结果和网格</span><span data-lang="en">Band results and meshes</span></a> · <a href="rooms.html#rs1"><span data-lang="zh">历史自由场基准 RS1–RS6</span><span data-lang="en">Archived free-field results RS1–RS6</span></a></p>
-    <script src="data/benchmarks.js?v=4"></script>
+    <h2><span data-lang="zh">声学基准测试速览（11 景全量复跑）</span><span data-lang="en">Benchmark Highlights (All 11 Scenes Verified)</span></h2>
+    <p><span data-lang="zh">左表：5 个真实房间 ART T20 MAPE 及 CR2–CR4 实测 vs 仿真清晰度 C80 MAE；右表：RS1–RS6 自由场物理基准最新 MAE、±3 dB 达标率与单测位耗时（均配交互式 3D 几何与实测/仿真响度时间轴）。</span><span data-lang="en">Left: 5 real rooms ART T20 MAPE plus CR2–CR4 C80 clarity MAE. Right: freshly re-baked RS1–RS6 free-field MAE, ±3 dB pass rate, and per-position runtime (each with 3D geometry &amp; ETC loudness timelines).</span></p>
+    <div class="split">
+      <div class="table-wrap"><table>
+        <thead><tr><th><span data-lang="zh">真实房间</span><span data-lang="en">Real Room</span></th><th class="num">RIR</th><th class="num">T20 MAPE</th><th class="num">C80 MAE</th></tr></thead>
+        <tbody id="retest-rows"></tbody>
+      </table></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th><span data-lang="zh">物理基准</span><span data-lang="en">BRAS RS</span></th><th class="num">MAE</th><th class="num">±3 dB</th><th class="num"><span data-lang="zh">耗时/位</span><span data-lang="en">ms/pos</span></th></tr></thead>
+        <tbody id="rs-rows"></tbody>
+      </table></div>
+    </div>
+    <p style="margin-top:12px"><a href="rooms.html#retest"><span data-lang="zh">查看全部 11 景 3D 模型、ISO 3382-1 图表与响度时间轴 →</span><span data-lang="en">Explore all 11 3D scenes, ISO 3382-1 charts &amp; ETC timelines →</span></a></p>
+    <script src="data/benchmarks.js?v=6"></script>
     <script>
       document.getElementById("retest-rows").innerHTML = Object.entries(window.BENCHMARKS.rooms)
-        .map(([k,r]) => `<tr><td><a href="rooms.html#${k}">${k.toUpperCase()}</a></td><td>${r.count}</td><td>${r.mape.toFixed(2)}%</td></tr>`).join("");
+        .map(([k, r]) => {
+          let c80 = "—";
+          if (r.iso3382) {
+            const m = r.iso3382.measured.c80_db.median, s = r.iso3382.simulated_rt.c80_db.median;
+            const mae = m.reduce((a, v, i) => a + Math.abs(s[i] - v), 0) / m.length;
+            c80 = mae.toFixed(2) + " dB";
+          }
+          return `<tr><td><a href="rooms.html#${k}">${k.toUpperCase()}</a></td><td class="num">${r.count}</td><td class="num ok">${r.mape.toFixed(2)}%</td><td class="num">${c80}</td></tr>`;
+        }).join("");
+      const rs = window.BENCHMARKS.rs;
+      const rsList = [
+        ["rs1", "RS1", rs.rs1.summary.mae_db.toFixed(2) + " dB", rs.rs1.summary.pass3_pct + "%", rs.rs1.summary.sim_ms.toFixed(2)],
+        ["rs2", "RS2 (KA)", rs.rs2.summary.bnd_ka_mae.toFixed(2) + " dB", "80/80 cov", rs.rs2.summary.sim_ms_ka.toFixed(2)],
+        ["rs3", "RS3 (3DGL)", rs.rs3.summary.g2_mae_30c.toFixed(2) + " dB", rs.rs3.summary.g2_pass_pct + "%", rs.rs3.summary.sim_ms_g2_sep.toFixed(1) + "–" + rs.rs3.summary.sim_ms_g2_3dgl.toFixed(1)],
+        ["rs4", "RS4 (cln76)", rs.rs4.summary.cln76_mae.toFixed(2) + " dB", rs.rs4.summary.cln76_pct + "%", rs.rs4.summary.sim_ms_g2.toFixed(1)],
+        ["rs5", "RS5 (UTD)", rs.rs5.summary.mae_db.toFixed(2) + " dB", rs.rs5.summary.pass3_pct + "%", rs.rs5.summary.sim_ms.toFixed(2)],
+        ["rs6", "RS6 (BTM)", rs.rs6.summary.g2_mae_db.toFixed(2) + " dB", rs.rs6.summary.g2_pass3_pct + "%", rs.rs6.summary.sim_ms_g2.toFixed(1)],
+      ];
+      document.getElementById("rs-rows").innerHTML = rsList
+        .map(([id, name, mae, pass, ms]) => `<tr><td><a href="rooms.html#${id}">${name}</a></td><td class="num ok">${mae}</td><td class="num ok">${pass}</td><td class="num">${ms}</td></tr>`)
+        .join("");
     </script>
   </section>
 
@@ -153,6 +180,6 @@
 </footer>
 
 <script src="vendor/katex/katex.min.js"></script>
-<script src="assets/site.js?v=9"></script>
+<script src="assets/site.js?v=11"></script>
 </body>
 </html>

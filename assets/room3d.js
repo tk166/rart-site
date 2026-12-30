@@ -23,7 +23,7 @@ function areaOf(V, f) {
 /* 材质外观。
  * 墙类必须半透明（否则看不到室内），但**透明度要够低才分得出颜色**：
  * 混凝土与抹灰是两种材质，若都做成 0.16 就看不出区别了。 */
-const WALL_OPACITY = { concrete: 0.26, plaster: 0.34, structuredPlaster: 0.18, ceiling: 0.16 };
+const WALL_OPACITY = { concrete: 0.26, plaster: 0.34, structuredPlaster: 0.18, ceiling: 0.16, rsPlane: 0.42, rsFloor: 0.38 };
 
 function materialFor(mat, opts) {
   const color = new THREE.Color(C[mat] || "#999999");
@@ -147,13 +147,16 @@ function buildMesh(room, cut) {
       mesh.userData.mat = mat;
       group.add(mesh);
 
-      /* 非 glassbox 时，半透明的墙要加边线，否则看不清房间轮廓 */
-      const wallLike = ["concrete", "plaster", "ceiling"].includes(mat);
+      /* 非 glassbox 时，半透明的墙与自由场测试板/障板加边线，轮廓一目了然 */
+      const wallLike = ["concrete", "plaster", "ceiling", "rsPlane", "rsFloor", "rsPlate", "rsArray", "rsBarrier", "rsBox"].includes(mat);
       if (!glass && !cut && wallLike) {
+        const isRsSolid = ["rsPlate", "rsArray", "rsBarrier", "rsBox"].includes(mat);
         group.add(new THREE.LineSegments(
-          new THREE.EdgesGeometry(g, 25),
+          new THREE.EdgesGeometry(g, 20),
           new THREE.LineBasicMaterial({
-            color: col.clone().multiplyScalar(0.85), transparent: true, opacity: 0.5,
+            color: isRsSolid ? 0xf8fafc : col.clone().multiplyScalar(0.9),
+            transparent: true,
+            opacity: isRsSolid ? 0.65 : 0.5,
           })
         ));
       }
@@ -277,11 +280,23 @@ function buildRig(rig) {
 function buildSourcesAndReceivers(room) {
   const group = new THREE.Group();
   const sc = room.markerScale || 1;        // 大房间要放大标记，否则看不见
-  (room.sources || []).forEach(([x, y, z]) => {
+  (room.sources || []).forEach(([x, y, z], idx) => {
     const s = speakerMarker(C.source);
     s.position.set(x, y, z);
     s.scale.setScalar(sc);
     group.add(s);
+    if (room.aims && room.aims[idx]) {
+      const a = room.aims[idx];
+      const len = 0.55 * sc;
+      const aimLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(x, y, z),
+          new THREE.Vector3(x + a[0] * len, y + a[1] * len, z + a[2] * len),
+        ]),
+        new THREE.LineBasicMaterial({ color: C.source, transparent: true, opacity: 0.9 })
+      );
+      group.add(aimLine);
+    }
   });
   (room.receivers || []).forEach(([x, y, z]) => {
     const m = micMarker(C.receiver, 0.055 * sc);
@@ -296,6 +311,18 @@ function buildSourcesAndReceivers(room) {
     );
     ring.position.set(x, y, z);
     group.add(ring);
+  });
+  (room.rays || []).forEach((ray) => {
+    if (!ray.pts || ray.pts.length < 2) return;
+    const pts = ray.pts.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+    const geom = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = ray.dashed
+      ? new THREE.LineDashedMaterial({ color: ray.color || "#fbbf24", dashSize: 0.18, gapSize: 0.1, transparent: true, opacity: 0.85 })
+      : new THREE.LineBasicMaterial({ color: ray.color || "#fbbf24", transparent: true, opacity: 0.9 });
+    const line = new THREE.Line(geom, mat);
+    if (ray.dashed) line.computeLineDistances();
+    line.renderOrder = 90;
+    group.add(line);
   });
   return group;
 }

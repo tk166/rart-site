@@ -85,6 +85,13 @@
     structuredPlaster: "#c7a97e",
     stagePanels: "#e6dfd3",
     windows: "#4fc3e8",
+    /* RS1–RS6 自由场物理基准 */
+    rsPlane: "#64748b",
+    rsFloor: "#64748b",
+    rsPlate: "#d8c9a8",
+    rsArray: "#e0a94a",
+    rsBarrier: "#c084fc",
+    rsBox: "#b08454",
     /* 声源与测点 */
     source: "#ef4444",
     receiver: "#22d3ee",
@@ -109,6 +116,12 @@
     woodPanels: "木饰面",
     parquet: "舞台木地板",
     windows: "窗",
+    rsPlane: "反射平面（刚性/吸声/扩散）",
+    rsFloor: "硬质地面（MDF / 刚性）",
+    rsPlate: "有限反射方板（MDF）",
+    rsArray: "9 块悬吊反射板阵列",
+    rsBarrier: "薄隔板（无限楔衍射体）",
+    rsBox: "有限厚体箱（0.72 m MDF）",
   };
 
   window.MAT_LABEL_EN = {
@@ -127,6 +140,12 @@
     woodPanels: "Wood Panels",
     parquet: "Stage Parquet",
     windows: "Windows",
+    rsPlane: "Reflecting Plane (Rigid / Absorber / Diffuser)",
+    rsFloor: "Rigid Floor Plane",
+    rsPlate: "Finite Square Plate (MDF)",
+    rsArray: "9-Plate Reflector Array",
+    rsBarrier: "Thin Barrier (Wedge Diffractor)",
+    rsBox: "Thick Solid Box (0.72 m MDF)",
   };
 
   /* ── 统计：仿真相对实测 ── */

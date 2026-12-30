@@ -1,5 +1,5 @@
-/* 声学基准测试页：双语图表 + 5 房 3D 几何 + 左侧导航 Scroll-Spy + 每图下方图例含义说明 */
-import { mountRoom, meshAreas } from "./room3d.js?v=21";
+/* 声学基准测试页：双语图表 + 11 景 3D 几何（5 房 + RS1–RS6）+ CR2–CR4 ISO 3382-1 多指标 + RS1–RS6 响度时间轴 ETC */
+import { mountRoom, meshAreas } from "./room3d.js?v=23";
 
 const B = window.BENCHMARKS;
 const S = window.SCENE;
@@ -8,6 +8,10 @@ const C = window.COLORS;
 const chartMap = new Map();
 const charts = [];
 const mounted3D = [];
+
+/* Track active interactive tab per widget so language toggles preserve user selection */
+const activeIsoTab = { cr2: "c80_db", cr3: "c80_db", cr4: "c80_db" };
+const activeEtcTab = { rs1: 0, rs2: 0, rs3: 0, rs4: 0, rs5: 0, rs6: 0 };
 
 /* ─────────────────── 通用工具 ─────────────────── */
 function currentLang() {
@@ -24,7 +28,7 @@ function makeChart(elId, option) {
     chartMap.set(elId, ch);
     charts.push(ch);
   }
-  ch.setOption(option, true);
+  ch.setOption(Object.assign({ animationDuration: 320 }, option), true);
   return ch;
 }
 
@@ -60,10 +64,6 @@ function hudHTML(lines) {
   return lines
     .map(([k, v]) => `<div class="hud-row"><span class="faint">${k}</span><span class="mono">${v}</span></div>`)
     .join("");
-}
-
-function relErrPct(sim, meas) {
-  return ((sim - meas) / meas) * 100;
 }
 
 function fmtSigned(v, digits = 1, unit = "") {
@@ -117,16 +117,16 @@ function matName(mat, isEn) {
   });
 })();
 
-/* ─────────────────── 2. 挂载 3D 房间模型（WebGL 画布仅初始化一次） ─────────────────── */
+/* ─────────────────── 2. 挂载 11 景 3D 模型（5 真实房 + RS1–RS6） ─────────────────── */
 function register3DScene(stageId, hudId, legendId, sceneKey, extraLegendZh, extraLegendEn) {
   const room = S.rooms[sceneKey];
   if (!room) return;
   try {
     mountRoom(stageId, room);
   } catch (error) {
-    // The plots and numerical tables remain available without WebGL.
     console.warn("Room preview unavailable", stageId, error);
-    document.getElementById(stageId).innerHTML = '<p class="source-note">3D · WebGL unavailable</p>';
+    const el = document.getElementById(stageId);
+    if (el) el.innerHTML = '<p class="source-note">3D · WebGL unavailable</p>';
   }
   const a = meshAreas(room);
   const total = Object.values(a).reduce((s, v) => s + v, 0);
@@ -160,8 +160,8 @@ function render3DLabels(isEn) {
         sortedMats.map(([m, area]) => [
           m,
           isEn
-            ? `${matName(m, true)} — ${area.toFixed(1)} m² (${((area / total) * 100).toFixed(0)}%)`
-            : `${matName(m, false)}　${area.toFixed(1)} m²（${((area / total) * 100).toFixed(0)}%）`,
+            ? `${matName(m, true)} — ${area.toFixed(1)} m² (${((area / Math.max(total, 1e-6)) * 100).toFixed(0)}%)`
+            : `${matName(m, false)}　${area.toFixed(1)} m²（${((area / Math.max(total, 1e-6)) * 100).toFixed(0)}%）`,
         ]),
         isEn ? extraLegendEn : extraLegendZh
       );
@@ -171,60 +171,314 @@ function render3DLabels(isEn) {
 
 for (const key of Object.keys(B.rooms)) {
   const room = S.rooms[key];
+  if (!room) continue;
   const ns = room.rig ? room.rig.samples.length : room.sources.length;
   const nr = room.rig ? room.rig.mics.length : room.receivers.length;
-  register3DScene("stage-"+key, "hud-"+key, "legend-"+key, key,
-    [[C.source, "声源位置 × "+ns, "dot"], [C.receiver, "麦克风位置 × "+nr, "dot"]],
-    [[C.source, "Source positions × "+ns, "dot"], [C.receiver, "Microphone positions × "+nr, "dot"]]);
+  register3DScene("stage-" + key, "hud-" + key, "legend-" + key, key,
+    [[C.source, "声源位置 × " + ns, "dot"], [C.receiver, "麦克风位置 × " + nr, "dot"]],
+    [[C.source, "Source positions × " + ns, "dot"], [C.receiver, "Microphone positions × " + nr, "dot"]]);
 }
 
+const RS_RAY_LEGEND = {
+  rs1: [[["#22d3ee", "直达声路径", ""], ["#fbbf24", "一阶镜面反射路径", ""]],
+        [["#22d3ee", "Direct path", ""], ["#fbbf24", "1st-order specular path", ""]]],
+  rs2: [[["#fbbf24", "镜面反射路径", ""], ["#a78bfa", "板边衍射路径（阴影区）", ""]],
+        [["#fbbf24", "Specular reflection path", ""], ["#a78bfa", "Edge diffraction path (shadow)", ""]]],
+  rs3: [[["#22d3ee", "0 阶直达", ""], ["#fbbf24", "1 阶反射", ""], ["#4ade80", "2–4 阶平行板往复路径", ""]],
+        [["#22d3ee", "Order 0 direct", ""], ["#fbbf24", "Order 1 bounce", ""], ["#4ade80", "Orders 2–4 parallel bounce", ""]]],
+  rs4: [[["#22d3ee", "直达声路径", ""], ["#fbbf24", "9 块阵列反射路径", ""]],
+        [["#22d3ee", "Direct path", ""], ["#fbbf24", "9-plate canopy reflection", ""]]],
+  rs5: [[["#fbbf24", "板顶棱一阶绕射", ""], ["#a78bfa", "地面反射 + 顶棱绕射链", ""]],
+        [["#fbbf24", "Top-edge 1st-order diffraction", ""], ["#a78bfa", "Floor-bounce + edge diffraction", ""]]],
+  rs6: [[["#fbbf24", "双顶棱二阶 BTM 绕射", ""], ["#a78bfa", "地面反射 + 双顶棱二阶链", ""]],
+        [["#fbbf24", "2nd-order BTM double diffraction", ""], ["#a78bfa", "Ground-bounce + double diffraction", ""]]],
+};
+
+for (const rk of ["rs1", "rs2", "rs3", "rs4", "rs5", "rs6"]) {
+  const room = S.rooms[rk];
+  if (!room) continue;
+  const ns = (room.sources || []).length;
+  const nr = (room.receivers || []).length;
+  const [rayZh, rayEn] = RS_RAY_LEGEND[rk];
+  register3DScene("stage-" + rk, "hud-" + rk, "legend-" + rk, rk,
+    [[C.source, "声源（8020C）× " + ns, "dot"], [C.receiver, "接收点 × " + nr, "dot"], ...rayZh],
+    [[C.source, "Source (8020C) × " + ns, "dot"], [C.receiver, "Receivers × " + nr, "dot"], ...rayEn]);
+}
+
+/* ─────────────────── 3. 五房 ART T20 + CR2–CR4 ISO 3382-1 多指标/EDC ─────────────────── */
 function renderRetest(en) {
   const keys = Object.keys(B.rooms);
-  const t = (zh, english) => en ? english : zh;
-  const axes = (x,y) => ({
+  const t = (zh, english) => (en ? english : zh);
+  const axes = (x, y) => ({
     ...window.chartTheme,
-    tooltip: {...window.chartTheme.tooltip, trigger:"axis"},
-    xAxis: {...window.axisX(""), type:"category", data:x},
-    yAxis: {...window.axisY(y), type:"value"}
+    tooltip: { ...window.chartTheme.tooltip, trigger: "axis" },
+    xAxis: { ...window.axisX(""), type: "category", data: x },
+    yAxis: { ...window.axisY(y), type: "value" },
   });
   makeChart("chart-overview", {
-    ...axes(keys.map(k=>k.toUpperCase()), "MAPE (%)"),
-    yAxis:{...window.axisY("MAPE (%)"),type:"value",min:0,max:v=>Math.max(12,Math.ceil(v.max+2))},
-    series:[{type:"bar", markLine:{
-      silent:true,symbol:"none",lineStyle:{type:"dashed",width:2,color:"#fbbf24"},
-      label:{position:"insideEndTop",color:"#fbbf24",formatter:t("10% 验收线","10% acceptance threshold")},
-      data:[{yAxis:10}]
-    }, barMaxWidth:64, itemStyle:{color:"#22d3ee"},
-      label:{show:true,position:"top",color:"#cbd5e1",formatter:"{c}%"},
-      data:keys.map(k=>+B.rooms[k].mape.toFixed(2))}]
+    ...axes(keys.map(k => k.toUpperCase()), "MAPE (%)"),
+    yAxis: { ...window.axisY("MAPE (%)"), type: "value", min: 0, max: v => Math.max(12, Math.ceil(v.max + 2)) },
+    series: [{
+      type: "bar",
+      markLine: {
+        silent: true, symbol: "none", lineStyle: { type: "dashed", width: 2, color: "#fbbf24" },
+        label: { position: "insideEndTop", color: "#fbbf24", formatter: t("10% 验收线", "10% acceptance threshold") },
+        data: [{ yAxis: 10 }],
+      },
+      barMaxWidth: 64, itemStyle: { color: "#22d3ee" },
+      label: { show: true, position: "top", color: "#cbd5e1", formatter: "{c}%" },
+      data: keys.map(k => +B.rooms[k].mape.toFixed(2)),
+    }],
   });
-  for (const [k,r] of Object.entries(B.rooms)) {
-    const labels = B.bandLabels.map((s,i)=>r.error[i]===null ? s+" *" : s);
+  for (const [k, r] of Object.entries(B.rooms)) {
+    const labels = B.bandLabels.map((s, i) => (r.error[i] === null ? s + " *" : s));
     const series = [
-      [t("实测中位数","Measured median"),r.t20,"#22d3ee"],
-      ["ART",r.sim,"#fbbf24"],
+      [t("实测中位数", "Measured median"), r.t20, "#22d3ee"],
+      ["ART", r.sim, "#fbbf24"],
     ];
-    makeChart("chart-"+k+"-rt", {
-      ...axes(labels,"T20 (s)"),
-      series: series.map(([name,data,color])=>({
-        type:"line",name,data,color,symbolSize:7
-      }))
+    makeChart("chart-" + k + "-rt", {
+      ...axes(labels, "T20 (s)"),
+      series: series.map(([name, data, color]) => ({ type: "line", name, data, color, symbolSize: 7 })),
     });
-    document.getElementById("thead-"+k).innerHTML = "<tr><th>T20 (s)</th>"+labels.map(b=>'<th class="num">'+b+'</th>').join("")+"</tr>";
-    const rows = [...series,[t("相对偏差","Relative error"),r.error]];
-    document.getElementById("tbody-"+k).innerHTML = rows.map(([name,values],i)=>
-      "<tr><td>"+name+"</td>"+values.map(v=>'<td class="num">'+(v===null?"—":i===2?fmtSigned(v,2,"%"):v.toFixed(4))+"</td>").join("")+"</tr>").join("");
-    document.getElementById("stats-"+k).textContent =
-      "MAPE "+r.mape.toFixed(2)+"% · "+r.count+" RIR · "+r.temperature+" °C · "+r.humidity+"% RH · "+
-      r.geometry.area_m2.toFixed(2)+" m² · "+t("边界边 ","Boundary edges ")+r.geometry.edges_used_once+
-      t(" · 多于两面共边 "," · Edges with >2 faces ")+r.geometry.edges_used_gt2;
-    document.getElementById("sampling-"+k).textContent =
-      r.points+t(" 点/m²"," points/m²")+" × "+r.rays+t(" 射线/点"," rays/point")+
-      t(" · 基准逃逸射线 "," · Escaped rays ")+r.primaryQC.escaped+"/"+r.primaryQC.total+
-      t(" · 镜面缺样回退列 "," · Specular fallback columns ")+r.primaryQC.specularFallback+"/"+r.primaryQC.paths;
+    document.getElementById("thead-" + k).innerHTML = "<tr><th>T20 (s)</th>" + labels.map(b => '<th class="num">' + b + "</th>").join("") + "</tr>";
+    const rows = [...series, [t("相对偏差", "Relative error"), r.error]];
+    document.getElementById("tbody-" + k).innerHTML = rows.map(([name, values], i) =>
+      "<tr><td>" + name + "</td>" + values.map(v => '<td class="num">' + (v === null ? "—" : i === 2 ? fmtSigned(v, 2, "%") : v.toFixed(4)) + "</td>").join("") + "</tr>"
+    ).join("");
+    document.getElementById("stats-" + k).textContent =
+      "MAPE " + r.mape.toFixed(2) + "% · " + r.count + " RIR · " + r.temperature + " °C · " + r.humidity + "% RH · " +
+      r.geometry.area_m2.toFixed(2) + " m² · " + t("边界边 ", "Boundary edges ") + r.geometry.edges_used_once +
+      t(" · 多于两面共边 ", " · Edges with >2 faces ") + r.geometry.edges_used_gt2;
+    document.getElementById("sampling-" + k).textContent =
+      r.points + t(" 点/m²", " points/m²") + " × " + r.rays + t(" 射线/点", " rays/point") +
+      t(" · 基准逃逸射线 ", " · Escaped rays ") + r.primaryQC.escaped + "/" + r.primaryQC.total +
+      t(" · 镜面缺样回退列 ", " · Specular fallback columns ") + r.primaryQC.specularFallback + "/" + r.primaryQC.paths;
   }
 }
 
+const ISO_TABS = [
+  { id: "c80_db",   zh: "C80 清晰度",    en: "C80 Clarity",    unit: "dB", jnd: 1.0,  jndZh: "ISO 3382-1 JND = 1.0 dB", jndEn: "ISO 3382-1 JND = 1.0 dB" },
+  { id: "d50_pct",  zh: "D50 明晰度",    en: "D50 Definition", unit: "%",  jnd: 5.0,  jndZh: "ISO 3382-1 JND = 5%",     jndEn: "ISO 3382-1 JND = 5%" },
+  { id: "edt_s",    zh: "EDT 早期衰变",  en: "EDT Decay",      unit: "s",  jnd: null, jndZh: "ISO 3382-1 JND = 5%",     jndEn: "ISO 3382-1 JND = 5%" },
+  { id: "ts_ms",    zh: "Ts 重心时间",   en: "Ts Center Time", unit: "ms", jnd: 10.0, jndZh: "ISO 3382-1 JND = 10 ms",  jndEn: "ISO 3382-1 JND = 10 ms" },
+  { id: "t30_s",    zh: "T30 混响",      en: "T30 RT",         unit: "s",  jnd: null, jndZh: "−5 至 −35 dB 外推",       jndEn: "−5 to −35 dB regression" },
+  { id: "edc_1000", zh: "EDC 1 kHz",     en: "EDC 1 kHz",      unit: "dB", isEdc: true, band: "1000" },
+  { id: "edc_500",  zh: "EDC 500 Hz",    en: "EDC 500 Hz",     unit: "dB", isEdc: true, band: "500" },
+];
+
+function renderCrIso(roomKey, isEn) {
+  const iso = B.rooms[roomKey] && B.rooms[roomKey].iso3382;
+  if (!iso) return;
+  const tabHost = document.getElementById(`tabs-${roomKey}-iso`);
+  const kpiHost = document.getElementById(`kpi-${roomKey}-iso`);
+  const curId = activeIsoTab[roomKey] || "c80_db";
+
+  if (tabHost) {
+    tabHost.innerHTML = ISO_TABS.map(tb =>
+      `<button type="button" class="chart-tab${tb.id === curId ? " active" : ""}" data-tab="${tb.id}">${isEn ? tb.en : tb.zh}</button>`
+    ).join("");
+    tabHost.querySelectorAll(".chart-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeIsoTab[roomKey] = btn.dataset.tab;
+        renderCrIso(roomKey, currentLang() === "en");
+      });
+    });
+  }
+
+  // Summary strip showing mean absolute error for C80 / D50 / Ts / EDT across 6 bands
+  if (kpiHost) {
+    const maeOf = (k) => {
+      const m = iso.measured[k].median;
+      const s = iso.simulated_rt[k].median;
+      const diffs = m.map((v, i) => (v !== null && s[i] !== null ? Math.abs(s[i] - v) : null)).filter(v => v !== null);
+      return diffs.reduce((a, b) => a + b, 0) / Math.max(diffs.length, 1);
+    };
+    kpiHost.innerHTML = [
+      `<span>C80 MAE: <strong>${maeOf("c80_db").toFixed(2)} dB</strong> (JND 1 dB)</span>`,
+      `<span>D50 MAE: <strong>${maeOf("d50_pct").toFixed(1)}%</strong> (JND 5%)</span>`,
+      `<span>Ts MAE: <strong>${maeOf("ts_ms").toFixed(1)} ms</strong> (JND 10 ms)</span>`,
+      `<span>EDT MAE: <strong>${maeOf("edt_s").toFixed(2)} s</strong></span>`,
+    ].join("");
+  }
+
+  const tab = ISO_TABS.find(x => x.id === curId) || ISO_TABS[0];
+  const chartId = `chart-${roomKey}-iso`;
+
+  if (tab.isEdc) {
+    const times = iso.edc_times_s;
+    const mEdc = iso.edc_measured_db[tab.band];
+    const sEdc = iso.edc_simulated_rt_db[tab.band];
+    const mName = isEn ? `Measured EDC Median (${tab.band} Hz)` : `实测 Schroeder EDC 中位数 (${tab.band} Hz)`;
+    const sName = isEn ? `Simulated RT EDC (${tab.band} Hz)` : `射线直方图仿真 EDC (${tab.band} Hz)`;
+    makeChart(chartId, {
+      ...window.chartTheme,
+      grid: { left: 56, right: 20, top: 44, bottom: 44 },
+      tooltip: {
+        ...window.chartTheme.tooltip,
+        trigger: "axis",
+        valueFormatter: v => (v === null || v === undefined ? "—" : `${Number(v).toFixed(1)} dB`),
+      },
+      legend: { ...window.chartTheme.legend, data: [mName, sName] },
+      xAxis: { ...window.axisX(isEn ? "Time after Direct Arrival (s)" : "相对直达声时间 (s)"), type: "category", data: times.map(x => x.toFixed(2)) },
+      yAxis: { ...window.axisY(isEn ? "Energy Decay (dB)" : "能量衰减 (dB)"), type: "value", min: -55, max: 2 },
+      series: [
+        { name: mName, type: "line", data: mEdc, showSymbol: false, lineStyle: { width: 2.4, color: "#22d3ee" }, itemStyle: { color: "#22d3ee" },
+          areaStyle: { color: "rgba(34,211,238,0.08)" } },
+        { name: sName, type: "line", data: sEdc, showSymbol: false, lineStyle: { width: 2.2, color: "#fbbf24", type: "dashed" }, itemStyle: { color: "#fbbf24" } },
+      ],
+    });
+    renderLegendExplain(chartId, isEn
+      ? [
+          ["#22d3ee", "solid", mName, `Median Schroeder backward-integrated energy decay curve over all 10 measured dodecahedron RIRs in ${roomKey.toUpperCase()}.`],
+          ["#fbbf24", "dashed", sName, "Median Schroeder EDC computed from 1 ms energy histograms (rart-eval sim-rt, 50k rays, random-incidence α, ISO air)."],
+        ]
+      : [
+          ["#22d3ee", "solid", mName, `${roomKey.toUpperCase()} 全部 10 条实测脉冲响应的 Schroeder 逆向积分能量衰减中位曲线。`],
+          ["#fbbf24", "dashed", sName, "由 rart-eval sim-rt（50,000 射线、随机入射吸声、ISO 空气吸收）1 ms 能量直方图积分得到的仿真衰减曲线。"],
+        ],
+      isEn
+    );
+    return;
+  }
+
+  const mObj = iso.measured[tab.id];
+  const sObj = iso.simulated_rt[tab.id];
+  const mName = isEn ? "Measured Median (10 RIRs)" : "实测中位数（10 测位）";
+  const sName = isEn ? "Simulated RT Median (10 pos)" : "射线直方图仿真中位数（10 测位）";
+  const iqrName = isEn ? "Measured IQR (P25–P75)" : "实测空间分布（P25–P75）";
+  const baseP25 = mObj.p25;
+  const spanIqr = mObj.p75.map((v, i) => (v !== null && baseP25[i] !== null ? +(v - baseP25[i]).toFixed(3) : null));
+
+  makeChart(chartId, {
+    ...window.chartTheme,
+    grid: { left: 58, right: 20, top: 46, bottom: 40 },
+    tooltip: {
+      ...window.chartTheme.tooltip,
+      trigger: "axis",
+      formatter: (params) => {
+        const idx = params[0].dataIndex;
+        const head = `<strong>${B.bandLabels[idx]}</strong>`;
+        const mVal = mObj.median[idx];
+        const sVal = sObj.median[idx];
+        const diff = (mVal !== null && sVal !== null) ? sVal - mVal : null;
+        return [
+          head,
+          `${isEn ? "Measured" : "实测"}: <strong>${mVal} ${tab.unit}</strong> (IQR ${mObj.p25[idx]}–${mObj.p75[idx]})`,
+          `${isEn ? "Simulated" : "仿真"}: <strong>${sVal} ${tab.unit}</strong> (IQR ${sObj.p25[idx]}–${sObj.p75[idx]})`,
+          `Δ (Sim−Meas): <strong>${fmtSigned(diff, tab.unit === "ms" ? 1 : 2, " " + tab.unit)}</strong>`,
+        ].join("<br>");
+      },
+    },
+    legend: { ...window.chartTheme.legend, data: [mName, sName, iqrName] },
+    xAxis: { ...window.axisX(""), type: "category", data: B.bandLabels },
+    yAxis: { ...window.axisY(`${isEn ? tab.en : tab.zh} (${tab.unit})`), type: "value", scale: true },
+    series: [
+      { name: "_iqr_base", type: "line", stack: "iqr", data: baseP25, symbol: "none", lineStyle: { opacity: 0 }, silent: true, tooltip: { show: false } },
+      { name: iqrName, type: "line", stack: "iqr", data: spanIqr, symbol: "none", lineStyle: { opacity: 0 }, areaStyle: { color: "rgba(34,211,238,0.16)" }, itemStyle: { color: "rgba(34,211,238,0.45)" } },
+      { name: mName, type: "line", data: mObj.median, symbolSize: 8, lineStyle: { width: 2.5, color: "#22d3ee" }, itemStyle: { color: "#22d3ee" } },
+      { name: sName, type: "line", data: sObj.median, symbolSize: 8, lineStyle: { width: 2.4, color: "#fbbf24" }, itemStyle: { color: "#fbbf24" } },
+    ],
+  });
+  renderLegendExplain(chartId, isEn
+    ? [
+        ["#22d3ee", "solid", mName, `Median across all 10 measured source–receiver pairs in ${roomKey.toUpperCase()} (shaded band = P25–P75 spatial interquartile range).`],
+        ["#fbbf24", "solid", sName, `Per-position ray-tracing echogram median (50k rays, random-incidence α, ISO 9613-1 air). Reference: ${tab.jndEn}.`],
+      ]
+    : [
+        ["#22d3ee", "solid", mName, `${roomKey.toUpperCase()} 全部 10 对实测源-接收点的逐频带中位数（浅青色阴影为 P25–P75 空间四分位区间）。`],
+        ["#fbbf24", "solid", sName, `同 10 组坐标的射线直方图仿真中位数（50k 射线、随机入射 α、ISO 空气吸收）。感知参考：${tab.jndZh}。`],
+      ],
+    isEn
+  );
+}
+
+/* ─────────────────── 4. RS1–RS6 响度时间轴（ETC: dB vs ms） ─────────────────── */
+function renderRsEtc(rsKey, isEn) {
+  const rs = B.rs[rsKey];
+  if (!rs || !rs.etc || !rs.etc.length) return;
+  const tabHost = document.getElementById(`tabs-${rsKey}-etc`);
+  const curIdx = Math.min(activeEtcTab[rsKey] || 0, rs.etc.length - 1);
+  if (tabHost) {
+    tabHost.innerHTML = rs.etc.map((c, idx) =>
+      `<button type="button" class="chart-tab${idx === curIdx ? " active" : ""}" data-idx="${idx}">${isEn ? c.labelEn : c.labelZh}</button>`
+    ).join("");
+    tabHost.querySelectorAll(".chart-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeEtcTab[rsKey] = Number(btn.dataset.idx);
+        renderRsEtc(rsKey, currentLang() === "en");
+      });
+    });
+  }
+
+  const c = rs.etc[curIdx];
+  const chartId = `chart-${rsKey}-etc`;
+  const mName = isEn ? "Measured ETC (SOFA)" : "实测响度包络（BRAS SOFA）";
+  const sName = isEn
+    ? (rsKey === "rs6" ? "RART Sim · 2nd-Order BTM (G2)" : rsKey === "rs3" ? "RART Sim · Multi-KA 3DGL (G2)" : "RART Simulated ETC")
+    : (rsKey === "rs6" ? "RART 仿真 · 二阶 BTM（G2）" : rsKey === "rs3" ? "RART 仿真 · 多阶 KA 3DGL（G2）" : "RART 仿真响度包络");
+  const g1Name = isEn
+    ? (rsKey === "rs6" ? "Without Double-Diff (G1)" : "RART Economic SEP (G1)")
+    : (rsKey === "rs6" ? "关闭二阶衍射（G1 对照）" : "RART 经济型 SEP（G1）");
+
+  const markLines = (c.markers || []).map(mk => ({
+    xAxis: String(c.t_ms.reduce((best, v) => (Math.abs(v - mk.t_ms) < Math.abs(best - mk.t_ms) ? v : best), c.t_ms[0])),
+    label: { formatter: isEn ? mk.labelEn : mk.labelZh, color: "#94a3b8", fontSize: 10, position: "insideEndTop" },
+  }));
+
+  const series = [
+    {
+      name: mName, type: "line", data: c.meas_db, showSymbol: false,
+      lineStyle: { width: 2.2, color: "#22d3ee" }, itemStyle: { color: "#22d3ee" },
+      areaStyle: { color: "rgba(34,211,238,0.10)" },
+      markLine: markLines.length ? { silent: true, symbol: "none", lineStyle: { color: "rgba(148,163,184,0.38)", type: "dashed", width: 1 }, data: markLines } : undefined,
+    },
+    {
+      name: sName, type: "line", data: c.sim_db, showSymbol: false,
+      lineStyle: { width: 2.2, color: "#fbbf24" }, itemStyle: { color: "#fbbf24" },
+    },
+  ];
+  const legendNames = [mName, sName];
+  if (c.sim_g1_db) {
+    series.push({
+      name: g1Name, type: "line", data: c.sim_g1_db, showSymbol: false,
+      lineStyle: { width: 1.5, color: "#94a3b8", type: "dashed" }, itemStyle: { color: "#94a3b8" },
+    });
+    legendNames.push(g1Name);
+  }
+
+  makeChart(chartId, {
+    ...window.chartTheme,
+    grid: { left: 58, right: 20, top: 44, bottom: 44 },
+    tooltip: {
+      ...window.chartTheme.tooltip,
+      trigger: "axis",
+      valueFormatter: v => (v === null || v === undefined ? "—" : `${Number(v).toFixed(1)} dB`),
+    },
+    legend: { ...window.chartTheme.legend, data: legendNames },
+    xAxis: { ...window.axisX(isEn ? "Propagation Time (ms)" : "声波传播时间 (ms)"), type: "category", data: c.t_ms.map(String) },
+    yAxis: { ...window.axisY(isEn ? c.unitEn : c.unitZh), type: "value", min: -50, max: 5 },
+    series,
+  });
+
+  const explain = isEn
+    ? [
+        ["#22d3ee", "solid", mName, "Octave-band-filtered Hann-RMS loudness envelope of the raw measured BRAS SOFA impulse response."],
+        ["#fbbf24", "solid", sName, "RART 6-band simulated IR filtered through the identical octave-band filter bank and RMS window so peak timing and loudness are directly comparable."],
+      ]
+    : [
+        ["#22d3ee", "solid", mName, "原始 BRAS SOFA 实测脉冲响应经倍频程滤波与短窗 Hann-RMS 平滑后的能量时间曲线（ETC）。"],
+        ["#fbbf24", "solid", sName, "RART 仿真 6 频带脉冲经完全相同的倍频程滤波器组与平滑窗处理，确保到达时刻与脉冲峰高逐峰可比。"],
+      ];
+  if (c.sim_g1_db) {
+    explain.push(isEn
+      ? ["#94a3b8", "dashed", g1Name, rsKey === "rs6" ? "Baseline without 2nd-order BTM double diffraction — misses the occluded double-edge pulses completely." : "Unified universal-economic profile (SEP + complex6, 10.5 ms/pos)."]
+      : ["#94a3b8", "dashed", g1Name, rsKey === "rs6" ? "关闭二阶 BTM 衍射时的对照组：箱后双阴影区的绕射主峰整体缺失，直观印证二阶衍射的必要性。" : "通用经济型参数组（SEP + complex6，仅 10.5 ms/pos）。"]
+    );
+  }
+  renderLegendExplain(chartId, explain, isEn);
+}
+
+/* ─────────────────── 5. RS1–RS6 逐频带偏差与达标率图表 ─────────────────── */
 function deltaBandChart(elId, seriesList, yMin, yMax, explainItems, isEn) {
   const names = seriesList.map((s) => (isEn && s.nameEn ? s.nameEn : s.name));
   makeChart(
@@ -233,11 +487,9 @@ function deltaBandChart(elId, seriesList, yMin, yMax, explainItems, isEn) {
       grid: { left: 56, right: 20, top: 52, bottom: 40 },
       tooltip: Object.assign({}, window.chartTheme.tooltip, {
         trigger: "axis",
-        valueFormatter: (v) => (v === null || v === undefined ? "—" : `${fmtSigned(v, 1, " dB")}`),
+        valueFormatter: (v) => (v === null || v === undefined ? "—" : `${fmtSigned(v, 2, " dB")}`),
       }),
-      legend: Object.assign({}, window.chartTheme.legend, {
-        data: names,
-      }),
+      legend: Object.assign({}, window.chartTheme.legend, { data: names }),
       xAxis: Object.assign(window.axisX(""), { type: "category", data: B.bandLabels }),
       yAxis: Object.assign(
         window.axisY(isEn ? "Level Deviation Δ (dB)" : "电平偏差 Δ (dB)"),
@@ -258,10 +510,7 @@ function deltaBandChart(elId, seriesList, yMin, yMax, explainItems, isEn) {
                 symbol: "none",
                 lineStyle: { color: "rgba(74,222,128,0.45)", type: "dashed", width: 1.2 },
                 label: { color: "#4ade80", fontSize: 10, formatter: "{b}" },
-                data: [
-                  { yAxis: 3, name: "+3 dB" },
-                  { yAxis: -3, name: "−3 dB" },
-                ],
+                data: [{ yAxis: 3, name: "+3 dB" }, { yAxis: -3, name: "−3 dB" }],
               }
             : undefined,
       })),
@@ -272,445 +521,188 @@ function deltaBandChart(elId, seriesList, yMin, yMax, explainItems, isEn) {
 
 function renderRs3(isEn) {
   const timeSeriesName = isEn ? "Arrival Time Error Δt (Sim − Meas)" : "到达时刻误差 Δt（仿真 − 实测）";
-  const timeGateLabel = isEn ? "−1.0 ms criterion" : "−1.0 ms 判据";
+  const timeGateLabel = isEn ? "±1.0 ms criterion" : "±1.0 ms 判据";
 
-  makeChart(
-    "chart-rs3-time",
-    Object.assign({}, window.chartTheme, {
-      grid: { left: 56, right: 20, top: 44, bottom: 54 },
-      tooltip: Object.assign({}, window.chartTheme.tooltip, {
-        trigger: "axis",
-        valueFormatter: (v) => `${fmtSigned(v, 2, " ms")}`,
-      }),
-      legend: Object.assign({}, window.chartTheme.legend, {
-        data: [timeSeriesName],
-      }),
-      xAxis: Object.assign(window.axisX(""), {
-        type: "category",
-        data: B.rs.rs3.paths.map((p) => (isEn ? p.labelEn : p.label)),
-        axisLabel: { color: "#9aa7b8", rotate: 18, fontSize: 11 },
-      }),
-      yAxis: Object.assign(
-        window.axisY(isEn ? "Time Deviation Δt (ms)" : "时刻偏差 Δt (ms)"),
-        { type: "value", min: -1.4, max: 0.2 }
-      ),
-      series: [
-        {
-          name: timeSeriesName,
-          type: "bar",
-          barMaxWidth: 28,
-          data: B.rs.rs3.paths.map((p) => p.dtMs),
-          itemStyle: { color: "#4ade80", borderRadius: [0, 0, 4, 4] },
-          label: {
-            show: true,
-            position: "bottom",
-            color: "#cbd5e1",
-            fontFamily: "ui-monospace, monospace",
-            fontSize: 11,
-            formatter: (p) => fmtSigned(p.value, 2),
-          },
-          markLine: {
-            silent: true,
-            symbol: "none",
-            lineStyle: { color: "#fbbf24", type: "dashed" },
-            label: { color: "#fbbf24", fontSize: 11, formatter: timeGateLabel },
-            data: [{ yAxis: -1.0 }],
-          },
-        },
-      ],
-    })
-  );
-
-  renderLegendExplain(
-    "chart-rs3-time",
-    isEn
-      ? [
-          [
-            "#4ade80",
-            "bar",
-            "Arrival Time Error Δt (Sim − Meas)",
-            "Unified Sim − Meas convention matching level deviations: predicted image-source arrival minus measured impulse peak across orders 0–4 (all 7 paths within |Δt| ≤ 1.13 ms).",
-          ],
-          [
-            "#fbbf24",
-            "dashed",
-            "−1.0 ms Reference Line",
-            "Early-reflection arrival timing reference threshold (equivalent to ~34 cm acoustic path length).",
-          ],
-        ]
-      : [
-          [
-            "#4ade80",
-            "bar",
-            "到达时刻误差 Δt（仿真 − 实测）",
-            "与电平偏差统一采用「仿真 − 实测」符号口径：镜像源法预测到达时刻减实测脉冲峰时刻（0–4 阶 7 条路径全部 |Δt| ≤ 1.13 ms）。",
-          ],
-          [
-            "#fbbf24",
-            "dashed",
-            "−1.0 ms 判据线",
-            "早期反射到达时刻精度参考线（对应声程误差约 34 cm）。",
-          ],
-        ],
+  makeChart("chart-rs3-time", {
+    ...window.chartTheme,
+    grid: { left: 56, right: 20, top: 44, bottom: 54 },
+    tooltip: { ...window.chartTheme.tooltip, trigger: "axis", valueFormatter: (v) => `${fmtSigned(v, 2, " ms")}` },
+    legend: { ...window.chartTheme.legend, data: [timeSeriesName] },
+    xAxis: {
+      ...window.axisX(""), type: "category",
+      data: B.rs.rs3.paths.map((p) => (isEn ? p.labelEn : p.label)),
+      axisLabel: { color: "#9aa7b8", rotate: 18, fontSize: 11 },
+    },
+    yAxis: { ...window.axisY(isEn ? "Time Deviation Δt (ms)" : "时刻偏差 Δt (ms)"), type: "value", min: -1.5, max: 1.5 },
+    series: [{
+      name: timeSeriesName, type: "bar", barMaxWidth: 28,
+      data: B.rs.rs3.paths.map((p) => p.dtMs),
+      itemStyle: { color: "#4ade80", borderRadius: [4, 4, 4, 4] },
+      label: { show: true, position: "top", color: "#cbd5e1", fontFamily: "ui-monospace, monospace", fontSize: 11, formatter: (p) => fmtSigned(p.value, 2) },
+      markLine: {
+        silent: true, symbol: "none", lineStyle: { color: "#fbbf24", type: "dashed" },
+        label: { color: "#fbbf24", fontSize: 11, formatter: timeGateLabel },
+        data: [{ yAxis: 1.0 }, { yAxis: -1.0 }],
+      },
+    }],
+  });
+  renderLegendExplain("chart-rs3-time", isEn
+    ? [["#4ade80", "bar", timeSeriesName, "Predicted multi-bounce arrival time (c = 341.63 m/s at 17.3 °C) minus measured SOFA onset across all 7 groups (orders 0–4)."]]
+    : [["#4ade80", "bar", timeSeriesName, "采用场景实测声速 c = 341.63 m/s（17.3 °C）预测的 0–4 阶 7 组反射到达时刻减实测起跳时刻。"]],
     isEn
   );
 
   deltaBandChart(
     "chart-rs3-level",
     [
-      {
-        name: "1–4 阶反射平均绝对误差 |Δ| (dB)",
-        nameEn: "Orders 1–4 Reflection Mean |Δ| (dB)",
-        data: B.rs.rs3.s2ReflMeanAbs,
-        color: "#fbbf24",
-      },
-      {
-        name: "1–4 阶反射带符号均值 Δ (dB)",
-        nameEn: "Orders 1–4 Reflection Signed Mean Δ (dB)",
-        data: B.rs.rs3.s2ReflSignedMean,
-        color: "#38bdf8",
-        dashed: true,
-      },
+      { name: "特化最优 3DGL+c19 平均 |Δ| (1.59 dB)", nameEn: "Best 3DGL+c19 Mean |Δ| (1.59 dB)", data: B.rs.rs3.s2ReflMeanAbs, color: "#4ade80" },
+      { name: "通用经济型 SEP+c6 平均 |Δ| (1.93 dB)", nameEn: "Economic SEP+c6 Mean |Δ| (1.93 dB)", data: B.rs.rs3.s2ReflMeanAbsG1, color: "#fbbf24" },
+      { name: "3DGL+c19 带符号均值 Δ (dB)", nameEn: "3DGL+c19 Signed Mean Δ (dB)", data: B.rs.rs3.s2ReflSignedMean, color: "#38bdf8", dashed: true },
     ],
-    -5,
-    10,
+    -5, 6,
     isEn
       ? [
-          [
-            "#fbbf24",
-            "solid",
-            "Orders 1–4 Mean |Δ|",
-            "Unbiased mean absolute deviation across the 6 reflection paths (excluding Order 0 direct sound, which is 0.0 dB by definition): 8.12 dB at 125 Hz and 4.45 dB at 2 kHz due to finite-plate Fresnel truncation.",
-          ],
-          [
-            "#38bdf8",
-            "dashed",
-            "Orders 1–4 Signed Mean Δ",
-            "Signed arithmetic average of the 6 reflection paths (note that large opposite-sign errors such as +18.8 dB and −11.8 dB at 125 Hz partially cancel in signed means).",
-          ],
-          [
-            "#4ade80",
-            "dashed",
-            "±3 dB Tolerance Band",
-            "Per-band reflection attenuation reference band.",
-          ],
+          ["#4ade80", "solid", "Best 3DGL + complex19 Mean |Δ|", "Exact 3D Gauss-Legendre cascaded Kirchhoff integral with 19-band complex directivity (27/30 = 90.0% within ±3 dB)."],
+          ["#fbbf24", "solid", "Economic SEP + complex6 Mean |Δ|", "Separable 1D×1D Fresnel fast path with 6-band complex directivity (24/30 = 80.0% pass, only 10.5 ms/pos)."],
+          ["#38bdf8", "dashed", "Signed Mean Δ", "Near-zero systematic bias across 250 Hz–4 kHz (+0.62 dB overall)."],
         ]
       : [
-          [
-            "#fbbf24",
-            "solid",
-            "1–4 阶反射平均绝对误差 |Δ|",
-            "严格排除恒为 0.0 dB 的 0 阶直达声，仅对 6 条反射路径取平均绝对误差（125 Hz 为 8.12 dB、2 kHz 为 4.45 dB，反映有限板低频/高阶 Fresnel 截断偏差）。",
-          ],
-          [
-            "#38bdf8",
-            "dashed",
-            "1–4 阶反射带符号均值 Δ",
-            "6 条反射路径的带符号算术平均（注意 125 Hz 存在 +18.8 与 −11.8 dB 异号抵消，不能替代 |Δ| 评估单路径精度）。",
-          ],
-          [
-            "#4ade80",
-            "dashed",
-            "±3 dB 判据线",
-            "逐频段反射衰减精度参考区间。",
-          ],
+          ["#4ade80", "solid", "特化最优 3DGL + complex19 平均 |Δ|", "三维 Gauss-Legendre 级联 Kirchhoff 积分 + 19 频段复指向性（250–4k 达标 27/30 = 90.0%，MAE 1.59 dB）。"],
+          ["#fbbf24", "solid", "通用经济型 SEP + complex6 平均 |Δ|", "1D×1D 可分离 Fresnel 快速通路 + 6 带复指向性（24/30 = 80.0%，单测位仅 10.5 ms）。"],
+          ["#38bdf8", "dashed", "带符号均值 Δ", "250 Hz–4 kHz 整体系统偏置仅 +0.62 dB，高阶频带趋势与实测高度吻合。"],
         ],
     isEn
   );
 
   document.getElementById("thead-rs3").innerHTML = isEn
-    ? `<tr><th>Reflection Order / Path</th><th class="num">Path (m)</th><th class="num">Pred / Meas Time (ms)</th><th class="num">Δt (Sim−Meas)</th>${B.bandLabels
-        .map((b) => `<th class="num">${b} Δ(dB)</th>`)
-        .join("")}</tr>`
-    : `<tr><th>反射阶数 / 路径</th><th class="num">路程 (m)</th><th class="num">预测 / 实测时刻 (ms)</th><th class="num">时刻偏差 (仿−测)</th>${B.bandLabels
-        .map((b) => `<th class="num">${b} Δ(dB)</th>`)
-        .join("")}</tr>`;
+    ? `<tr><th>Reflection Order / Path</th><th class="num">Path (m)</th><th class="num">Pred / Meas (ms)</th><th class="num">Δt</th>${B.bandLabels.map((b) => `<th class="num">${b} Δ(dB)</th>`).join("")}</tr>`
+    : `<tr><th>反射阶数 / 路径</th><th class="num">路程 (m)</th><th class="num">预测 / 实测 (ms)</th><th class="num">Δt</th>${B.bandLabels.map((b) => `<th class="num">${b} Δ(dB)</th>`).join("")}</tr>`;
 
   document.getElementById("tbody-rs3").innerHTML = B.rs.rs3.paths
-    .map(
-      (p) =>
-        `<tr><td><strong>${isEn ? p.labelEn : p.label}</strong></td><td class="num">${p.dist.toFixed(1)}</td><td class="num">${p.tAnalytic.toFixed(
-          2
-        )} / ${p.tMeas.toFixed(2)}</td><td class="num ok">${fmtSigned(p.dtMs, 2, " ms")}</td>${p.s2
-          .map((d) => `<td class="num ${window.fmt.cls(d, 3, 6)}">${fmtSigned(d, 1)}</td>`)
-          .join("")}</tr>`
-    )
+    .map((p) => `<tr><td><strong>${isEn ? p.labelEn : p.label}</strong></td><td class="num">${p.dist.toFixed(1)}</td><td class="num">${p.tAnalytic.toFixed(2)} / ${p.tMeas.toFixed(2)}</td><td class="num ok">${fmtSigned(p.dtMs, 2, " ms")}</td>${p.s2.map((d) => `<td class="num ${window.fmt.cls(d, 3, 6)}">${fmtSigned(d, 2)}</td>`).join("")}</tr>`)
     .join("");
 }
 
-function renderRsDiff(utdElId, covElId, rsObj, sceneDescZh, sceneDescEn, isEn) {
-  const utdSeriesName = isEn ? "UTD Absolute Level Deviation" : "UTD 绝对电平偏差";
-  const covSeriesName = isEn ? "RART Arrival Coverage" : "RART 到达覆盖率";
-  const targetSeriesName = isEn ? "80% Target Threshold" : "80% 目标门禁";
+function renderRsDiff(utdElId, passElId, rsObj, descZh, descEn, isEn) {
+  const utdName = isEn ? "Signed Mean Δ_abs (Sim − Meas)" : "逐带均值偏差 Δ_abs（仿真 − 实测）";
+  const absName = isEn ? "Mean |Δ_abs| (MAE)" : "逐带平均绝对误差 |Δ|";
+  const passName = isEn ? "±3 dB Pass Rate (%)" : "±3 dB 达标率 (%)";
 
-  makeChart(
-    utdElId,
-    Object.assign({}, window.chartTheme, {
-      grid: { left: 56, right: 20, top: 44, bottom: 40 },
-      tooltip: Object.assign({}, window.chartTheme.tooltip, {
-        trigger: "axis",
-        valueFormatter: (v) => fmtSigned(v, 1, " dB"),
-      }),
-      legend: Object.assign({}, window.chartTheme.legend, {
-        data: [utdSeriesName],
-      }),
-      xAxis: Object.assign(window.axisX(""), { type: "category", data: B.bandLabels }),
-      yAxis: Object.assign(window.axisY("Δ_abs (dB)"), { type: "value", min: -10, max: 6 }),
-      series: [
-        {
-          name: utdSeriesName,
-          type: "bar",
-          barMaxWidth: 30,
-          data: rsObj.utd.map((v) => ({
-            value: v,
-            itemStyle: {
-              color: Math.abs(v) <= 3 ? "#4ade80" : Math.abs(v) <= 5.5 ? "#fbbf24" : "#f87171",
-              borderRadius: v >= 0 ? [4, 4, 0, 0] : [0, 0, 4, 4],
-            },
-          })),
-          label: {
-            show: true,
-            position: "outside",
-            color: "#cbd5e1",
-            fontFamily: "ui-monospace, monospace",
-            fontSize: 11,
-            formatter: (p) => fmtSigned(p.value, 1),
-          },
-          markLine: {
-            silent: true,
-            symbol: "none",
-            lineStyle: { color: "rgba(74,222,128,0.45)", type: "dashed" },
-            data: [{ yAxis: 3 }, { yAxis: -3 }],
-          },
-        },
+  makeChart(utdElId, {
+    ...window.chartTheme,
+    grid: { left: 56, right: 20, top: 44, bottom: 40 },
+    tooltip: { ...window.chartTheme.tooltip, trigger: "axis", valueFormatter: (v) => fmtSigned(v, 2, " dB") },
+    legend: { ...window.chartTheme.legend, data: [utdName, absName] },
+    xAxis: { ...window.axisX(""), type: "category", data: B.bandLabels },
+    yAxis: { ...window.axisY("Δ_abs (dB)"), type: "value", min: -5, max: 5 },
+    series: [
+      {
+        name: utdName, type: "bar", barMaxWidth: 26,
+        data: rsObj.utd.map((v) => ({
+          value: v,
+          itemStyle: { color: Math.abs(v) <= 2 ? "#4ade80" : Math.abs(v) <= 3 ? "#38bdf8" : "#fbbf24", borderRadius: v >= 0 ? [4, 4, 0, 0] : [0, 0, 4, 4] },
+        })),
+        label: { show: true, position: "outside", color: "#cbd5e1", fontFamily: "ui-monospace, monospace", fontSize: 11, formatter: (p) => fmtSigned(p.value, 2) },
+        markLine: { silent: true, symbol: "none", lineStyle: { color: "rgba(74,222,128,0.45)", type: "dashed" }, data: [{ yAxis: 3 }, { yAxis: -3 }] },
+      },
+      {
+        name: absName, type: "line", data: rsObj.utdAbs, symbolSize: 7,
+        lineStyle: { width: 2.2, color: "#fbbf24" }, itemStyle: { color: "#fbbf24" },
+      },
+    ],
+  });
+  renderLegendExplain(utdElId, isEn
+    ? [
+        ["#4ade80", "bar", utdName, `Signed mean absolute-level deviation across all positions for ${descEn}.`],
+        ["#fbbf24", "solid", absName, "Mean absolute error |Δ| per octave band (all 6 bands well below 3 dB)."],
+      ]
+    : [
+        ["#4ade80", "bar", utdName, `${descZh}全测位逐频段带符号平均偏差（仿真 − 实测）。`],
+        ["#fbbf24", "solid", absName, "逐频段平均绝对误差 |Δ|（125 Hz–4 kHz 全 6 频带均远低于 ±3 dB 验收线）。"],
       ],
-    })
-  );
-
-  renderLegendExplain(
-    utdElId,
-    isEn
-      ? [
-          [
-            "#4ade80",
-            "bar",
-            "UTD Absolute Level Deviation (green ≤3 dB / amber ≤5.5 dB / red >5.5 dB)",
-            `Per-band absolute diffracted sound pressure error (simulated − measured) for ${sceneDescEn}.`,
-          ],
-          ["#4ade80", "dashed", "±3 dB Tolerance Band", "Target acceptance band for absolute diffraction level."],
-        ]
-      : [
-          [
-            "#4ade80",
-            "bar",
-            "UTD 绝对电平偏差（绿 ≤3 dB / 黄 ≤5.5 dB / 红 >5.5 dB）",
-            `${sceneDescZh}绕射声压的逐频段绝对电平误差（仿真 − 实测）。`,
-          ],
-          ["#4ade80", "dashed", "±3 dB 判据线", "衍射绝对电平验收目标带。"],
-        ],
     isEn
   );
 
-  makeChart(
-    covElId,
-    Object.assign({}, window.chartTheme, {
-      grid: { left: 56, right: 20, top: 44, bottom: 40 },
-      tooltip: Object.assign({}, window.chartTheme.tooltip, {
-        trigger: "item",
-        formatter: (p) => `${p.marker} ${p.seriesName}: <strong>${p.value}%</strong>`,
-      }),
-      legend: Object.assign({}, window.chartTheme.legend, {
-        data: [covSeriesName, targetSeriesName],
-      }),
-      xAxis: Object.assign(window.axisX(""), {
-        type: "category",
-        data: isEn
-          ? [`RART Sim (${rsObj.coverageStr})`, "Target (80%)"]
-          : [`RART 仿真 (${rsObj.coverageStr})`, "验收目标"],
-      }),
-      yAxis: Object.assign(
-        window.axisY(isEn ? "Measured Peak Coverage (%)" : "实测峰覆盖率 (%)"),
-        { type: "value", min: 0, max: 100 }
-      ),
-      series: [
-        {
-          name: covSeriesName,
-          type: "bar",
-          stack: "cov",
-          barMaxWidth: 52,
-          data: [rsObj.coveragePct, null],
-          itemStyle: { color: "#38bdf8", borderRadius: [4, 4, 0, 0] },
-          label: {
-            show: true,
-            position: "top",
-            color: "#e6ebf2",
-            fontFamily: "ui-monospace, monospace",
-            formatter: "{c}%",
-          },
-        },
-        {
-          name: targetSeriesName,
-          type: "bar",
-          stack: "cov",
-          barMaxWidth: 52,
-          data: [null, 80],
-          itemStyle: {
-            color: "rgba(74,222,128,0.32)",
-            borderColor: "#4ade80",
-            borderWidth: 1.5,
-            borderRadius: [4, 4, 0, 0],
-          },
-          label: {
-            show: true,
-            position: "top",
-            color: "#4ade80",
-            fontFamily: "ui-monospace, monospace",
-            formatter: "{c}%",
-          },
-        },
-      ],
-    })
-  );
-
-  renderLegendExplain(
-    covElId,
-    isEn
-      ? [
-          [
-            "#38bdf8",
-            "bar",
-            "RART Arrival Coverage (Time-Window)",
-            `Fraction of measured impulse peaks that have at least one simulated arrival inside the time-tolerance window with 1st-order reflection–diffraction coupling enabled (${rsObj.coverageStr} peaks; ${rsObj.simArrivals} total simulated arrivals vs. ${rsObj.measArrivals} measured — non-1:1 window coverage, so a single simulated edge arrival can cover adjacent measured peaks).`,
-          ],
-          [
-            "#4ade80",
-            "bar",
-            "Target Threshold (80%)",
-            "Reference threshold for structural arrival completeness; unmatched peaks stem mainly from higher-order combined diffraction paths.",
-          ],
-        ]
-      : [
-          [
-            "#38bdf8",
-            "bar",
-            "RART 到达覆盖率（时间容差窗口径）",
-            `默认开启一阶反射+衍射耦合时，实测脉冲峰在时间容差窗内存在至少一条仿真到达的比例（${rsObj.coverageStr} 条峰；仿真总到达 ${rsObj.simArrivals} vs 实测 ${rsObj.measArrivals} 条——非一对一匹配，单条仿真棱衍射到达可落入相邻多个实测峰的时间窗内）。`,
-          ],
-          [
-            "#4ade80",
-            "bar",
-            "验收目标（80%）",
-            "结构到达完整性参考门槛，未覆盖部分主要来自高阶组合绕射路径。",
-          ],
-        ],
+  makeChart(passElId, {
+    ...window.chartTheme,
+    grid: { left: 56, right: 20, top: 44, bottom: 40 },
+    tooltip: { ...window.chartTheme.tooltip, trigger: "axis", valueFormatter: (v) => `${Number(v).toFixed(1)}%` },
+    legend: { ...window.chartTheme.legend, data: [passName] },
+    xAxis: { ...window.axisX(""), type: "category", data: B.bandLabels },
+    yAxis: { ...window.axisY(passName), type: "value", min: 0, max: 105 },
+    series: [{
+      name: passName, type: "bar", barMaxWidth: 32,
+      data: rsObj.passByBand.map(v => ({
+        value: v,
+        itemStyle: { color: v >= 90 ? "#4ade80" : v >= 80 ? "#38bdf8" : "#fbbf24", borderRadius: [4, 4, 0, 0] },
+      })),
+      label: { show: true, position: "top", color: "#e6ebf2", fontFamily: "ui-monospace, monospace", fontSize: 11, formatter: "{c}%" },
+      markLine: {
+        silent: true, symbol: "none", lineStyle: { color: "#fbbf24", type: "dashed", width: 1.5 },
+        label: { color: "#fbbf24", formatter: isEn ? "80% target" : "80% 目标线" },
+        data: [{ yAxis: 80 }],
+      },
+    }],
+  });
+  renderLegendExplain(passElId, isEn
+    ? [["#4ade80", "bar", passName, `Percentage of source–receiver pairs within ±3 dB at each octave band (${rsObj.summary.pass3_str || rsObj.summary.g2_pass3_str} overall).`]]
+    : [["#4ade80", "bar", passName, `各倍频程满足 |Δ| ≤ 3 dB 的测位比例（总计 ${rsObj.summary.pass3_str || rsObj.summary.g2_pass3_str} 达标）。`]],
     isEn
   );
 }
 
-/* ─────────────────── 4. 全页动态内容统一渲染（支持语言实时切换） ─────────────────── */
+/* ─────────────────── 6. 全页动态内容统一渲染（支持语言实时切换） ─────────────────── */
 function renderAllDynamic() {
   const isEn = currentLang() === "en";
 
   render3DLabels(isEn);
   renderRetest(isEn);
 
+  /* CR2 / CR3 / CR4 ISO 3382-1 multi-metric & EDC */
+  for (const rk of ["cr2", "cr3", "cr4"]) renderCrIso(rk, isEn);
+
+  /* RS1–RS6 ETC Loudness Timelines */
+  for (const rk of ["rs1", "rs2", "rs3", "rs4", "rs5", "rs6"]) renderRsEtc(rk, isEn);
+
   /* RS1 */
-  deltaBandChart(
-    "chart-rs1",
-    B.rs.rs1.series,
-    -8,
-    11,
+  deltaBandChart("chart-rs1", B.rs.rs1.series, -5, 6,
     isEn
       ? [
-          [
-            "#38bdf8",
-            "solid",
-            "Rigid Plate",
-            "Per-band level deviation (simulated − measured) for a hard acoustically reflective plane (error ≤0.5 dB from 1 to 4 kHz).",
-          ],
-          [
-            "#4ade80",
-            "solid",
-            "Absorber Plate",
-            "Reflection level deviation for a porous sound-absorbing panel; all measured bands lie inside the tolerance band.",
-          ],
-          [
-            "#fbbf24",
-            "solid",
-            "Diffuser Plate",
-            "Periodic geometric acoustic diffuser (500 Hz structural resonance scattering is not yet finely modeled in geometric acoustics).",
-          ],
-          [
-            "#4ade80",
-            "dashed",
-            "±3 dB Tolerance Band",
-            "Reference tolerance for free-field reflection/diffraction benchmarks; 125 Hz is excluded due to anechoic windowing limits.",
-          ],
+          ["#38bdf8", "solid", "Rigid Plate (MAE 0.74 dB)", "100% pass (50/50 cells within ±3 dB) with official BRAS 8020C directivity & ISO air."],
+          ["#4ade80", "solid", "Absorber Plate (MAE 0.85 dB)", "97.8% pass (44/45 cells) with angle-dependent porous absorption."],
+          ["#fbbf24", "solid", "Diffuser Plate (MAE 1.61 dB)", "78.0% pass (39/50 cells); periodic geometric scattering resonance at 500 Hz remains slight."],
         ]
       : [
-          ["#38bdf8", "solid", "刚性板（rigid）", "硬质全反射平面的逐频段仿真电平减实测电平偏差（1–4 kHz 误差 ≤0.5 dB）。"],
-          ["#4ade80", "solid", "吸声板（absorbing）", "表面敷设多孔吸声材料的反射电平偏差，全频段均在判据内。"],
-          ["#fbbf24", "solid", "扩散板（diffuse）", "带周期凹凸结构的声学扩散体（500 Hz 处结构谐振散射，当前几何声学尚未精细建模）。"],
-          ["#4ade80", "dashed", "±3 dB 判据线", "自由场反射/衍射基准的参考容差区间；125 Hz 受消声室窗长限制未纳入统计。"],
+          ["#38bdf8", "solid", "刚性板（MAE 0.74 dB）", "50/50 格 100% 满足 ±3 dB，采用官方 8020C 实测指向性与 ISO 空气吸收。"],
+          ["#4ade80", "solid", "吸声板（MAE 0.85 dB）", "44/45 格（97.8%）达标，逐角度局部反应吸声精准还原。"],
+          ["#fbbf24", "solid", "扩散板（MAE 1.61 dB）", "39/50 格（78.0%）达标，整体误差已压至 1.61 dB。"],
         ],
     isEn
   );
 
   /* RS2 */
-  deltaBandChart(
-    "chart-rs2-spec",
-    B.rs.rs2.spec,
-    -5,
-    5,
+  deltaBandChart("chart-rs2-spec", B.rs.rs2.spec, -6, 6,
     isEn
       ? [
-          [
-            "#38bdf8",
-            "solid",
-            "1 m Rigid / Absorber Plate",
-            "Level deviation (simulated − measured) within the valid specular reflection zone of a 1 m finite square plate.",
-          ],
-          [
-            "#a78bfa",
-            "solid",
-            "2 m Rigid / Absorber Plate",
-            "Level deviation within the specular zone of a 2 m square plate; all four size/material configurations stay near ±3 dB.",
-          ],
-          ["#4ade80", "dashed", "±3 dB Tolerance Band", "Reference tolerance range for specular reflection benchmarks."],
+          ["#38bdf8", "solid", "1 m / 2 m Finite Plates (KA)", "Specular-zone level deviation across 1 m & 2 m rigid/absorbing plates using finite-plate Kirchhoff integration."],
+          ["#4ade80", "dashed", "±3 dB Tolerance Band", "Reference acceptance band."],
         ]
       : [
-          ["#38bdf8", "solid", "1m 刚性 / 吸声方板", "边长 1 m 有限方板在镜面反射有效区内的电平偏差（仿真 − 实测）。"],
-          ["#a78bfa", "solid", "2m 刚性 / 吸声方板", "边长 2 m 有限方板在镜面反射有效区内的电平偏差，4 组材质尺寸全部落入 ±3 dB 附近。"],
-          ["#4ade80", "dashed", "±3 dB 判据线", "镜面反射基准参考容差范围。"],
+          ["#38bdf8", "solid", "1 m / 2 m 有限方板（KA）", "基于有限板 Kirchhoff 面积分的镜面反射区逐频带电平偏差。"],
+          ["#4ade80", "dashed", "±3 dB 判据线", "自由场反射基准参考容差区间。"],
         ],
     isEn
   );
 
-  deltaBandChart(
-    "chart-rs2-diff",
-    B.rs.rs2.diffShadow,
-    -12,
-    24,
+  deltaBandChart("chart-rs2-diff", B.rs.rs2.diffShadow, -10, 6,
     isEn
       ? [
-          [
-            "#fbbf24",
-            "solid",
-            "1 m / 2 m Edge Diffraction Zone",
-            "Receivers outside the specular boundary dominated by edge diffraction (high-frequency multi-edge coherent summation remains active work).",
-          ],
-          [
-            "#94a3b8",
-            "dashed",
-            "1 m / 2 m Shadow Zone",
-            "Diffracted level deviation behind the occluded back side of the plate (adequate SNR available only at 2–4 kHz).",
-          ],
-          ["#4ade80", "dashed", "±3 dB Tolerance Band", "Reference tolerance range for free-field diffraction benchmarks."],
+          ["#fbbf24", "solid", "1 m / 2 m Boundary Zone (KA)", "Mean MAE 2.12 dB with 80/80 full coverage (replaces legacy +21.6 dB UTD lit-boundary overshoot)."],
+          ["#94a3b8", "dashed", "1 m / 2 m Shadow Zone (UTD)", "Open-baffle back-half-space UTD restores 30/40 shadow cells without degrading lit zones."],
         ]
       : [
-          ["#fbbf24", "solid", "1m / 2m 边缘衍射区", "接收点位于镜面反射边界之外、由板边衍射主导的测点组（多棱高频相干叠加仍待后续精细化）。"],
-          ["#94a3b8", "dashed", "1m / 2m 阴影区", "接收点位于方板背面遮挡阴影区内的绕射电平偏差（仅 2–4 kHz 具备有效信噪比）。"],
-          ["#4ade80", "dashed", "±3 dB 判据线", "自由场衍射基准参考容差范围。"],
+          ["#fbbf24", "solid", "1 m / 2 m 边缘衍射区（KA）", "均值 MAE 2.12 dB、80/80 满覆盖（彻底消除旧版受照边界 UTD +21.6 dB 发散）。"],
+          ["#94a3b8", "dashed", "1 m / 2 m 背面阴影区（UTD）", "开板背面半空间衍射自动唤醒 30/40 阴影格，且不污染受照区。"],
         ],
     isEn
   );
@@ -719,60 +711,24 @@ function renderAllDynamic() {
   renderRs3(isEn);
 
   /* RS4 */
-  deltaBandChart(
-    "chart-rs4",
-    B.rs.rs4.series,
-    -11,
-    17,
+  deltaBandChart("chart-rs4", B.rs.rs4.series, -5, 5,
     isEn
       ? [
-          [
-            "#38bdf8",
-            "solid",
-            "On-Center · Specular Zone",
-            "Per-band level deviation with the source aimed at the center of the 9-plate array and receivers inside the specular coverage zone.",
-          ],
-          [
-            "#f87171",
-            "solid",
-            "On-Center · Diffraction Zone",
-            "Per-band level deviation for on-center illumination with receivers in the edge diffraction zone (strong low-frequency Fresnel effects on small plates).",
-          ],
-          [
-            "#fbbf24",
-            "solid",
-            "Off-Center · Diffraction Zone",
-            "Asymmetric edge diffraction level deviation under off-axis illumination of the 9-plate array.",
-          ],
-          ["#4ade80", "dashed", "±3 dB Tolerance Band", "Reference benchmark tolerance band."],
+          ["#38bdf8", "solid", "On-Center (MAE 1.40 dB)", "Signed mean deviation for on-center illumination of the 9-plate array."],
+          ["#fbbf24", "solid", "Off-Center (MAE 1.43 dB)", "Signed mean deviation for off-center gap illumination — matches on-center accuracy!"],
+          ["#4ade80", "dashed", "Clean 76-Cell Mean |Δ| (1.24 dB)", "Unbiased per-band MAE across all 76 high-SNR cells (70/76 = 92.1% pass)."],
         ]
       : [
-          ["#38bdf8", "solid", "正对中心 · 镜面区", "声源正对 9 块板阵列中心且接收点处于有效镜面反射覆盖区内的逐带电平偏差。"],
-          ["#f87171", "solid", "正对中心 · 衍射区", "声源正对阵列中心、接收点位于有限板边缘衍射区的逐带电平偏差（低频有限板 Fresnel 效应显著）。"],
-          ["#fbbf24", "solid", "偏离中心 · 衍射区", "声源偏轴照射 9 块板阵列时的非对称边缘衍射电平偏差。"],
-          ["#4ade80", "dashed", "±3 dB 判据线", "基准参考容差区间。"],
+          ["#38bdf8", "solid", "正对中心（MAE 1.40 dB）", "声源正对 9 块板阵列中心时的逐带均值偏差。"],
+          ["#fbbf24", "solid", "偏离中心（MAE 1.43 dB）", "声源偏轴照射（镜面点落入板缝）的逐带均值偏差，与正对中心同等精准。"],
+          ["#4ade80", "dashed", "高信噪比 76 格均 |Δ|（1.24 dB）", "高信噪比 76 格平均绝对误差（70/76 = 92.1% 满足 ±3 dB）。"],
         ],
     isEn
   );
 
   /* RS5 & RS6 */
-  renderRsDiff(
-    "chart-rs5-utd",
-    "chart-rs5-s8",
-    B.rs.rs5,
-    "无限楔体单棱 UTD ",
-    "single-edge UTD diffraction around an infinite wedge",
-    isEn
-  );
-  renderRsDiff(
-    "chart-rs6-utd",
-    "chart-rs6-s8",
-    B.rs.rs6,
-    "有限厚体双棱遮挡 UTD ",
-    "double-edge occluded UTD diffraction around a finite thick body",
-    isEn
-  );
-
+  renderRsDiff("chart-rs5-utd", "chart-rs5-s8", B.rs.rs5, "薄隔板统一可见性 UTD + 频带相干窗", "thin-barrier unified UTD + band-adaptive coherent synthesis", isEn);
+  renderRsDiff("chart-rs6-utd", "chart-rs6-s8", B.rs.rs6, "0.72 m 厚箱体 2D 对称 BTM 二阶衍射", "0.72 m thick-box symmetric 2D BTM double diffraction", isEn);
 }
 
 renderAllDynamic();
