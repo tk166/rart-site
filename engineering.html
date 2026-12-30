@@ -39,8 +39,8 @@
   <section>
     <div class="hero-meta">
       <span class="pill pill-green">GNU GPL-3.0-or-later</span>
-      <span class="pill pill-cyan">399 Core Tests (+125 Integration/App) · 0 Warnings</span>
-      <span class="pill pill-amber">Zero-Alloc Audio Hot Path</span>
+      <span class="pill pill-cyan">446 Checks Passed · 0 Failed · 3 Ignored · Windows x64 GNU</span>
+      <span class="pill pill-amber">Zero-Alloc Hot Path (Steady State)</span>
     </div>
     <h1><span data-lang="zh">工程架构与开源仓库</span><span data-lang="en">Engineering &amp; Open-Source Repositories</span></h1>
     <p class="lead" data-lang="zh">
@@ -56,18 +56,18 @@
     <div class="grid grid-4">
       <div class="card metric">
         <div class="k"><span data-lang="zh">自动化测试</span><span data-lang="en">Automated Tests</span></div>
-        <div class="v ok">399+</div>
-        <div class="n"><span data-lang="zh">core 320 · baker 26 · spatial 53（另含 125 项集成与 AR/WASM 测试，0 告警）</span><span data-lang="en">core 320 · baker 26 · spatial 53 (+125 integration/AR/WASM, 0 warnings)</span></div>
+        <div class="v ok">405</div>
+        <div class="n"><span data-lang="zh">Windows x86_64 GNU 实测：core 405（33 忽略）· baker 40 · spatial 56（1 忽略）· AR 19 · web 宿主 2；verify.ps1 -Offline 合计 446 通过 / 0 失败 / 3 忽略（2026-12-30）。各项重叠，勿相加。旧版「399 / 320 / 53 / 26」为本机修复前的历史计数</span><span data-lang="en">Measured on Windows x86_64 GNU: core 405 (33 ignored) · baker 40 · spatial 56 (1 ignored) · AR 19 · web host 2; verify.ps1 -Offline totals 446 passed / 0 failed / 3 ignored (2026-12-30). Counts overlap — do not sum. The earlier 399 / 320 / 53 / 26 figures are pre-fix history</span></div>
       </div>
       <div class="card metric">
         <div class="k"><span data-lang="zh">实时渲染依赖</span><span data-lang="en">Runtime FFI Surface</span></div>
         <div class="v ok">0 FFI</div>
-        <div class="n"><span data-lang="zh">默认 release 仅链系统 libSystem，100% 纯 Rust</span><span data-lang="en">Default release links libSystem only (100% pure Rust)</span></div>
+        <div class="n"><span data-lang="zh">实时渲染侧 0 FFI 纯 Rust；离线烘焙侧按需链接 SuperLU / ARPACK（Windows GNU 用 MSYS2 UCRT64 导入库，macOS 用 Accelerate）。原「仅链系统 libSystem」为 macOS 口径，已不再作跨平台宣称</span><span data-lang="en">The real-time renderer lane is 0-FFI pure Rust; the offline baker lane links SuperLU / ARPACK on demand (MSYS2 UCRT64 import libs on Windows GNU, Accelerate on macOS). The earlier “links libSystem only” was macOS-specific and is no longer claimed across platforms</span></div>
       </div>
       <div class="card metric">
         <div class="k"><span data-lang="zh">音频回调分配</span><span data-lang="en">Audio Callback Allocs</span></div>
         <div class="v ok">0 <small>allocs</small></div>
-        <div class="n"><span data-lang="zh">单源 / 多声源共享 FDN 转头交叉全程零堆分配</span><span data-lang="en">Zero heap allocations under rotation &amp; multi-source FDN</span></div>
+        <div class="n"><span data-lang="zh">范围为预分配 FOA 渲染器的稳态回调（<code>RealtimeCallback</code>、<code>render_block_into</code>）；非空反射列表的每源收集、JSON 接收、引擎切换与快照交接仍可能分配，尚未实测排除</span><span data-lang="en">Scope: steady-state callback of the preallocated FOA renderer (<code>RealtimeCallback</code>, <code>render_block_into</code>). Per-source collection of non-empty reflection lists, JSON intake, engine switching and snapshot hand-off may still allocate and are not yet measured out</span></div>
       </div>
       <div class="card metric">
         <div class="k"><span data-lang="zh">开源协议</span><span data-lang="en">License</span></div>
@@ -116,7 +116,7 @@
           <li><code>pose</code> / <code>runtime</code>: soft-gated Fusion, single-channel <code>YawAnchor</code>, lock-free SPSC queue</li>
         </ul>
         <div class="repo-foot">
-          <span class="badge ok">320 lib tests · 0 warn</span>
+          <span class="badge ok">405 tests · 0 warn · Windows GNU</span>
           <a class="repo-link" href="https://github.com/tk166/rart-core" target="_blank" rel="noopener">tk166/rart-core ↗</a>
         </div>
       </article>
@@ -192,7 +192,7 @@
           <li>100% pure Rust 0-FFI default build; <code>--features realtime</code> enables live <code>cpal</code> audio</li>
         </ul>
         <div class="repo-foot">
-          <span class="badge ok">0 FFI · 0 allocs</span>
+          <span class="badge ok">0 FFI · 0 allocs (steady)</span>
           <a class="repo-link" href="https://github.com/tk166/rart-spatial-renderer" target="_blank" rel="noopener">tk166/rart-spatial-renderer ↗</a>
         </div>
       </article>
@@ -436,6 +436,10 @@
         </text>
       </svg>
     </div>
+    <div class="note warn" style="margin-top:14px">
+      <span data-lang="zh"><b>平台与默认通路</b>　本机只验证 <code>x86_64-pc-windows-gnu</code>；macOS 使用 Accelerate，但 macOS 烘焙、浏览器真实 AudioWorklet 峰值、音频设备与真实房间响应均未测。「六路」是架构上限而非默认全开：默认构建与默认烘焙包开通直达、一阶镜面与共享 FDN，早期散射抽头在单源/多源配置中为空，FEM 低频模态默认关闭。旧版页面中的精度与耗时数字（如回调耗时、误差百分比）一律为历史记录，不再作为当前指标。</span>
+      <span data-lang="en"><b>Platform &amp; default paths</b> — only <code>x86_64-pc-windows-gnu</code> is verified locally; macOS uses Accelerate, but macOS baking, real AudioWorklet peak load, audio devices and real-room response remain untested. “Six paths” is the architectural ceiling, not a default: a default build and default bundle enable direct sound, first-order specular and the shared FDN, early-diffuse taps are empty in the single- and multi-source configurations, and FEM modal paths are off by default. Every accuracy or timing figure carried over from the earlier site (callback timing, error percentages) is a historical record, not a current metric.</span>
+    </div>
   </section>
 
   <!-- ═══════════════ QUALITY GATES ═══════════════ -->
@@ -445,10 +449,10 @@
       <div class="card card-good">
         <h4><span data-lang="zh">01 · 拓扑法向与几何封闭预检</span><span data-lang="en">01 · Topological Normal &amp; Watertight Preflight</span></h4>
         <p class="small" style="margin-bottom:0" data-lang="zh">
-          逐连通分量采用空间等价焊合 + 有符号体积 + 3 射线奇偶嵌套判别，准确区分外腔壳朝内与室内悬吊实体朝向空气腔；对 CR2 / CR3 / CR4 均实现 0 开放边与 0 误报。
+          逐连通分量采用空间等价焊合 + 有符号体积 + 3 射线奇偶嵌套判别，准确区分外腔壳朝内与室内悬吊实体朝向空气腔。<b>更正</b>：原「对 CR2 / CR3 / CR4 均实现 0 开放边」不成立——旧版 514 面 CR2 有 12 条开放边，复测已切窗并闭合，CR3 / CR4 分别有 5 / 6 条非流形边，CR4 另有 1 个退化面。门禁会如实报告并拒绝静默通过。
         </p>
         <p class="small" style="margin-bottom:0" data-lang="en">
-          Per-component spatial welding, signed volume, and 3-ray parity nesting distinguish inward outer room shells from outward interior solid obstacles/canopies—achieving 0 open edges and 0 false alarms across CR2–CR4.
+          Per-component spatial welding, signed volume, and 3-ray parity nesting distinguish inward outer room shells from outward interior solid obstacles/canopies. <b>Correction</b>: the previous “0 open edges across CR2–CR4” is not supported — the old 514-facet CR2 had 12 open edges and was repaired for this retest, CR3 and CR4 have 5 and 6 non-manifold edges respectively, and CR4 has one degenerate face. The gate reports these instead of passing silently.
         </p>
       </div>
       <div class="card card-good">
@@ -463,19 +467,19 @@
       <div class="card card-good">
         <h4><span data-lang="zh">03 · 音频热路径零堆分配门禁</span><span data-lang="en">03 · Zero-Allocation Audio Callback Gate</span></h4>
         <p class="small" style="margin-bottom:0" data-lang="zh">
-          使用自定义全局分配器探针在 CI 中校验 <code>RealtimeCallback</code> 与 <code>MultiSourceEngine::render_block_into</code>，确保在变长宿主缓冲与连续头动 HRIR 交叉期间 <code>allocs == 0</code>。
+          使用自定义全局分配器探针在 CI 中校验 <code>RealtimeCallback</code> 与 <code>MultiSourceEngine::render_block_into</code>，在变长宿主缓冲与连续头动 HRIR 交叉期间要求 <code>allocs == 0</code>。<b>范围</b>：该门禁只覆盖预分配 FOA 渲染器的稳态回调；非空反射列表的每源 <code>collect</code>、JSON 接收、完整引擎切换与快照交接不在覆盖内，尚无实测证明这些分支零分配。
         </p>
         <p class="small" style="margin-bottom:0" data-lang="en">
-          A custom global allocator probe verifies <code>RealtimeCallback</code> and <code>MultiSourceEngine::render_block_into</code> in CI, guaranteeing <code>allocs == 0</code> across variable host buffers and continuous head-rotation crossfades.
+          A custom global allocator probe verifies <code>RealtimeCallback</code> and <code>MultiSourceEngine::render_block_into</code> in CI, requiring <code>allocs == 0</code> across variable host buffers and continuous head-rotation crossfades. <b>Scope:</b> the gate covers the steady-state callback of the preallocated FOA renderer only. Per-source <code>collect</code> of non-empty reflection lists, JSON intake, full engine switching and snapshot hand-off are not covered, and no measurement yet shows those branches are allocation-free.
         </p>
       </div>
       <div class="card card-good">
         <h4><span data-lang="zh">04 · 物理参考口径一致与多采样率安全</span><span data-lang="en">04 · Physical Calibration &amp; Multi-Rate Safety</span></h4>
         <p class="small" style="margin-bottom:0" data-lang="zh">
-          单源与多声源引擎在含低频 <code>fem_modes</code> 场景下 125–4000 Hz 全 6 带 RMS 一致度达 <code>0.00 dB</code>；44.1 / 48 / 96 kHz 下自动执行窗控 sinc HRTF 重采样。
+          在显式提供低频 <code>fem_modes</code> 的合成夹具上，单源与多声源引擎 125–4000 Hz 全 6 带 RMS 一致度达 <code>0.00 dB</code>；44.1 / 48 / 96 kHz 下自动执行窗控 sinc HRTF 重采样。<b>注意</b>：FEM 低频模态默认关闭（<code>--fem</code> 显式开启，0.25 m 体素、120 Hz 上限），常规烘焙包输出 <code>None</code>，因此该一致度只代表带模态的测试夹具，不代表默认包。
         </p>
         <p class="small" style="margin-bottom:0" data-lang="en">
-          Single-source and multi-source engines agree to <code>0.00 dB</code> across all 6 octave bands with low-frequency <code>fem_modes</code> enabled; 44.1 / 48 / 96 kHz playback automatically applies windowed-sinc HRTF resampling.
+          On synthetic fixtures that explicitly carry low-frequency <code>fem_modes</code>, single- and multi-source engines agree to <code>0.00 dB</code> across all 6 octave bands; 44.1 / 48 / 96 kHz playback automatically applies windowed-sinc HRTF resampling. <b>Note:</b> FEM modal paths are off by default (<code>--fem</code> opts in at 0.25 m voxels, 120 Hz cap) and regular baked bundles emit <code>None</code>, so this agreement describes the modal test fixture, not the default bundle.
         </p>
       </div>
     </div>

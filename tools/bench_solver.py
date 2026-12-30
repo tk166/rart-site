@@ -162,7 +162,7 @@ R60 = re.compile(r"频段\s*(\d+).*?T60\s*=\s*\[([^\]]+)\]")
 
 def run(cmd, **kw):
     t = time.time()
-    r = subprocess.run(cmd, capture_output=True, text=True, **kw)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
     return time.time() - t, r
 
 
@@ -189,9 +189,11 @@ def bench_raves(folder, band_freqs, pool):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="data/bench.json")
-    ap.add_argument("--sabake", default="crates/target/debug/sabake")
-    ap.add_argument("--studio", default="/Users/tkalpha/prj/261204-space-audio/studio")
-    ap.add_argument("--work", default="/Users/tkalpha/prj/261208-sa-temp/bench")
+    workspace = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    exe = "rart-baker.exe" if os.name == "nt" else "rart-baker"
+    ap.add_argument("--sabake", default=os.path.join("target", "release", exe))
+    ap.add_argument("--studio", default=os.path.join(workspace, "rart-baker"))
+    ap.add_argument("--work", default=os.path.join(workspace, "bench"))
     ap.add_argument("--pool", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--reps", type=int, default=3,
                     help="每个阶段重复次数，取中位数（单次计时噪声可达 3 倍）")
@@ -201,7 +203,7 @@ def main():
 
     sabake = a.sabake if os.path.isabs(a.sabake) else os.path.join(a.studio, a.sabake)
     if not os.path.exists(sabake):
-        raise SystemExit(f"找不到 sabake：{sabake}（先 cargo build）")
+        raise SystemExit(f"找不到 rart-baker：{sabake}（先在 rart-baker 执行 cargo build --release）")
 
     L, W, H = 8.0, 6.0, 3.0
     freqs = [125, 250, 500, 1000, 2000, 4000]

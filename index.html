@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RART — Rust Acoustic Radiance Transfer &amp; 实时空间音频</title>
-<meta name="description" content="RART 开源空间音频引擎：1:1 真实建筑声学烘焙、零延迟纯 Rust 双耳渲染、高刷新率头追听音。">
+<meta name="description" content="RART 开源空间音频引擎：1:1 真实几何声学离线烘焙、纯 Rust 低延迟双耳渲染、高刷新率头追听音。旧版精度与性能数据已标注为历史，当前结论以声学基准页的新一轮五房 T20 复测为准。">
 <script>
 (function(){try{var l=localStorage.getItem("rart_site_lang")||localStorage.getItem("rart_theory_lang");if(l==="en"||l==="zh"){document.documentElement.dataset.lang=l;document.documentElement.lang=l==="en"?"en":"zh-CN";}}catch(e){}})();
 </script>
@@ -76,13 +76,13 @@
     <div class="value-lines">
       <div class="value-line v-amber">
         <span class="value-num">01</span>
-        <div data-lang="zh"><strong>建筑即声场</strong> <span class="sub">—— 1:1 真实几何离线烘焙，5 座公开厅堂混响误差 1.8%–8.1%。</span></div>
-        <div data-lang="en"><strong>Architecture as Soundfield</strong> <span class="sub">— 1:1 offline baking from real geometry, 1.8%–8.1% RT error across 5 rooms.</span></div>
+        <div data-lang="zh"><strong>建筑即声场</strong> <span class="sub">—— 1:1 真实几何离线烘焙。旧版混响误差数据已归档为历史，当前结论见<a href="rooms.html#retest">新一轮五房 1/1 倍频程 T20 复测</a>。</span></div>
+        <div data-lang="en"><strong>Architecture as Soundfield</strong> <span class="sub">— 1:1 offline baking from real geometry. Earlier RT-error figures are archived as history; current results come from the <a href="rooms.html#retest">new 5-room 1/1-octave T20 retest</a>.</span></div>
       </div>
       <div class="value-line">
         <span class="value-num">02</span>
-        <div data-lang="zh"><strong>物理双耳实时听音</strong> <span class="sub">—— 六路声场 + 共享 FDN，纯 Rust 零堆分配低延迟渲染。</span></div>
-        <div data-lang="en"><strong>Physical Binaural Audio</strong> <span class="sub">— 6-path acoustics + shared FDN in pure-Rust, zero-allocation real-time DSP.</span></div>
+        <div data-lang="zh"><strong>物理双耳实时听音</strong> <span class="sub">—— 六路声场架构；默认开通直达、一阶镜面与共享 FDN，早期散射与 FEM 低频模态为可选/实验通路。纯 Rust 实时 DSP，稳态回调零堆分配。</span></div>
+        <div data-lang="en"><strong>Physical Binaural Audio</strong> <span class="sub">— six-path architecture: direct sound, first-order specular and the shared FDN are on by default; early-diffuse taps and FEM low-frequency modal paths are optional/experimental. Pure-Rust real-time DSP with an allocation-free steady-state callback.</span></div>
       </div>
       <div class="value-line v-green">
         <span class="value-num">03</span>
@@ -107,19 +107,19 @@
         <div class="n"><span data-lang="zh">3 座真实厅堂 · 6 组自由场物理基准 · 2 组实验室配置</span><span data-lang="en">3 Real Halls · 6 Free-Field Scenes · 2 Lab Configs</span></div>
       </div>
       <div class="card metric">
-        <div class="k"><span data-lang="zh">真实房间混响误差</span><span data-lang="en">Real-Room RT Mean Error</span></div>
-        <div class="v ok">1.8–8.1<small>%</small></div>
-        <div class="n"><span data-lang="zh">5 座房间 125 Hz – 4 kHz 平均绝对相对误差</span><span data-lang="en">Mean |Δ| across 125 Hz – 4 kHz in 5 real rooms</span></div>
+        <div class="k"><span data-lang="zh">实测脉冲响应</span><span data-lang="en">Measured impulses</span></div>
+        <div class="v">1,118</div>
+        <div class="n">BRAS · 30 RIR / SR1-D · 576 / SRA1-D · 512</div>
       </div>
       <div class="card metric">
-        <div class="k"><span data-lang="zh">1:1 建筑几何精度</span><span data-lang="en">1:1 Manifold Geometry</span></div>
-        <div class="v ok">0.0<small>%</small></div>
-        <div class="n"><span data-lang="zh">CR2/CR3/CR4 零开放边封闭流形壳，净体积误差 0.0015%</span><span data-lang="en">Zero open edges on CR2–CR4, 0.0015% volume error</span></div>
+        <div class="k"><span data-lang="zh">纳入统计的频带</span><span data-lang="en">Included room bands</span></div>
+        <div class="v">29<small> / 30</small></div>
+        <div class="n"><span data-lang="zh">SRA 125 Hz 受截断影响，单独标注</span><span data-lang="en">SRA at 125 Hz excluded for truncation</span></div>
       </div>
       <div class="card metric">
         <div class="k"><span data-lang="zh">实时渲染热路径</span><span data-lang="en">Real-Time Audio Hot Path</span></div>
-        <div class="v ok">0 <small>allocs</small></div>
-        <div class="n"><span data-lang="zh">默认零 FFI 纯 Rust · 多声源共享 FDN · 1615 Hz 头追</span><span data-lang="en">Pure Rust 0-FFI default · shared FDN · 1615 Hz tracking</span></div>
+        <div class="v ok">0 <small>allocs · 稳态</small></div>
+        <div class="n"><span data-lang="zh">仅指预分配 FOA 渲染器稳态回调；JSON 接收、引擎切换与快照交接仍可能分配。实时侧 0 FFI 纯 Rust · 共享 FDN · 1615 Hz 头追</span><span data-lang="en">Steady-state preallocated FOA renderer only; JSON intake, engine switching and snapshot hand-off may still allocate. 0-FFI pure Rust · shared FDN · 1615 Hz tracking</span></div>
       </div>
     </div>
   </section>
@@ -127,83 +127,17 @@
   <!-- ═══════════════ BENCHMARK SNAPSHOT TABLE ═══════════════ -->
   <section>
     <h2><span data-lang="zh">声学基准测试速览</span><span data-lang="en">Benchmark Highlights</span></h2>
-    <p class="small dim" style="margin-bottom:14px">
-      <span data-lang="zh">全 11 组公开基准按 3 类数据集来源分组展示，全部采用实测温湿度与 ISO 9613-1 空气吸收口径。点击任一场景直接跳转至逐频段交互图表与 3D 几何视图。</span>
-      <span data-lang="en">All 11 public benchmarks are grouped by dataset source and evaluated under measured temperature/humidity with ISO 9613-1 air absorption. Jump directly to interactive charts and 3D room meshes below.</span>
-    </p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th><span data-lang="zh">数据来源</span><span data-lang="en">Dataset Source</span></th>
-            <th><span data-lang="zh">覆盖场景</span><span data-lang="en">Covered Scenes</span></th>
-            <th class="num"><span data-lang="zh">核心结果</span><span data-lang="en">Key Results</span></th>
-            <th><span data-lang="zh">验证状态</span><span data-lang="en">Status</span></th>
-            <th class="num"><span data-lang="zh">直达图表</span><span data-lang="en">Jump To</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <strong><span data-lang="zh">1. BRAS 真实厅堂 (CR)</span><span data-lang="en">1. BRAS Real Halls (CR)</span></strong><br>
-              <span class="small faint">TU Berlin · Scene 09 / 10 / 11</span>
-            </td>
-            <td>
-              <span data-lang="zh">CR2 研讨室 (146 m³)<br>CR3 室内乐厅 (3,331 m³)<br>CR4 大礼堂 (8,657 m³)</span>
-              <span data-lang="en">CR2 Seminar Room (146 m³)<br>CR3 Chamber Hall (3,331 m³)<br>CR4 Auditorium (8,657 m³)</span>
-            </td>
-            <td class="num">
-              <span class="ok">CR2 1.84%</span> · <span class="ok">CR3 6.40%</span> · <span class="ok">CR4 8.14%</span><br>
-              <span class="small faint">C80 0.32–0.74 dB · D50 2.5–3.3 pp</span>
-            </td>
-            <td>
-              <span class="badge ok"><span data-lang="zh">全部达标</span><span data-lang="en">All Passed</span></span>
-              <span data-lang="zh"> 1:1 封闭流形壳与实测吻合</span>
-              <span data-lang="en"> 1:1 watertight manifold agreement</span>
-            </td>
-            <td class="num"><a href="rooms.html#cr2">CR2</a> · <a href="rooms.html#cr3">CR3</a> · <a href="rooms.html#cr4">CR4</a></td>
-          </tr>
-          <tr>
-            <td>
-              <strong><span data-lang="zh">2. BRAS 物理基准 (RS)</span><span data-lang="en">2. BRAS Reference Scenes (RS)</span></strong><br>
-              <span class="small faint"><span data-lang="zh">TU Berlin · 自由场反射与衍射</span><span data-lang="en">TU Berlin · Free-Field Reflection &amp; Diffraction</span></span>
-            </td>
-            <td>
-              <span data-lang="zh">RS1 无限板 · RS2 有限方板<br>RS3 平行板 · RS4 反射板阵列<br>RS5 无限楔 · RS6 有限厚体</span>
-              <span data-lang="en">RS1 Infinite Plate · RS2 Finite Plate<br>RS3 Parallel Plates · RS4 9-Plate Array<br>RS5 Infinite Wedge · RS6 Thick Body</span>
-            </td>
-            <td class="num">
-              <span class="ok"><span data-lang="zh">首达</span><span data-lang="en">Onset</span> 0.15–1.02 ms</span> · <span class="ok"><span data-lang="zh">镜面反射达标</span><span data-lang="en">Specular OK</span></span><br>
-              <span class="small faint"><span data-lang="zh">3D 二阶 BTM 远场比值 0.9997</span><span data-lang="en">3D 2nd-order BTM far-field ratio 0.9997</span></span>
-            </td>
-            <td>
-              <span class="badge warn"><span data-lang="zh">时延/镜面达标 · 衍射持续优化</span><span data-lang="en">Timing/Specular OK · Diffraction WIP</span></span>
-            </td>
-            <td class="num"><a href="rooms.html#rs1">RS1</a> – <a href="rooms.html#rs6">RS6</a></td>
-          </tr>
-          <tr>
-            <td>
-              <strong><span data-lang="zh">3. SRIRACHA 实验室</span><span data-lang="en">3. SRIRACHA Lab</span></strong><br>
-              <span class="small faint"><span data-lang="zh">TU Berlin · 64 麦 × 32×32 声源</span><span data-lang="en">TU Berlin · 64 Mics × 32×32 Source Grid</span></span>
-            </td>
-            <td>
-              <span data-lang="zh">SR 空房 (73.5 m³)<br>SRA 强非均匀吸声 (73.5 m³)</span>
-              <span data-lang="en">SR Bare Room (73.5 m³)<br>SRA Non-Uniform Absorption (73.5 m³)</span>
-            </td>
-            <td class="num">
-              <span class="ok">SR 3.88%</span> · <span class="ok">SRA 6.35%</span><br>
-              <span class="small faint"><span data-lang="zh">576 / 512 条实测 RIR 中位数对拍</span><span data-lang="en">Median of 576 / 512 measured RIRs</span></span>
-            </td>
-            <td>
-              <span class="badge ok"><span data-lang="zh">全部达标</span><span data-lang="en">All Passed</span></span>
-              <span data-lang="zh"> 强非均匀吸声稳健收敛</span>
-              <span data-lang="en"> Robust under non-uniform absorption</span>
-            </td>
-            <td class="num"><a href="rooms.html#sr">SR</a> · <a href="rooms.html#sra">SRA</a></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <p><span data-lang="zh">按一倍频程比较 ART 仿真与实测 T20 中位数。材料采用既有拟合值，双倍射线用于检查采样敏感性。</span><span data-lang="en">Octave-band ART estimates compared with median measured T20 using previously fitted materials. A second run doubles the rays to test sampling sensitivity.</span></p>
+    <div class="table-wrap"><table>
+      <thead><tr><th><span data-lang="zh">房间</span><span data-lang="en">Room</span></th><th>RIR</th><th>T20 MAPE</th><th><span data-lang="zh">最大采样变化</span><span data-lang="en">Max sampling shift</span></th></tr></thead>
+      <tbody id="retest-rows"></tbody>
+    </table></div>
+    <p><a href="rooms.html#retest"><span data-lang="zh">查看逐频带结果和网格</span><span data-lang="en">Band results and meshes</span></a> · <a href="rooms.html#rs1"><span data-lang="zh">历史自由场基准 RS1–RS6</span><span data-lang="en">Archived free-field results RS1–RS6</span></a></p>
+    <script src="data/benchmarks.js?v=4"></script>
+    <script>
+      document.getElementById("retest-rows").innerHTML = Object.entries(window.BENCHMARKS.rooms)
+        .map(([k,r]) => `<tr><td><a href="rooms.html#${k}">${k.toUpperCase()}</a></td><td>${r.count}</td><td>${r.mape.toFixed(2)}%</td><td>${r.sensitivity.toFixed(2)}%</td></tr>`).join("");
+    </script>
   </section>
 
 </main>

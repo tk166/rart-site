@@ -1,4 +1,4 @@
-/* 声学基准测试页：双语图表 + 4 房 3D 几何 + 左侧导航 Scroll-Spy + 每图下方图例含义说明 */
+/* 声学基准测试页：双语图表 + 5 房 3D 几何 + 左侧导航 Scroll-Spy + 每图下方图例含义说明 */
 import { mountRoom, meshAreas } from "./room3d.js?v=20";
 
 const B = window.BENCHMARKS;
@@ -81,10 +81,21 @@ function matName(mat, isEn) {
 /* ─────────────────── 1. 左侧导航 Scroll-Spy ─────────────────── */
 (function initScrollSpy() {
   const links = [...document.querySelectorAll(".sidebar .sb-link")];
+  const jump = document.querySelector(".room-jump");
+  function translateJump() {
+    const current = jump.value || location.hash || "#overview";
+    jump.replaceChildren(...links.map(a => new Option(
+      a.querySelector('[data-lang="' + currentLang() + '"]').textContent, a.hash)));
+    jump.value = current === "#retest" ? "#overview" : current;
+  }
+  translateJump();
+  window.addEventListener("rart:langchange", translateJump);
+  jump.addEventListener("change", () => { location.hash = jump.value; });
   const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
   const sections = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean);
 
   const setActive = (id) => {
+    jump.value = "#" + id;
     links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${id}`));
   };
 
@@ -110,7 +121,13 @@ function matName(mat, isEn) {
 function register3DScene(stageId, hudId, legendId, sceneKey, extraLegendZh, extraLegendEn) {
   const room = S.rooms[sceneKey];
   if (!room) return;
-  mountRoom(stageId, room);
+  try {
+    mountRoom(stageId, room);
+  } catch (error) {
+    // The plots and numerical tables remain available without WebGL.
+    console.warn("Room preview unavailable", stageId, error);
+    document.getElementById(stageId).innerHTML = '<p class="source-note">3D · WebGL unavailable</p>';
+  }
   const a = meshAreas(room);
   const total = Object.values(a).reduce((s, v) => s + v, 0);
   const sortedMats = Object.entries(a).sort((x, y) => y[1] - x[1]);
@@ -152,349 +169,52 @@ function render3DLabels(isEn) {
   }
 }
 
-register3DScene(
-  "stage-cr2",
-  "hud-cr2",
-  "legend-cr2",
-  "room2",
-  [
-    [C.source, "扬声器 × 2", "dot"],
-    [C.receiver, "测点 × 5", "dot"],
-  ],
-  [
-    [C.source, "Loudspeakers × 2", "dot"],
-    [C.receiver, "Receivers × 5", "dot"],
-  ]
-);
-
-register3DScene(
-  "stage-cr3",
-  "hud-cr3",
-  "legend-cr3",
-  "cr3",
-  [
-    [C.source, "舞台声源区", "dot"],
-    [C.receiver, "观众席测点区", "dot"],
-  ],
-  [
-    [C.source, "Stage Source Zone", "dot"],
-    [C.receiver, "Audience Receiver Zone", "dot"],
-  ]
-);
-
-register3DScene(
-  "stage-cr4",
-  "hud-cr4",
-  "legend-cr4",
-  "room3",
-  [
-    [C.source, "舞台声源", "dot"],
-    [C.receiver, "观众区测点", "dot"],
-  ],
-  [
-    [C.source, "Stage Sources", "dot"],
-    [C.receiver, "Audience Receivers", "dot"],
-  ]
-);
-
-register3DScene(
-  "stage-sr",
-  "hud-sr",
-  "legend-sr",
-  "room1",
-  [
-    [C.source, "声源扫描面（32×32）", "dot"],
-    [C.receiver, "麦克风阵列（64 只）", "dot"],
-  ],
-  [
-    [C.source, "Source Scan Plane (32×32)", "dot"],
-    [C.receiver, "Microphone Array (64 mics)", "dot"],
-  ]
-);
-
-/* ─────────────────── 3. 图表与表格渲染函数 ─────────────────── */
-function renderOverviewChart(isEn) {
-  const seriesName = isEn ? "RART Mean |Δ| Error" : "RART 仿真平均误差";
-  const refLabel = isEn ? "10% reference" : "10% 参考线";
-
-  makeChart(
-    "chart-overview",
-    Object.assign({}, window.chartTheme, {
-      grid: { left: 60, right: 24, top: 44, bottom: 48 },
-      tooltip: Object.assign({}, window.chartTheme.tooltip, {
-        trigger: "axis",
-        axisPointer: { type: "shadow" },
-        valueFormatter: (v) => `${Number(v).toFixed(2)}%`,
-      }),
-      legend: Object.assign({}, window.chartTheme.legend, {
-        data: [seriesName],
-      }),
-      xAxis: Object.assign(window.axisX(""), {
-        type: "category",
-        data: B.roomOverview.map((r) => `${isEn ? r.nameEn : r.name}\n(${r.volume})`),
-        axisLabel: { color: "#cbd5e1", fontSize: 12, lineHeight: 17 },
-      }),
-      yAxis: Object.assign(
-        window.axisY(isEn ? "Mean Relative Error |Δ| (%)" : "平均相对误差 |Δ| (%)"),
-        { type: "value", min: 0, max: 12 }
-      ),
-      series: [
-        {
-          name: seriesName,
-          type: "bar",
-          barMaxWidth: 46,
-          data: B.roomOverview.map((r) => r.meanErr),
-          itemStyle: { color: "#4ade80", borderRadius: [5, 5, 0, 0] },
-          label: {
-            show: true,
-            position: "top",
-            color: "#4ade80",
-            fontFamily: "ui-monospace, monospace",
-            fontSize: 12,
-            fontWeight: 600,
-            formatter: (p) => `${p.value.toFixed(2)}%`,
-          },
-          markLine: {
-            silent: true,
-            symbol: "none",
-            lineStyle: { color: "rgba(34,211,238,0.55)", type: "dashed", width: 1.4 },
-            label: { color: "#22d3ee", fontSize: 11, formatter: refLabel },
-            data: [{ yAxis: 10 }],
-          },
-        },
-      ],
-    })
-  );
-
-  renderLegendExplain(
-    "chart-overview",
-    isEn
-      ? [
-          [
-            "#4ade80",
-            "bar",
-            "RART Mean |Δ| Error",
-            "Mean absolute relative error between RART's production baking solver (Acoustic Radiance Transfer + Energy Decay Curve) and official measured reverberation times across the six octave bands (125 Hz – 4 kHz).",
-          ],
-          [
-            "#22d3ee",
-            "dashed",
-            "10% Reference Line",
-            "Engineering acceptance reference threshold (approx. 2× the ~5% perceptual JND for reverberation time); all 5 real rooms fall below this bound.",
-          ],
-        ]
-      : [
-          [
-            "#4ade80",
-            "bar",
-            "RART 仿真平均误差",
-            "125 Hz – 4 kHz 六个倍频程上，RART 最终烘焙算法（声学辐射度传递 + 能量衰减曲线）与官方实测混响时间的平均绝对相对误差。",
-          ],
-          [
-            "#22d3ee",
-            "dashed",
-            "10% 参考线",
-            "工程验收参考阈值（相当于人耳混响时间感知阈 JND 约 5% 的两倍带宽），全 5 个真实房间均位于参考线以内。",
-          ],
-        ],
-    isEn
-  );
+for (const key of Object.keys(B.rooms)) {
+  register3DScene("stage-"+key, "hud-"+key, "legend-"+key, key, [], []);
 }
 
-function renderRoomRtChart(elId, room, measuredDesc, isEn) {
-  const allVals = [...room.official, ...room.simulated];
-  const lo = Math.max(0, Math.floor((Math.min(...allVals) - 0.15) * 10) / 10);
-  const hi = Math.ceil((Math.max(...allVals) + 0.15) * 10) / 10;
-  const offName = isEn ? room.officialLabelEn : room.officialLabel;
-  const simName = isEn ? room.simLabelEn : room.simLabel;
-
-  makeChart(
-    elId,
-    Object.assign({}, window.chartTheme, {
-      grid: { left: 56, right: 20, top: 50, bottom: 40 },
-      tooltip: Object.assign({}, window.chartTheme.tooltip, {
-        trigger: "axis",
-        valueFormatter: (v) => `${Number(v).toFixed(3)} s`,
-      }),
-      legend: Object.assign({}, window.chartTheme.legend, {
-        data: [offName, simName],
-      }),
-      xAxis: Object.assign(window.axisX(""), { type: "category", data: B.bandLabels }),
-      yAxis: Object.assign(
-        window.axisY(isEn ? "Reverberation Time (s)" : "混响时间 (s)"),
-        { type: "value", min: lo, max: hi }
-      ),
-      series: [
-        {
-          name: offName,
-          type: "line",
-          data: room.official,
-          symbol: "circle",
-          symbolSize: 8,
-          lineStyle: { width: 4, color: "#22d3ee", cap: "round" },
-          itemStyle: { color: "#22d3ee" },
-          z: 5,
-        },
-        {
-          name: simName,
-          type: "line",
-          data: room.simulated,
-          symbol: "diamond",
-          symbolSize: 8,
-          lineStyle: { width: 2.4, type: "dashed", color: "#4ade80" },
-          itemStyle: { color: "#4ade80" },
-          z: 8,
-        },
-      ],
-    })
-  );
-
-  renderLegendExplain(
-    elId,
-    [
-      ["#22d3ee", "solid", offName, measuredDesc],
-      [
-        "#4ade80",
-        "dashed",
-        simName,
-        isEn
-          ? "Reverberation time computed by RART's offline baking pipeline (1:1 watertight geometry and measured temperature/humidity, solved via Acoustic Radiance Transfer and Energy Decay Curve fitting)."
-          : "RART 最终离线烘焙链路计算的混响时间（基于 1:1 封闭几何与实测温湿度，通过声学辐射度传递与能量衰减曲线拟合得到）。",
-      ],
-    ],
-    isEn
-  );
-}
-
-function renderRoomClarityChart(elId, cl, isEn) {
-  const c80Meas = isEn ? "C80 Measured (dB)" : "C80 实测 (dB)";
-  const c80Sim = isEn ? "C80 Simulated (dB)" : "C80 仿真 (dB)";
-  const d50Meas = isEn ? "D50 Measured (%)" : "D50 实测 (%)";
-  const d50Sim = isEn ? "D50 Simulated (%)" : "D50 仿真 (%)";
-
-  makeChart(
-    elId,
-    Object.assign({}, window.chartTheme, {
-      grid: { left: 54, right: 54, top: 52, bottom: 40 },
-      tooltip: Object.assign({}, window.chartTheme.tooltip, { trigger: "axis" }),
-      legend: Object.assign({}, window.chartTheme.legend, {
-        data: [c80Meas, c80Sim, d50Meas, d50Sim],
-      }),
-      xAxis: Object.assign(window.axisX(""), { type: "category", data: B.bandLabels }),
-      yAxis: [
-        Object.assign(window.axisY("C80 (dB)"), { type: "value", nameGap: 38 }),
-        {
-          type: "value",
-          name: "D50 (%)",
-          nameLocation: "middle",
-          nameGap: 38,
-          nameRotate: -90,
-          nameTextStyle: { color: "#66738a", fontSize: 12 },
-          axisLine: { show: false },
-          axisLabel: { color: "#9aa7b8" },
-          splitLine: { show: false },
-          min: 0,
-          max: 65,
-        },
-      ],
-      series: [
-        {
-          name: c80Meas,
-          type: "line",
-          yAxisIndex: 0,
-          data: cl.c80Official,
-          symbolSize: 7,
-          lineStyle: { width: 3, color: "#22d3ee" },
-          itemStyle: { color: "#22d3ee" },
-        },
-        {
-          name: c80Sim,
-          type: "line",
-          yAxisIndex: 0,
-          data: cl.c80Sim,
-          symbol: "emptyCircle",
-          symbolSize: 6,
-          lineStyle: { width: 2.2, type: "dashed", color: "#4ade80" },
-          itemStyle: { color: "#4ade80" },
-        },
-        {
-          name: d50Meas,
-          type: "bar",
-          yAxisIndex: 1,
-          barMaxWidth: 14,
-          data: cl.d50Official,
-          itemStyle: { color: "rgba(167,139,250,0.45)", borderRadius: [3, 3, 0, 0] },
-        },
-        {
-          name: d50Sim,
-          type: "bar",
-          yAxisIndex: 1,
-          barMaxWidth: 14,
-          data: cl.d50Sim,
-          itemStyle: { color: "rgba(224,169,74,0.68)", borderRadius: [3, 3, 0, 0] },
-        },
-      ],
-    })
-  );
-
-  renderLegendExplain(
-    elId,
-    isEn
-      ? [
-          [
-            "#22d3ee",
-            "solid",
-            "C80 Measured / Simulated (left axis, dB)",
-            "Musical clarity index: logarithmic ratio of early sound energy (0–80 ms) to late reverberant energy (>80 ms); higher values sound clearer.",
-          ],
-          [
-            "#e0a94a",
-            "bar",
-            "D50 Measured / Simulated (right axis, %)",
-            "Speech definition index: fraction of total sound energy arriving within the first 50 ms, capturing the direct + early reflection balance.",
-          ],
-        ]
-      : [
-          [
-            "#22d3ee",
-            "solid",
-            "C80 实测 / 仿真（左轴，dB）",
-            "音乐清晰度指标，80 ms 内早期声能与 80 ms 后晚期混响声能的对数比值，越高听感越清晰。",
-          ],
-          [
-            "#e0a94a",
-            "bar",
-            "D50 实测 / 仿真（右轴，%）",
-            "语音明晰度指标，前 50 ms 早期声能占总声能的百分比，反映直达声与早期反射能量比例。",
-          ],
-        ],
-    isEn
-  );
-}
-
-function renderRoomTable(headId, bodyId, room, isEn) {
-  const offName = isEn ? room.officialLabelEn : room.officialLabel;
-  const simName = isEn ? room.simLabelEn : room.simLabel;
-  const metricCol = isEn ? "Metric" : "指标";
-  const meanCol = isEn ? "Mean |Δ|" : "平均 |Δ|";
-  const errRowLabel = isEn ? "Relative Error Δ (Sim vs. Measured)" : "相对误差 Δ（仿真 vs 实测）";
-
-  document.getElementById(headId).innerHTML =
-    `<tr><th>${metricCol}</th>${B.bandLabels.map((b) => `<th class="num">${b}</th>`).join("")}<th class="num">${meanCol}</th></tr>`;
-
-  const diffs = room.simulated.map((v, i) => relErrPct(v, room.official[i]));
-  const rows = [
-    `<tr><td><strong>${offName}</strong></td>${room.official
-      .map((v) => `<td class="num"><strong>${v.toFixed(3)} s</strong></td>`)
-      .join("")}<td class="num faint">—</td></tr>`,
-    `<tr><td><strong>${simName}</strong></td>${room.simulated
-      .map((v) => `<td class="num">${v.toFixed(3)} s</td>`)
-      .join("")}<td class="num ok"><strong>${room.meanErr.toFixed(2)}%</strong></td></tr>`,
-    `<tr class="summary-row"><td>${errRowLabel}</td>${diffs
-      .map((d) => `<td class="num ${window.fmt.cls(d, 5, 10)}">${fmtSigned(d, 1, "%")}</td>`)
-      .join("")}<td class="num ok">${room.meanErr.toFixed(2)}%</td></tr>`,
-  ];
-  document.getElementById(bodyId).innerHTML = rows.join("");
+function renderRetest(en) {
+  const keys = Object.keys(B.rooms);
+  const t = (zh, english) => en ? english : zh;
+  const axes = (x,y) => ({
+    ...window.chartTheme,
+    tooltip: {...window.chartTheme.tooltip, trigger:"axis"},
+    xAxis: {...window.axisX(""), type:"category", data:x},
+    yAxis: {...window.axisY(y), type:"value"}
+  });
+  makeChart("chart-overview", {
+    ...axes(keys.map(k=>k.toUpperCase()), "MAPE (%)"),
+    series:[{type:"bar", barMaxWidth:64, itemStyle:{color:"#22d3ee"},
+      label:{show:true,position:"top",color:"#cbd5e1",formatter:"{c}%"},
+      data:keys.map(k=>+B.rooms[k].mape.toFixed(2))}]
+  });
+  for (const [k,r] of Object.entries(B.rooms)) {
+    const labels = B.bandLabels.map((s,i)=>r.error[i]===null ? s+" *" : s);
+    const series = [
+      [t("实测中位数","Measured median"),r.t20,"#22d3ee"],
+      ["ART",r.sim,"#fbbf24"],
+      [t("ART 双倍射线","ART twice the rays"),r.double,"#a78bfa"]
+    ];
+    makeChart("chart-"+k+"-rt", {
+      ...axes(labels,"T20 (s)"),
+      series: series.map(([name,data,color],i)=>({
+        type:"line",name,data,color,symbolSize:7,lineStyle:{type:i===2?"dashed":"solid"}
+      }))
+    });
+    document.getElementById("thead-"+k).innerHTML = "<tr><th>T20 (s)</th>"+labels.map(b=>'<th class="num">'+b+'</th>').join("")+"</tr>";
+    const rows = [...series,[t("相对偏差","Relative error"),r.error]];
+    document.getElementById("tbody-"+k).innerHTML = rows.map(([name,values],i)=>
+      "<tr><td>"+name+"</td>"+values.map(v=>'<td class="num">'+(v===null?"—":i===3?fmtSigned(v,2,"%"):v.toFixed(4))+"</td>").join("")+"</tr>").join("");
+    document.getElementById("stats-"+k).textContent =
+      "MAPE "+r.mape.toFixed(2)+"% · "+r.count+" RIR · "+r.temperature+" °C · "+r.humidity+"% RH · "+
+      r.geometry.area_m2.toFixed(2)+" m² · "+t("边界边 ","Boundary edges ")+r.geometry.edges_used_once+
+      t(" · 多于两面共边 "," · Edges with >2 faces ")+r.geometry.edges_used_gt2;
+    document.getElementById("sampling-"+k).textContent =
+      r.points+t(" 点/m²"," points/m²")+" × "+r.rays+t(" 射线/点"," rays/point")+
+      t(" · 射线加倍后的最大相对变化 "," · Largest shift with twice the rays ")+r.sensitivity.toFixed(2)+"%"+
+      t(" · 基准逃逸射线 "," · Escaped rays ")+r.primaryQC.escaped+"/"+r.primaryQC.total+
+      t(" · 镜面缺样回退列 "," · Specular fallback columns ")+r.primaryQC.specularFallback+"/"+r.primaryQC.paths;
+  }
 }
 
 function deltaBandChart(elId, seriesList, yMin, yMax, explainItems, isEn) {
@@ -883,33 +603,8 @@ function renderRsDiff(utdElId, covElId, rsObj, sceneDescZh, sceneDescEn, isEn) {
 function renderAllDynamic() {
   const isEn = currentLang() === "en";
 
-  const BRAS_T20_DESC = isEn
-    ? "Published room impulse response measurements from the BRAS dataset (reverberation time T20 fitted over the ISO 3382 −5…−25 dB window)."
-    : "BRAS 数据集公布的房间脉冲响应实测值（按 ISO 3382 −5…−25 dB 窗口线性拟合得到的混响时间 T20）。";
-  const SRIRACHA_T30_DESC = isEn
-    ? "Median across multi-position measured impulse responses from the SRIRACHA dataset (reverberation time T30 fitted over the ISO 3382 −5…−35 dB window)."
-    : "SRIRACHA 数据集多测点实测脉冲响应中位数（按 ISO 3382 −5…−35 dB 窗口线性拟合得到的混响时间 T30）。";
-
-  /* 3D HUD & Legend Labels */
   render3DLabels(isEn);
-
-  /* Overview */
-  renderOverviewChart(isEn);
-
-  /* CR2 */
-  renderRoomRtChart("chart-cr2-rt", B.cr.cr2, BRAS_T20_DESC, isEn);
-  renderRoomClarityChart("chart-cr2-clarity", B.cr.cr2.clarity, isEn);
-  renderRoomTable("thead-cr2", "tbody-cr2", B.cr.cr2, isEn);
-
-  /* CR3 */
-  renderRoomRtChart("chart-cr3-rt", B.cr.cr3, BRAS_T20_DESC, isEn);
-  renderRoomClarityChart("chart-cr3-clarity", B.cr.cr3.clarity, isEn);
-  renderRoomTable("thead-cr3", "tbody-cr3", B.cr.cr3, isEn);
-
-  /* CR4 */
-  renderRoomRtChart("chart-cr4-rt", B.cr.cr4, BRAS_T20_DESC, isEn);
-  renderRoomClarityChart("chart-cr4-clarity", B.cr.cr4.clarity, isEn);
-  renderRoomTable("thead-cr4", "tbody-cr4", B.cr.cr4, isEn);
+  renderRetest(isEn);
 
   /* RS1 */
   deltaBandChart(
@@ -1070,12 +765,6 @@ function renderAllDynamic() {
     isEn
   );
 
-  /* SRIRACHA SR & SRA */
-  renderRoomRtChart("chart-sr-rt", B.sriracha.sr, SRIRACHA_T30_DESC, isEn);
-  renderRoomTable("thead-sr", "tbody-sr", B.sriracha.sr, isEn);
-
-  renderRoomRtChart("chart-sra-rt", B.sriracha.sra, SRIRACHA_T30_DESC, isEn);
-  renderRoomTable("thead-sra", "tbody-sra", B.sriracha.sra, isEn);
 }
 
 renderAllDynamic();

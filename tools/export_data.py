@@ -452,15 +452,19 @@ def read_rig(h5_path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--studio", default="/Users/tkalpha/prj/261204-space-audio")
-    ap.add_argument("--room1-obj", default="/Users/tkalpha/prj/261208-sa-temp/room1/room_zxy_s.obj")
-    ap.add_argument("--room1-h5", default="/Users/tkalpha/prj/261208-sa-temp/room1/SRA1-D.h5")
-    ap.add_argument("--room2-obj", default="/Users/tkalpha/prj/261208-sa-temp/room2/cr2_final.obj")
+    workspace = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    data = os.environ.get("RART_DATA_DIR", os.path.join(workspace, "261208-sa-temp"))
+    ap.add_argument("--studio", default=os.path.join(workspace, "261204-space-audio"))
+    ap.add_argument("--room1-obj", default=os.path.join(data, "room1/room_zxy_s.obj"))
+    ap.add_argument("--room1-h5", default=os.path.join(data, "room1/SRA1-D.h5"))
+    ap.add_argument("--room2-obj", default=os.path.join(data, "room2/cr2_final.obj"))
     ap.add_argument("--room3-obj",
-                    default="/Users/tkalpha/prj/261208-sa-temp/cr4/cr4_final/mesh.obj",
+                    default=os.path.join(data, "cr4/cr4_final/mesh.obj"),
                     help="CSG 去重 + 法向定向后的真实几何（EVAL03 §15）")
-    ap.add_argument("--out", default="data")
+    ap.add_argument("--out", default="legacy-export")
     a = ap.parse_args()
+    if os.path.isfile(os.path.join(a.out, "benchmarks.json")):
+        ap.error("Legacy exporter cannot overwrite the current benchmark dataset. Use retest/export.py.")
     os.makedirs(a.out, exist_ok=True)
     meshes = os.path.join(a.out, "meshes")
     os.makedirs(meshes, exist_ok=True)

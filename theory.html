@@ -234,7 +234,7 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     <div class="hero-meta">
       <span class="pill pill-cyan">6-Path Hybrid Acoustic Pipeline</span>
       <span class="pill pill-amber">1 m Pressure Reference · 6 Octave Bands</span>
-      <span class="pill pill-green">Zero-Latency Binaural DSP</span>
+      <span class="pill pill-green">Low-Latency Binaural DSP</span>
     </div>
     <h1 data-lang="zh">声学原理与六路渲染管线</h1>
     <h1 data-lang="en">Acoustic Theory &amp; Six-Path Rendering Pipeline</h1>
@@ -250,6 +250,15 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       late reverberation decay statistics from Acoustic Radiance Transfer (ART / MoD-ART), and an input-driven multiband orthogonal Feedback Delay Network (FDN).
       All six paths share a unified <strong>1 m free-field reference pressure convention</strong> ($p_{1\,\text{m}} = 1$) with strict energy conservation across frequency, time, and binaural space.
     </p>
+
+    <div class="note warn">
+      <span data-lang="zh"><b>架构上限与默认开通范围</b>　「六路」描述的是能力天花板，不等于默认全部启用。默认构建与默认烘焙包实际开通<strong>直达声、一阶镜面反射与共享 FDN</strong>三条主干；早期散射抽头在单源 / 多源配置中为空（<code>diffuse</code> 未启用），FEM 低频模态默认关闭（<code>--fem</code> 显式开启，0.25 m 体素、120 Hz 上限），常规烘焙包写出 <code>None</code>。因此本页所列为各通路的物理与数学定义，实现覆盖度须按包与开关核对。</span>
+      <span data-lang="en"><b>Architectural ceiling vs. default scope</b> — “six paths” describes the capability ceiling, not what is on by default. A default build and default bundle actually enable <strong>direct sound, first-order specular reflections and the shared FDN</strong>; early-diffuse taps are empty in the single-source and multi-source configurations (<code>diffuse</code> not enabled), and FEM low-frequency modal paths are off unless <code>--fem</code> is passed (0.25 m voxels, 120 Hz cap), with regular bundles writing <code>None</code>. Everything below therefore defines each path physically and mathematically; actual coverage must be checked per bundle and per switch.</span>
+    </div>
+    <div class="note">
+      <span data-lang="zh"><b>数据与平台说明</b>　本站早期版本引用的房间误差、时延与回调耗时均为历史结果，已不再作为当前精度或性能宣称；当前声学结论请见<a href="rooms.html#retest">新一轮五房 1/1 倍频程 T20 复测</a>。本机仅验证 <code>x86_64-pc-windows-gnu</code>；macOS 走 Accelerate，但 macOS 烘焙、浏览器实时峰值与真实房间响应未测。</span>
+      <span data-lang="en"><b>Data &amp; platform note</b> — room-error, timing and callback-latency figures quoted by earlier versions of this site are historical and are no longer current accuracy or performance claims; see the <a href="rooms.html#retest">new 5-room 1/1-octave T20 retest</a> for current acoustic results. Only <code>x86_64-pc-windows-gnu</code> has been verified locally; macOS uses Accelerate, but macOS baking, in-browser peak load and real-room response are untested.</span>
+    </div>
 
     <div class="signal-map">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 468" role="img" aria-label="RART Six-Path Hybrid Acoustic Pipeline">
@@ -489,7 +498,7 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
         </text>
         <text x="1045" y="294" text-anchor="middle" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="10.5">(y_L[n], y_R[n])</text>
         <rect x="1010" y="303" width="70" height="18" rx="9" fill="#0d2922" stroke="#4ade80" stroke-opacity="0.45"/>
-        <text x="1045" y="315" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, monospace" font-size="9.5">0 allocs</text>
+        <text x="1045" y="315" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, monospace" font-size="9.5">0 allocs · steady</text>
       </svg>
     </div>
 
@@ -747,7 +756,7 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     <ul class="ul-clean" data-lang="zh">
       <li><strong>去 ITD 对齐插值与 $O(1)$ 球面索引</strong>：离线烘焙的 HRIR 表将各方向脉冲响应剥离耳间延迟（残余延迟 $d_L, d_R$ 独立存储），避免直接插值引发的高频梳状滤波。运行时在 $72\times 36$ 球面经纬网格上 $O(1)$ 检索 $k=4$ 近邻并按球面角距离倒数加权（命中实测点 $\theta &lt; 10^{-4}\;\text{rad}$ 时直接精确返回，保护耳廓陷波特征）。</li>
       <li><strong>Hann 窗控 Sinc 分数延迟重建</strong>：对插值后的双耳 HRIR 施加连续子采样延迟 $d = i + f$，核函数为 $h[n] \propto \operatorname{sinc}(n-f)\cdot\tfrac{1}{2}\!\left(1+\cos\tfrac{\pi(n-f)}{M}\right)$（$|n-f|\le M$，归一化使 $\sum h[n]=1$），再送入分区 overlap-save FFT 卷积器。</li>
-      <li><strong>阈值刷新与转头防尖刺</strong>：头动角位移超过 <code>ir_update_deg</code>（默认 $2^\circ$）时触发无缝交叉淡变；直达路径永远立即刷新，早期路径按角度误差最大优先、每块分摊限流（默认最多 2 条/块），保持稳态与转头全程零堆分配。</li>
+      <li><strong>阈值刷新与转头防尖刺</strong>：头动角位移超过 <code>ir_update_deg</code>（默认 $2^\circ$）时触发无缝交叉淡变；直达路径永远立即刷新，早期路径按角度误差最大优先、每块分摊限流（默认最多 2 条/块）。<b>范围</b>：零堆分配只适用于预分配 FOA 渲染器的稳态回调；非空反射列表的每源收集、JSON 接收与引擎切换不在其内。</li>
       <li><strong>扩散场 HRIR 与耳间相干度（IACC）混合</strong>：无单一方向的低频模态路（Path 4）与晚期混响（Path 6）采用全方向球面平均的<strong>扩散场 HRIR</strong>。对晚期正交双通道输出 $(L_0, L_1)$，按目标相干系数 $c \in [0, 1]$（默认 $c = 0.3$）执行功率守恒混合：</li>
     </ul>
     <ul class="ul-clean" data-lang="en">
