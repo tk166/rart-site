@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-lang="zh"
+<html lang="en" data-lang="en"
   data-title-zh="声学原理与六路渲染管线 · RART — Rust Acoustic Radiance Transfer"
   data-title-en="Acoustic Theory &amp; 6-Path Pipeline · RART — Rust Acoustic Radiance Transfer">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>声学原理与六路渲染管线 · RART — Rust Acoustic Radiance Transfer</title>
+<title>Acoustic Theory &amp; 6-Path Pipeline · RART — Rust Acoustic Radiance Transfer</title>
 <meta name="description" content="RART 声学理论与渲染/离线求解管线参考：六路实时双耳渲染（直达、早反、散射、FEM 模态、ART/MoD-ART、正交 FDN）、离线有限板 KA、UTD/BTM 边缘衍射及默认配置与适用边界。">
 <script>
 (function () {
   try {
     var saved = localStorage.getItem("rart_site_lang") || localStorage.getItem("rart_theory_lang");
-    var lang = (saved === "en" || saved === "zh") ? saved : "zh";
+    var lang = (saved === "en" || saved === "zh") ? saved : "en";
     document.documentElement.dataset.lang = lang;
     document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
   } catch (e) {}
