@@ -3,6 +3,12 @@ import { mountRoom, meshAreas } from "./room3d.js?v=23";
 
 const B = window.BENCHMARKS;
 const S = window.SCENE;
+
+for (const el of document.querySelectorAll("[data-rs-time]")) {
+  const summary = B.rs[el.dataset.rsTime].summary;
+  el.textContent = el.dataset.fields.split(",")
+    .map(key => summary[key].toFixed(Number(el.dataset.precision))).join("–");
+}
 const C = window.COLORS;
 
 const chartMap = new Map();
@@ -330,11 +336,11 @@ function renderCrIso(roomKey, isEn) {
     renderLegendExplain(chartId, isEn
       ? [
           ["#22d3ee", "solid", mName, `Median Schroeder backward-integrated energy decay curve over all 10 measured dodecahedron RIRs in ${roomKey.toUpperCase()}.`],
-          ["#fbbf24", "dashed", sName, "Median Schroeder EDC computed from 1 ms energy histograms (rart-eval sim-rt, 50k rays, random-incidence α, ISO air)."],
+          ["#fbbf24", "dashed", sName, "Median Schroeder EDC computed from 1 ms energy histograms (rart-eval sim-rt, 50k rays, random-incidence α, ISO air). Curves are clipped at −55 dB."],
         ]
       : [
           ["#22d3ee", "solid", mName, `${roomKey.toUpperCase()} 全部 10 条实测脉冲响应的 Schroeder 逆向积分能量衰减中位曲线。`],
-          ["#fbbf24", "dashed", sName, "由 rart-eval sim-rt（50,000 射线、随机入射吸声、ISO 空气吸收）1 ms 能量直方图积分得到的仿真衰减曲线。"],
+          ["#fbbf24", "dashed", sName, "由 rart-eval sim-rt（50,000 射线、随机入射吸声、ISO 空气吸收）1 ms 能量直方图积分得到的仿真衰减曲线。两条曲线的显示下限为 −55 dB。"],
         ],
       isEn
     );
@@ -417,8 +423,8 @@ function renderRsEtc(rsKey, isEn) {
     ? (rsKey === "rs6" ? "RART Sim · 2nd-Order BTM (G2)" : rsKey === "rs3" ? "RART Sim · Multi-KA 3DGL (G2)" : "RART Simulated ETC")
     : (rsKey === "rs6" ? "RART 仿真 · 二阶 BTM（G2）" : rsKey === "rs3" ? "RART 仿真 · 多阶 KA 3DGL（G2）" : "RART 仿真响度包络");
   const g1Name = isEn
-    ? (rsKey === "rs6" ? "Without Double-Diff (G1)" : "RART Economic SEP (G1)")
-    : (rsKey === "rs6" ? "关闭二阶衍射（G1 对照）" : "RART 经济型 SEP（G1）");
+    ? (rsKey === "rs6" ? "Economic profile (G1)" : "RART Economic SEP (G1)")
+    : (rsKey === "rs6" ? "经济配置（G1 对照）" : "RART 经济型 SEP（G1）");
 
   const markLines = (c.markers || []).map(mk => ({
     xAxis: String(c.t_ms.reduce((best, v) => (Math.abs(v - mk.t_ms) < Math.abs(best - mk.t_ms) ? v : best), c.t_ms[0])),
@@ -471,8 +477,8 @@ function renderRsEtc(rsKey, isEn) {
       ];
   if (c.sim_g1_db) {
     explain.push(isEn
-      ? ["#94a3b8", "dashed", g1Name, rsKey === "rs6" ? "Baseline without 2nd-order BTM double diffraction — misses the occluded double-edge pulses completely." : "Unified universal-economic profile (SEP + complex6, 10.5 ms/pos)."]
-      : ["#94a3b8", "dashed", g1Name, rsKey === "rs6" ? "关闭二阶 BTM 衍射时的对照组：箱后双阴影区的绕射主峰整体缺失，直观印证二阶衍射的必要性。" : "通用经济型参数组（SEP + complex6，仅 10.5 ms/pos）。"]
+      ? ["#94a3b8", "dashed", g1Name, rsKey === "rs6" ? "G1 disables both double-edge and lit-side diffraction and uses five samples per band." : "Unified universal-economic profile (SEP + complex6, " + B.rs.rs3.summary.sim_ms_g1.toFixed(1) + " ms/pos)."]
+      : ["#94a3b8", "dashed", g1Name, rsKey === "rs6" ? "G1 同时关闭双棱绕射和受照侧绕射，每带采用 5 个子频点。" : "通用经济型参数组（SEP + complex6，仅 " + B.rs.rs3.summary.sim_ms_g1.toFixed(1) + " ms/pos）。"]
     );
   }
   renderLegendExplain(chartId, explain, isEn);
@@ -547,8 +553,8 @@ function renderRs3(isEn) {
     }],
   });
   renderLegendExplain("chart-rs3-time", isEn
-    ? [["#4ade80", "bar", timeSeriesName, "Predicted multi-bounce arrival time (c = 341.63 m/s at 17.3 °C) minus measured SOFA onset across all 7 groups (orders 0–4)."]]
-    : [["#4ade80", "bar", timeSeriesName, "采用场景实测声速 c = 341.63 m/s（17.3 °C）预测的 0–4 阶 7 组反射到达时刻减实测起跳时刻。"]],
+    ? [["#4ade80", "bar", timeSeriesName, "Inner-face path length divided by 341.63 m/s minus measured onset (25% of the smoothed peak). Maximum absolute error 0.863 ms."]]
+    : [["#4ade80", "bar", timeSeriesName, "按板内表面路径长度与声速 341.63 m/s 计算到达时刻，减去实测包络达到峰值 25% 的时刻。最大绝对误差 0.863 ms。"]],
     isEn
   );
 
@@ -563,12 +569,12 @@ function renderRs3(isEn) {
     isEn
       ? [
           ["#4ade80", "solid", "Best 3DGL + complex19 Mean |Δ|", "Exact 3D Gauss-Legendre cascaded Kirchhoff integral with 19-band complex directivity (27/30 = 90.0% within ±3 dB)."],
-          ["#fbbf24", "solid", "Economic SEP + complex6 Mean |Δ|", "Separable 1D×1D Fresnel fast path with 6-band complex directivity (24/30 = 80.0% pass, only 10.5 ms/pos)."],
+          ["#fbbf24", "solid", "Economic SEP + complex6 Mean |Δ|", "Separable 1D×1D Fresnel fast path with 6-band complex directivity (24/30 = 80.0% pass, only " + B.rs.rs3.summary.sim_ms_g1.toFixed(1) + " ms/pos)."],
           ["#38bdf8", "dashed", "Signed Mean Δ", "Near-zero systematic bias across 250 Hz–4 kHz (+0.62 dB overall)."],
         ]
       : [
           ["#4ade80", "solid", "特化最优 3DGL + complex19 平均 |Δ|", "三维 Gauss-Legendre 级联 Kirchhoff 积分 + 19 频段复指向性（250–4k 达标 27/30 = 90.0%，MAE 1.59 dB）。"],
-          ["#fbbf24", "solid", "通用经济型 SEP + complex6 平均 |Δ|", "1D×1D 可分离 Fresnel 快速通路 + 6 带复指向性（24/30 = 80.0%，单测位仅 10.5 ms）。"],
+          ["#fbbf24", "solid", "通用经济型 SEP + complex6 平均 |Δ|", "1D×1D 可分离 Fresnel 快速通路 + 6 带复指向性（24/30 = 80.0%，单测位仅 " + B.rs.rs3.summary.sim_ms_g1.toFixed(1) + " ms）。"],
           ["#38bdf8", "dashed", "带符号均值 Δ", "250 Hz–4 kHz 整体系统偏置仅 +0.62 dB，高阶频带趋势与实测高度吻合。"],
         ],
     isEn
@@ -697,12 +703,12 @@ function renderAllDynamic() {
   deltaBandChart("chart-rs2-diff", B.rs.rs2.diffShadow, -10, 6,
     isEn
       ? [
-          ["#fbbf24", "solid", "1 m / 2 m Boundary Zone (KA)", "Mean MAE 2.12 dB with 80/80 full coverage (replaces legacy +21.6 dB UTD lit-boundary overshoot)."],
-          ["#94a3b8", "dashed", "1 m / 2 m Shadow Zone (UTD)", "Open-baffle back-half-space UTD restores 30/40 shadow cells without degrading lit zones."],
+          ["#fbbf24", "solid", "1 m / 2 m Boundary Zone (KA)", "Mean MAE 2.12 dB with 80/80 coverage, 58/80 within ±3 dB."],
+          ["#94a3b8", "dashed", "1 m / 2 m Shadow Zone (UTD)", "UTD MAE 7.06 dB over 30 valid cells. Ten cells have no separate pulse in the scoring window."],
         ]
       : [
-          ["#fbbf24", "solid", "1 m / 2 m 边缘衍射区（KA）", "均值 MAE 2.12 dB、80/80 满覆盖（彻底消除旧版受照边界 UTD +21.6 dB 发散）。"],
-          ["#94a3b8", "dashed", "1 m / 2 m 背面阴影区（UTD）", "开板背面半空间衍射自动唤醒 30/40 阴影格，且不污染受照区。"],
+          ["#fbbf24", "solid", "1 m / 2 m 边缘衍射区（KA）", "均值 MAE 2.12 dB、覆盖 80/80，58/80 在 ±3 dB 内。"],
+          ["#94a3b8", "dashed", "1 m / 2 m 背面阴影区（UTD）", "UTD 在 30 个有效格的 MAE 为 7.06 dB，另有 10 格缺测。"],
         ],
     isEn
   );

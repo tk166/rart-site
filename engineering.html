@@ -12,6 +12,7 @@
 </script>
 <link rel="stylesheet" href="assets/site.css?v=14">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b0e13'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%2322d3ee' font-family='serif' font-size='20' font-weight='bold'>R</text></svg>">
 </head>
 <body>
 
@@ -39,7 +40,7 @@
   <section>
     <div class="hero-meta">
       <span class="pill pill-green">GNU GPL-3.0-or-later</span>
-      <span class="pill pill-cyan">446 Checks Passed · 0 Failed · 3 Ignored · Windows x64 GNU</span>
+      <span class="pill pill-cyan">572 Checks Passed · 0 Failed · 34 Ignored · Windows x64 GNU</span>
       <span class="pill pill-amber">Zero-Alloc Hot Path (Steady State)</span>
     </div>
     <h1><span data-lang="zh">工程架构与开源仓库</span><span data-lang="en">Engineering &amp; Open-Source Repositories</span></h1>
@@ -56,8 +57,8 @@
     <div class="grid grid-4">
       <div class="card metric">
         <div class="k"><span data-lang="zh">自动化测试</span><span data-lang="en">Automated Tests</span></div>
-        <div class="v ok">405</div>
-        <div class="n"><span data-lang="zh">Windows x86_64 GNU 实测：core 405（33 忽略）· baker 40 · spatial 56（1 忽略）· AR 19 · web 宿主 2；verify.ps1 -Offline 合计 446 通过 / 0 失败 / 3 忽略（2026-12-30）。各项重叠，勿相加。旧版「399 / 320 / 53 / 26」为本机修复前的历史计数</span><span data-lang="en">Measured on Windows x86_64 GNU: core 405 (33 ignored) · baker 40 · spatial 56 (1 ignored) · AR 19 · web host 2; verify.ps1 -Offline totals 446 passed / 0 failed / 3 ignored (2026-12-30). Counts overlap — do not sum. The earlier 399 / 320 / 53 / 26 figures are pre-fix history</span></div>
+        <div class="v ok">572</div>
+        <div class="n"><span data-lang="zh">2026-12-31 · Windows x86_64 GNU · <code>verify.ps1 -FullCore -Offline</code>。Core 429、Baker 66、Spatial 56、AR 19、Web 宿主 2 项通过。0 项失败，34 项忽略。</span><span data-lang="en">2026-12-31 · Windows x86_64 GNU · <code>verify.ps1 -FullCore -Offline</code>. Core 429, Baker 66, Spatial 56, AR 19 and Web host 2 passed. 0 failed, 34 ignored.</span></div>
       </div>
       <div class="card metric">
         <div class="k"><span data-lang="zh">实时渲染依赖</span><span data-lang="en">Runtime FFI Surface</span></div>
@@ -116,7 +117,7 @@
           <li><code>pose</code> / <code>runtime</code>: soft-gated Fusion, single-channel <code>YawAnchor</code>, lock-free SPSC queue</li>
         </ul>
         <div class="repo-foot">
-          <span class="badge ok">405 tests · 0 warn · Windows GNU</span>
+          <span class="badge ok">429 tests passed · Windows GNU</span>
           <a class="repo-link" href="https://github.com/tk166/rart-core" target="_blank" rel="noopener">tk166/rart-core ↗</a>
         </div>
       </article>
@@ -437,8 +438,8 @@
       </svg>
     </div>
     <div class="note warn" style="margin-top:14px">
-      <span data-lang="zh"><b>平台与默认通路</b>　本机只验证 <code>x86_64-pc-windows-gnu</code>；macOS 使用 Accelerate，但 macOS 烘焙、浏览器真实 AudioWorklet 峰值、音频设备与真实房间响应均未测。「六路」是架构上限而非默认全开：默认构建与默认烘焙包开通直达、一阶镜面与共享 FDN，早期散射抽头在单源/多源配置中为空，FEM 低频模态默认关闭。旧版页面中的精度与耗时数字（如回调耗时、误差百分比）一律为历史记录，不再作为当前指标。</span>
-      <span data-lang="en"><b>Platform &amp; default paths</b> — only <code>x86_64-pc-windows-gnu</code> is verified locally; macOS uses Accelerate, but macOS baking, real AudioWorklet peak load, audio devices and real-room response remain untested. “Six paths” is the architectural ceiling, not a default: a default build and default bundle enable direct sound, first-order specular and the shared FDN, early-diffuse taps are empty in the single- and multi-source configurations, and FEM modal paths are off by default. Every accuracy or timing figure carried over from the earlier site (callback timing, error percentages) is a historical record, not a current metric.</span>
+      <span data-lang="zh"><b>平台与默认通路</b>　本机只验证 <code>x86_64-pc-windows-gnu</code>；macOS 使用 Accelerate，但 macOS 烘焙、浏览器真实 AudioWorklet 峰值、音频设备端到端延迟尚未实测。「六路」是架构上限而非默认全开：默认构建与默认烘焙包开通直达、一阶镜面与共享 FDN，早期散射抽头在单源/多源配置中为空，FEM 低频模态默认关闭。<a href="rooms.html#retest">查看五房间与六个自由场场景的复测结果</a>。</span>
+      <span data-lang="en"><b>Platform &amp; default paths</b> — only <code>x86_64-pc-windows-gnu</code> is verified locally; macOS uses Accelerate, but macOS baking, real AudioWorklet peak load, and end-to-end audio device latency remain untested. “Six paths” is the architectural ceiling, not a default: a default build and default bundle enable direct sound, first-order specular and the shared FDN, early-diffuse taps are empty in the single- and multi-source configurations, and FEM modal paths are off by default. <a href="rooms.html#retest">See results for five rooms and six free-field scenes</a>.</span>
     </div>
   </section>
 

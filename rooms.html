@@ -141,9 +141,9 @@
     <!-- ── OVERVIEW ── -->
     <section id="overview" class="scene-section">
       <div id="retest" class="scene-header"><h1><span data-lang="zh">五个房间的混响时间与 11 景全套验证</span><span data-lang="en">Reverberation in Five Rooms &amp; 11-Scene Validation</span></h1><span class="scene-cat">ART · RT · KA · UTD/BTM · 125 Hz – 4 kHz</span></div>
-      <p class="lead"><span data-lang="zh">真实房间在每条实测脉冲响应上按一倍频程计算 T20 中位数并与 ART 整体能量衰减曲线对比；CR2–CR4 进一步补充 10 对真实测位的全套 ISO 3382-1 指标（EDT / C80 / D50 / Ts / EDC）。下方 RS1–RS6 自由场物理基准已使用主仓最新求解器（复指向性 + 多阶级联 KA + 统一可见性 UTD + 2D 对称 BTM）全量复跑并配备 3D 模型与实测/仿真响度时间轴（ETC）。</span><span data-lang="en">Real rooms compare per-octave median measured T20 against room-wide ART energy decay, while CR2–CR4 add full 10-pair ISO 3382-1 metrics (EDT, C80, D50, Ts, Schroeder EDC). Free-field scenes RS1–RS6 have been freshly re-baked with the latest main-branch solver (complex directivity, cascaded multi-order KA, unified UTD &amp; symmetric 2D BTM) with interactive 3D geometry and measured vs. simulated Energy-Time Curves (ETC).</span></p>
+      <p class="lead"><span data-lang="zh">真实房间在每条实测脉冲响应上按一倍频程计算 T20 中位数并与 ART 整体能量衰减曲线对比；CR2–CR4 进一步补充 10 对真实测位的ISO 3382-1 指标与衰减曲线（EDT / C80 / D50 / Ts / T30 / EDC）。下方 RS1–RS6 自由场物理基准已使用2026-12-31 本地构建的求解器（复指向性 + 多阶级联 KA + 统一可见性 UTD + 2D 对称 BTM）全量复跑并配备 3D 模型与实测/仿真响度时间轴（ETC）。</span><span data-lang="en">Real rooms compare per-octave median measured T20 against room-wide ART energy decay, while CR2–CR4 add 10-pair ISO 3382-1 metrics and decay curves (EDT, C80, D50, Ts, T30, Schroeder EDC). Free-field scenes RS1–RS6 have been freshly re-baked with the 2026-12-31 local build (complex directivity, cascaded multi-order KA, unified UTD &amp; symmetric 2D BTM) with interactive 3D geometry and measured vs. simulated Energy-Time Curves (ETC).</span></p>
       <div class="card"><h3><span data-lang="zh">五个真实房间的 ART T20 误差（MAPE）</span><span data-lang="en">ART T20 Error by Room (MAPE)</span></h3><div id="chart-overview" class="chart chart-sm"></div></div>
-      <p><span data-lang="zh">星号标出因截断排除的频带。BRAS 采用官方场景温湿度与拟合材料中心频取值，SR 与 SRA 沿用既有标定吸声率与散射系数 0.5；全部 RS1–RS6 仿真均采用官方 BRAS Genelec 8020C 实测指向性，零场景拟合。</span><span data-lang="en">An asterisk marks bands excluded for truncation. BRAS uses official scenario temperature/humidity and fitted material values; SR/SRA use calibrated absorption with scattering 0.5. All RS1–RS6 benchmarks use official measured BRAS Genelec 8020C directivity with zero empirical fitting.</span></p>
+      <p><span data-lang="zh">星号标出因截断排除的频带。BRAS 采用官方场景温湿度与拟合材料中心频取值，SR 与 SRA 沿用既有标定吸声率与散射系数 0.5；全部 RS1–RS6 仿真均采用官方 BRAS Genelec 8020C 实测指向性，未逐场景拟合指向性。耗时为批处理内每测位平均仿真时间，不含程序启动和场景载入。</span><span data-lang="en">An asterisk marks bands excluded for truncation. BRAS uses official scenario temperature/humidity and fitted material values; SR/SRA use calibrated absorption with scattering 0.5. All RS1–RS6 benchmarks use official measured BRAS Genelec 8020C directivity without per-scene directivity fitting. Timings are batch averages per position, excluding startup and scene loading.</span></p>
       <p class="source-note"><a href="https://doi.org/10.14279/depositonce-6726.3">BRAS v3</a> · <a href="https://doi.org/10.14279/depositonce-23943">SRIRACHA</a> · <a href="data/benchmarks.json"><span data-lang="zh">数据及全指标 JSON</span><span data-lang="en">Full benchmark JSON</span> ↓</a> · <a href="data/retest.zip"><span data-lang="zh">仿真输入与日志</span><span data-lang="en">Simulation inputs and logs</span> ↓</a> · <a href="data/scene.json"><span data-lang="zh">3D 几何数据（11 景）</span><span data-lang="en">3D meshes (11 scenes)</span> ↓</a></p>
     </section>
 
@@ -240,7 +240,7 @@
 
     <!-- ── RS1 ── -->
     <section id="rs1" class="scene-section">
-      <div class="rs-fresh-badge">✓ <span data-lang="zh">主仓最新实测复跑 · 官方 8020C 复指向性 · 零拟合</span><span data-lang="en">Fresh Main-Branch Release · Official 8020C Complex Directivity · Zero Fitting</span></div>
+      <div class="rs-fresh-badge">✓ <span data-lang="zh">本地复测 · 2026-12-31 · 官方 8020C 复指向性 · 零拟合</span><span data-lang="en">Local retest · 2026-12-31 · Official 8020C Complex Directivity · Zero Fitting</span></div>
       <div class="scene-header">
         <h2><span data-lang="zh">RS1 · 无限大平面反射</span><span data-lang="en">RS1 · Infinite Plane Reflection</span></h2>
         <span class="scene-cat"><span data-lang="zh">BRAS 物理基准 · 刚性 / 吸声 / 扩散三种边界</span><span data-lang="en">BRAS Reference · Rigid / Absorbing / Diffusing</span></span>
@@ -259,7 +259,7 @@
         <div class="kpi-mini"><div class="k"><span data-lang="zh">全场景 MAE（250–4k）</span><span data-lang="en">Overall MAE (250–4k)</span></div><div class="v ok">1.07 dB</div><div class="n"><span data-lang="zh">133 / 145 格 ≤ 3 dB（91.7%）</span><span data-lang="en">133 / 145 cells ≤ 3 dB (91.7%)</span></div></div>
         <div class="kpi-mini"><div class="k"><span data-lang="zh">刚性板 MAE</span><span data-lang="en">Rigid Plate MAE</span></div><div class="v ok">0.74 dB</div><div class="n"><span data-lang="zh">50 / 50 格 100% 达标</span><span data-lang="en">50 / 50 cells (100% pass)</span></div></div>
         <div class="kpi-mini"><div class="k"><span data-lang="zh">吸声板 MAE</span><span data-lang="en">Absorber Plate MAE</span></div><div class="v ok">0.85 dB</div><div class="n"><span data-lang="zh">44 / 45 格 97.8% 达标</span><span data-lang="en">44 / 45 cells (97.8% pass)</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok">2.28 ms</div><div class="n"><span data-lang="zh">sim-rs-batch · 扩散板 1.61 dB</span><span data-lang="en">sim-rs-batch · Diffuser 1.61 dB</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok"><span data-rs-time="rs1" data-fields="sim_ms" data-precision="2">2.46</span> ms</div><div class="n"><span data-lang="zh">sim-rs-batch · 扩散板 1.61 dB</span><span data-lang="en">sim-rs-batch · Diffuser 1.61 dB</span></div></div>
       </div>
       <div class="card" style="margin-bottom:16px">
         <div class="card-head-row">
@@ -276,7 +276,7 @@
 
     <!-- ── RS2 ── -->
     <section id="rs2" class="scene-section">
-      <div class="rs-fresh-badge">✓ <span data-lang="zh">主仓最新实测复跑 · 有限板 KA + 背面半空间 UTD</span><span data-lang="en">Fresh Main-Branch Release · Finite-Plate KA + Open-Baffle UTD</span></div>
+      <div class="rs-fresh-badge">✓ <span data-lang="zh">本地复测 · 2026-12-31 · 有限板 KA + 背面半空间 UTD</span><span data-lang="en">Local retest · 2026-12-31 · Finite-Plate KA + Open-Baffle UTD</span></div>
       <div class="scene-header">
         <h2><span data-lang="zh">RS2 · 有限方板反射与边缘衍射（1 m / 2 m）</span><span data-lang="en">RS2 · Finite Square Plate Reflection &amp; Edge Diffraction (1 m / 2 m)</span></h2>
         <span class="scene-cat"><span data-lang="zh">BRAS 物理基准 · 镜面区 / 边缘区 / 背面阴影区</span><span data-lang="en">BRAS Reference · Specular / Boundary / Shadow Zones</span></span>
@@ -288,14 +288,14 @@
         <div class="card">
           <h4 style="margin-top:0"><span data-lang="zh">测试场景 3D 几何（2 m 方板示意）</span><span data-lang="en">3D Scene Geometry (2 m Plate Rig)</span></h4>
           <div class="legend-box" id="legend-rs2"></div>
-          <p class="source-note"><span data-lang="zh">覆盖 1 m 与 2 m 刚性/吸声方板共 44 组测位（镜面 100 格 + 边界 80 格 + 背面阴影 40 格）。Kirchhoff 面元积分彻底消除受照边界 UTD 发散（+21 dB → 2.12 dB）。</span><span data-lang="en">44 configs across 1 m &amp; 2 m rigid/absorbing square plates (100 specular, 80 boundary, 40 shadow cells). Kirchhoff integral eliminates lit-boundary UTD overshoot (+21 dB → 2.12 dB).</span></p>
+          <p class="source-note"><span data-lang="zh">覆盖 1 m 与 2 m 刚性/吸声方板共 44 组测位（镜面 100 格 + 边界 80 格 + 背面阴影 40 格）。镜面区卡片报告 G1 UTD，镜面区曲线及边缘区采用 G2 KA。阴影区采用 G2 UTD，10 格在评分窗内没有独立脉冲。</span><span data-lang="en">44 configs across 1 m &amp; 2 m rigid/absorbing square plates (100 specular, 80 boundary, 40 shadow cells). The specular card uses G1 UTD. The specular curves and boundary results use G2 KA. For G2 UTD in shadow, 10 cells have no separate pulse inside the scoring window.</span></p>
         </div>
       </div>
       <div class="kpi-strip">
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">镜面区 MAE</span><span data-lang="en">Specular Zone MAE</span></div><div class="v ok">2.48 dB</div><div class="n"><span data-lang="zh">UTD 统一模式 · 100/100 格覆盖</span><span data-lang="en">Unified UTD · 100/100 coverage</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">边缘区 MAE（KA）</span><span data-lang="en">Boundary Zone MAE (KA)</span></div><div class="v ok">2.12 dB</div><div class="n"><span data-lang="zh">80/80 满覆盖（旧版高达 +21.6 dB）</span><span data-lang="en">80/80 full coverage (was +21.6 dB)</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">背面阴影区覆盖</span><span data-lang="en">Shadow Zone Coverage</span></div><div class="v ok">30 / 40</div><div class="n"><span data-lang="zh">开板背面半空间 UTD 自动唤醒</span><span data-lang="en">Open-baffle back-half-space UTD</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok">1.8–3.7 ms</div><div class="n"><span data-lang="zh">UTD 1.76 ms · KA 3.69 ms</span><span data-lang="en">UTD 1.76 ms · KA 3.69 ms</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">镜面区 MAE</span><span data-lang="en">Specular Zone MAE</span></div><div class="v ok">2.49 dB</div><div class="n"><span data-lang="zh">UTD 统一模式 · 100/100 格覆盖</span><span data-lang="en">Unified UTD · 100/100 coverage</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">边缘区 MAE（KA）</span><span data-lang="en">Boundary Zone MAE (KA)</span></div><div class="v ok">2.12 dB</div><div class="n"><span data-lang="zh">覆盖 80/80，58/80 在 ±3 dB 内</span><span data-lang="en">80/80 covered, 58/80 within ±3 dB</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">背面阴影区覆盖</span><span data-lang="en">Shadow Zone Coverage</span></div><div class="v ok">30 / 40</div><div class="n"><span data-lang="zh">UTD 有效格 MAE 7.06 dB，缺 10 格</span><span data-lang="en">UTD MAE 7.06 dB over 30 valid cells, 10 missing</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok"><span data-rs-time="rs2" data-fields="sim_ms_utd,sim_ms_ka" data-precision="1">1.8–3.7</span> ms</div><div class="n"><span data-lang="zh">UTD <span data-rs-time="rs2" data-fields="sim_ms_utd" data-precision="2">1.77</span> ms · KA <span data-rs-time="rs2" data-fields="sim_ms_ka" data-precision="2">3.71</span> ms</span><span data-lang="en">UTD <span data-rs-time="rs2" data-fields="sim_ms_utd" data-precision="2">1.77</span> ms · KA <span data-rs-time="rs2" data-fields="sim_ms_ka" data-precision="2">3.71</span> ms</span></div></div>
       </div>
       <div class="card" style="margin-bottom:16px">
         <div class="card-head-row">
@@ -312,7 +312,7 @@
 
     <!-- ── RS3 ── -->
     <section id="rs3" class="scene-section">
-      <div class="rs-fresh-badge">✓ <span data-lang="zh">主仓最新实测复跑 · 3D 多阶级联 Kirchhoff 积分 + 复指向性相位</span><span data-lang="en">Fresh Main-Branch Release · 3D Multi-Order Cascaded KA + Complex Directivity Phase</span></div>
+      <div class="rs-fresh-badge">✓ <span data-lang="zh">本地复测 · 2026-12-31 · 3D 多阶级联 Kirchhoff 积分 + 复指向性相位</span><span data-lang="en">Local retest · 2026-12-31 · 3D Multi-Order Cascaded KA + Complex Directivity Phase</span></div>
       <div class="scene-header">
         <h2><span data-lang="zh">RS3 · 两块 2×2 m 平行板多次反射（0–4 阶）</span><span data-lang="en">RS3 · Two 2×2 m Parallel Plates Multi-Order Reflection (Orders 0–4)</span></h2>
         <span class="scene-cat"><span data-lang="zh">BRAS 物理基准 · 0–4 阶多回声串与有限板 Fresnel 滚降</span><span data-lang="en">BRAS Reference · Orders 0–4 Echo Train &amp; Finite-Plate Fresnel Roll-Off</span></span>
@@ -324,14 +324,14 @@
         <div class="card">
           <h4 style="margin-top:0"><span data-lang="zh">测试场景 3D 几何（间距 10 m 双平行板）</span><span data-lang="en">3D Scene Geometry (Two Parallel 2×2 m Plates, 10 m Apart)</span></h4>
           <div class="legend-box" id="legend-rs3"></div>
-          <p class="source-note"><span data-lang="zh">声源指向 +x（板 B），在两块 2×2 m 有限板间产生 0–4 阶共 7 组对称回声。多阶级联 Kirchhoff 积分精确捕获了低频有限板滚降与高阶泊松亮斑共振，相对旧版纯镜像误差减半以上（3.75 → 1.59 dB）。</span><span data-lang="en">Source aims toward Plate B (+x), producing 7 echo groups (orders 0–4) between two 2×2 m plates. Multi-order cascaded KA captures both LF finite-plate roll-off and Poisson bright-spot resonance, cutting error from 3.75 → 1.59 dB.</span></p>
+          <p class="source-note"><span data-lang="zh">声源指向 +x（板 B），在两块 2×2 m 有限板间产生 0–4 阶共 7 组对称回声。多阶级联 Kirchhoff 积分精确捕获了低频有限板滚降与高阶泊松亮斑共振，主表比较 250–4000 Hz 的 30 格。纳入 125 Hz 并剔除低于本底的 G7 后，35 格 MAE 为 1.905 dB。</span><span data-lang="en">Source aims toward Plate B (+x), producing 7 echo groups (orders 0–4) between two 2×2 m plates. Multi-order cascaded KA captures both LF finite-plate roll-off and Poisson bright-spot resonance. The main score covers 30 cells at 250–4000 Hz. Including 125 Hz except G7 below the noise floor gives 1.905 dB MAE over 35 cells.</span></p>
         </div>
       </div>
       <div class="kpi-strip">
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">特化最优 MAE（3DGL+c19）</span><span data-lang="en">Best MAE (3DGL+c19)</span></div><div class="v ok">1.59 dB</div><div class="n"><span data-lang="zh">27 / 30 格 ≤ 3 dB（90.0%，旧版 17/36）</span><span data-lang="en">27 / 30 cells ≤ 3 dB (90.0%, was 17/36)</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">通用经济型 MAE（SEP+c6）</span><span data-lang="en">Economic MAE (SEP+c6)</span></div><div class="v ok">1.93 dB</div><div class="n"><span data-lang="zh">24 / 30 格达标（80.0%）· 仅 10.5 ms</span><span data-lang="en">24 / 30 pass (80.0%) · only 10.5 ms</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">0–4 阶到达时刻</span><span data-lang="en">Arrival Timing (O0–O4)</span></div><div class="v ok">7 / 7</div><div class="n"><span data-lang="zh">全部 7 组峰位精确对齐</span><span data-lang="en">All 7 echo peaks aligned</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok">10.5–43.9 ms</div><div class="n"><span data-lang="zh">SEP 10.5–13.1 ms · 3DGL 43.9 ms</span><span data-lang="en">SEP 10.5–13.1 ms · 3DGL 43.9 ms</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">特化最优 MAE（3DGL+c19）</span><span data-lang="en">Best MAE (3DGL+c19)</span></div><div class="v ok">1.59 dB</div><div class="n"><span data-lang="zh">27 / 30 格 ≤ 3 dB（90.0%，250–4000 Hz）</span><span data-lang="en">27 / 30 cells ≤ 3 dB (90.0%, 250–4000 Hz)</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">通用经济型 MAE（SEP+c6）</span><span data-lang="en">Economic MAE (SEP+c6)</span></div><div class="v ok">1.93 dB</div><div class="n"><span data-lang="zh">24 / 30 格达标（80.0%）· 仅 <span data-rs-time="rs3" data-fields="sim_ms_g1" data-precision="1">10.1</span> ms</span><span data-lang="en">24 / 30 pass (80.0%) · only <span data-rs-time="rs3" data-fields="sim_ms_g1" data-precision="1">10.1</span> ms</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">0–4 阶到达时刻</span><span data-lang="en">Arrival Timing (O0–O4)</span></div><div class="v ok">7 / 7</div><div class="n"><span data-lang="zh">7 组到达时间误差均在 ±1 ms 内</span><span data-lang="en">All 7 arrivals within ±1 ms</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok"><span data-rs-time="rs3" data-fields="sim_ms_g1,sim_ms_g2_3dgl" data-precision="1">10.1–35.0</span> ms</div><div class="n"><span data-lang="zh">SEP <span data-rs-time="rs3" data-fields="sim_ms_g1,sim_ms_g2_sep" data-precision="1">10.1–13.4</span> ms · 3DGL <span data-rs-time="rs3" data-fields="sim_ms_g2_3dgl" data-precision="1">35.0</span> ms</span><span data-lang="en">SEP <span data-rs-time="rs3" data-fields="sim_ms_g1,sim_ms_g2_sep" data-precision="1">10.1–13.4</span> ms · 3DGL <span data-rs-time="rs3" data-fields="sim_ms_g2_3dgl" data-precision="1">35.0</span> ms</span></div></div>
       </div>
       <div class="card" style="margin-bottom:16px">
         <div class="card-head-row">
@@ -349,7 +349,7 @@
 
     <!-- ── RS4 ── -->
     <section id="rs4" class="scene-section">
-      <div class="rs-fresh-badge">✓ <span data-lang="zh">主仓最新实测复跑 · 9 板多孔阵列 Kirchhoff 面积分</span><span data-lang="en">Fresh Main-Branch Release · 9-Plate Perforated Array Kirchhoff Integral</span></div>
+      <div class="rs-fresh-badge">✓ <span data-lang="zh">本地复测 · 2026-12-31 · 9 板多孔阵列 Kirchhoff 面积分</span><span data-lang="en">Local retest · 2026-12-31 · 9-Plate Perforated Array Kirchhoff Integral</span></div>
       <div class="scene-header">
         <h2><span data-lang="zh">RS4 · 9 块反射板阵列</span><span data-lang="en">RS4 · 9-Plate Reflector Array</span></h2>
         <span class="scene-cat"><span data-lang="zh">BRAS 物理基准 · 正对中心 / 偏离中心照射（18 测位）</span><span data-lang="en">BRAS Reference · On-Center / Off-Center Illumination (18 Pairs)</span></span>
@@ -368,7 +368,7 @@
         <div class="kpi-mini"><div class="k"><span data-lang="zh">高信噪比 76 格 MAE</span><span data-lang="en">Clean 76-Cell MAE</span></div><div class="v ok">1.24 dB</div><div class="n"><span data-lang="zh">70 / 76 格 ≤ 3 dB（92.1%）</span><span data-lang="en">70 / 76 cells ≤ 3 dB (92.1%)</span></div></div>
         <div class="kpi-mini"><div class="k"><span data-lang="zh">全量 90 格 MAE</span><span data-lang="en">All 90-Cell MAE</span></div><div class="v ok">1.42 dB</div><div class="n"><span data-lang="zh">78 / 90 格 ≤ 3 dB（86.7%）</span><span data-lang="en">78 / 90 cells ≤ 3 dB (86.7%)</span></div></div>
         <div class="kpi-mini"><div class="k"><span data-lang="zh">正对 / 偏离中心</span><span data-lang="en">On- / Off-Center</span></div><div class="v ok">1.40 / 1.43 dB</div><div class="n"><span data-lang="zh">两种照射几何完全均衡</span><span data-lang="en">Balanced across both geometries</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok">22–33 ms</div><div class="n"><span data-lang="zh">G2 22.0 ms · G1 32.6 ms</span><span data-lang="en">G2 22.0 ms · G1 32.6 ms</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok"><span data-rs-time="rs4" data-fields="sim_ms_g2,sim_ms_g1" data-precision="0">22–33</span> ms</div><div class="n"><span data-lang="zh">G2 <span data-rs-time="rs4" data-fields="sim_ms_g2" data-precision="1">22.3</span> ms · G1 <span data-rs-time="rs4" data-fields="sim_ms_g1" data-precision="1">32.6</span> ms</span><span data-lang="en">G2 <span data-rs-time="rs4" data-fields="sim_ms_g2" data-precision="1">22.3</span> ms · G1 <span data-rs-time="rs4" data-fields="sim_ms_g1" data-precision="1">32.6</span> ms</span></div></div>
       </div>
       <div class="card" style="margin-bottom:16px">
         <div class="card-head-row">
@@ -385,7 +385,7 @@
 
     <!-- ── RS5 ── -->
     <section id="rs5" class="scene-section">
-      <div class="rs-fresh-badge">✓ <span data-lang="zh">主仓最新实测复跑 · 统一可见性 UTD + 频带自适应相干窗 · 2.94 ms/pos</span><span data-lang="en">Fresh Main-Branch Release · Unified UTD + Band-Adaptive Coherent Window · 2.94 ms/pos</span></div>
+      <div class="rs-fresh-badge">✓ <span data-lang="zh">本地复测 · 2026-12-31 · 统一可见性 UTD + 频带自适应相干窗 · <span data-rs-time="rs5" data-fields="sim_ms" data-precision="2">3.00</span> ms/pos</span><span data-lang="en">Local retest · 2026-12-31 · Unified UTD + Band-Adaptive Coherent Window · <span data-rs-time="rs5" data-fields="sim_ms" data-precision="2">3.00</span> ms/pos</span></div>
       <div class="scene-header">
         <h2><span data-lang="zh">RS5 · 无限楔边缘衍射</span><span data-lang="en">RS5 · Infinite Wedge Edge Diffraction</span></h2>
         <span class="scene-cat"><span data-lang="zh">BRAS 物理基准 · 16 组阴影测位 · 125 Hz–4 kHz 全频带</span><span data-lang="en">BRAS Reference · 16 Shadow Receivers · Full 125 Hz–4 kHz</span></span>
@@ -397,14 +397,14 @@
         <div class="card">
           <h4 style="margin-top:0"><span data-lang="zh">测试场景 3D 几何（薄隔板 + 硬地面）</span><span data-lang="en">3D Scene Geometry (Thin Barrier on Rigid Floor)</span></h4>
           <div class="legend-box" id="legend-rs5"></div>
-          <p class="source-note"><span data-lang="zh">直达声被薄隔板完全遮挡，能量由板顶棱绕射及「源→地面→顶棱→地面→接收」四条相干路径共同决定。引入官方 8020C 复指向性、频率自适应相干窗与路径提前裁剪后，达标率由 56% 跃升至 93.8%，单测位仅 2.94 ms。</span><span data-lang="en">Direct ray is fully occluded; sound arrives via top-edge diffraction and ground-reflected diffraction chains. With official 8020C complex directivity, band-adaptive coherent synthesis and early path culling, pass rate jumped 56% → 93.8% at 2.94 ms/pos.</span></p>
+          <p class="source-note"><span data-lang="zh">直达声被薄隔板完全遮挡，能量由板顶棱绕射及「源→地面→顶棱→地面→接收」四条相干路径共同决定。引入官方 8020C 复指向性、频率自适应相干窗与路径提前裁剪后，96 格中有 90 格在 ±3 dB 内，单测位仅 <span data-rs-time="rs5" data-fields="sim_ms" data-precision="2">3.00</span> ms。</span><span data-lang="en">Direct ray is fully occluded; sound arrives via top-edge diffraction and ground-reflected diffraction chains. With official 8020C complex directivity, band-adaptive coherent synthesis and early path culling, 90 of 96 cells fall within ±3 dB at <span data-rs-time="rs5" data-fields="sim_ms" data-precision="2">3.00</span> ms/pos.</span></p>
         </div>
       </div>
       <div class="kpi-strip">
         <div class="kpi-mini"><div class="k"><span data-lang="zh">全量 96 格 MAE</span><span data-lang="en">All 96-Cell MAE</span></div><div class="v ok">1.35 dB</div><div class="n"><span data-lang="zh">16 测位 × 6 频带（125 Hz–4 kHz）</span><span data-lang="en">16 positions × 6 bands (125–4k Hz)</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">±3 dB 达标率</span><span data-lang="en">±3 dB Pass Rate</span></div><div class="v ok">90 / 96</div><div class="n"><span data-lang="zh">93.8% 达标（旧版 54 / 96 = 56.3%）</span><span data-lang="en">93.8% pass (was 54 / 96 = 56.3%)</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">±3 dB 达标率</span><span data-lang="en">±3 dB Pass Rate</span></div><div class="v ok">90 / 96</div><div class="n"><span data-lang="zh">93.8% 达标（16 个测位 × 6 带）</span><span data-lang="en">93.8% pass (16 positions × 6 bands)</span></div></div>
         <div class="kpi-mini"><div class="k"><span data-lang="zh">通用默认一致性</span><span data-lang="en">Universal Parity</span></div><div class="v ok">G1 = G2</div><div class="n"><span data-lang="zh">无需 --diff-lit 即可满血通过</span><span data-lang="en">Full accuracy without --diff-lit</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok">2.94 ms</div><div class="n"><span data-lang="zh">优化前 45.4 ms（提速 15.4×）</span><span data-lang="en">Down from 45.4 ms (15.4× speedup)</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok"><span data-rs-time="rs5" data-fields="sim_ms" data-precision="2">3.00</span> ms</div><div class="n"><span data-lang="zh">UTD · 16 个测位的批内均值</span><span data-lang="en">UTD · batch mean over 16 positions</span></div></div>
       </div>
       <div class="card" style="margin-bottom:16px">
         <div class="card-head-row">
@@ -421,7 +421,7 @@
 
     <!-- ── RS6 ── -->
     <section id="rs6" class="scene-section">
-      <div class="rs-fresh-badge">✓ <span data-lang="zh">主仓最新实测复跑 · 2D 对称 BTM 双棱二阶衍射 + 复指向性相位</span><span data-lang="en">Fresh Main-Branch Release · Symmetric 2D BTM Double Diffraction + Complex Phase</span></div>
+      <div class="rs-fresh-badge">✓ <span data-lang="zh">本地复测 · 2026-12-31 · 2D 对称 BTM 双棱二阶衍射 + 复指向性相位</span><span data-lang="en">Local retest · 2026-12-31 · Symmetric 2D BTM Double Diffraction + Complex Phase</span></div>
       <div class="scene-header">
         <h2><span data-lang="zh">RS6 · 有限厚体遮挡衍射（0.72 m 厚箱体）</span><span data-lang="en">RS6 · Finite Thick Body Occlusion Diffraction (0.72 m MDF Box)</span></h2>
         <span class="scene-cat"><span data-lang="zh">BRAS 物理基准 · 9 组测位 · 24/24 双阴影格 100% 达标</span><span data-lang="en">BRAS Reference · 9 Receivers · 24/24 Double-Shadow 100% Pass</span></span>
@@ -433,18 +433,18 @@
         <div class="card">
           <h4 style="margin-top:0"><span data-lang="zh">测试场景 3D 几何（4.14×0.72×0.72 m 实心箱体）</span><span data-lang="en">3D Scene Geometry (4.14×0.72×0.72 m Solid Thick Box)</span></h4>
           <div class="legend-box" id="legend-rs6"></div>
-          <p class="source-note"><span data-lang="zh">源与接收位于厚箱体两侧深阴影区，直达声与单棱绕射均被箱体自身阻断，必须绕过前后两条顶棱发生二阶衍射。全新 2D 对称 BTM 双棱积分（btm-images）将全场景误差从 15.21 dB 压降至 1.14 dB（双阴影区 24/24 = 100% 达标）。</span><span data-lang="en">Both direct sound and single-edge diffraction are blocked by the 0.72 m thick box; sound must diffract across both top edges. The new symmetric 2D BTM double-diffraction solver (btm-images) cuts error from 15.21 dB → 1.14 dB (24/24 = 100% double-shadow pass).</span></p>
+          <p class="source-note"><span data-lang="zh">源与接收位于厚箱体两侧深阴影区，直达声与单棱绕射均被箱体自身阻断，必须绕过前后两条顶棱发生二阶衍射。固定受照侧绕射和每带 9 个子频点后，开启 BTM 双棱积分将全场景 MAE 从 14.475 dB 降至 1.140 dB（双阴影区 24/24 = 100% 达标）。</span><span data-lang="en">Both direct sound and single-edge diffraction are blocked by the 0.72 m thick box; sound must diffract across both top edges. With lit-side diffraction enabled and nine samples per band, enabling BTM reduces MAE from 14.475 to 1.140 dB (24/24 = 100% double-shadow pass).</span></p>
         </div>
       </div>
       <div class="kpi-strip">
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">全量 54 格 MAE（BTM）</span><span data-lang="en">All 54-Cell MAE (BTM)</span></div><div class="v ok">1.14 dB</div><div class="n"><span data-lang="zh">关闭二阶衍射时为 15.21 dB</span><span data-lang="en">15.21 dB without double diffraction</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">±3 dB 达标率</span><span data-lang="en">±3 dB Pass Rate</span></div><div class="v ok">52 / 54</div><div class="n"><span data-lang="zh">96.3% 达标（旧版 9 / 36 = 25%）</span><span data-lang="en">96.3% pass (was 9 / 36 = 25%)</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">全量 54 格 MAE（BTM）</span><span data-lang="en">All 54-Cell MAE (BTM)</span></div><div class="v ok">1.14 dB</div><div class="n"><span data-lang="zh">G1 经济配置（无双棱及受照侧绕射，每带 5 点）为 15.21 dB</span><span data-lang="en">G1 15.21 dB (no double or lit-side diffraction, five samples per band)</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">±3 dB 达标率</span><span data-lang="en">±3 dB Pass Rate</span></div><div class="v ok">52 / 54</div><div class="n"><span data-lang="zh">96.3% 达标（9 个测位 × 6 带）</span><span data-lang="en">96.3% pass (9 positions × 6 bands)</span></div></div>
         <div class="kpi-mini"><div class="k"><span data-lang="zh">深双阴影区（24 格）</span><span data-lang="en">Double-Shadow (24 Cells)</span></div><div class="v ok">0.98 dB</div><div class="n"><span data-lang="zh">24 / 24 格 100.0% 达标</span><span data-lang="en">24 / 24 cells (100.0% pass)</span></div></div>
-        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok">33.9 ms</div><div class="n"><span data-lang="zh">btm-images 批处理（较 iter1 提速 55×）</span><span data-lang="en">btm-images batch (~55× faster than iter1)</span></div></div>
+        <div class="kpi-mini"><div class="k"><span data-lang="zh">单测位耗时</span><span data-lang="en">Runtime / Position</span></div><div class="v ok"><span data-rs-time="rs6" data-fields="sim_ms_g2" data-precision="1">33.9</span> ms</div><div class="n"><span data-lang="zh">btm-images · 9 个测位的批内均值</span><span data-lang="en">btm-images · batch mean over 9 positions</span></div></div>
       </div>
       <div class="card" style="margin-bottom:16px">
         <div class="card-head-row">
-          <h4><span data-lang="zh">实测 vs 仿真响度时间轴（含「开启 vs 关闭二阶 BTM 衍射」直观对比）</span><span data-lang="en">Measured vs. Simulated Loudness Timeline (With vs. Without 2nd-Order BTM)</span></h4>
+          <h4><span data-lang="zh">实测 vs 仿真响度时间轴（G1 经济配置与 G2 厚体配置对比）</span><span data-lang="en">Measured vs. Simulated Loudness Timeline (G1 economic vs. G2 thick obstacle)</span></h4>
           <div class="chart-tabs" id="tabs-rs6-etc"></div>
         </div>
         <div id="chart-rs6-etc" class="chart chart-sm"></div>
@@ -513,11 +513,11 @@
   </div>
 </footer>
 
-<script src="data/benchmarks.js?v=6"></script>
+<script src="data/benchmarks.js?v=8"></script>
 <script src="data/scene.js?v=49"></script>
 <script src="vendor/echarts/echarts.min.js"></script>
 <script src="vendor/katex/katex.min.js"></script>
 <script src="assets/site.js?v=11"></script>
-<script type="module" src="assets/benchmarks.js?v=11"></script>
+<script type="module" src="assets/benchmarks.js?v=13"></script>
 </body>
 </html>

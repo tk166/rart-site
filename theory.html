@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>声学原理与六路渲染管线 · RART — Rust Acoustic Radiance Transfer</title>
-<meta name="description" content="RART 六路建筑声学计算与实时双耳渲染管线的完整数学推导：直达声、早期镜面、早期散射、低频有限元模态、ART/MoD-ART 晚期极点尾与多带正交 FDN。">
+<meta name="description" content="RART 声学理论与渲染/离线求解管线参考：六路实时双耳渲染（直达、早反、散射、FEM 模态、ART/MoD-ART、正交 FDN）、离线有限板 KA、UTD/BTM 边缘衍射及默认配置与适用边界。">
 <script>
 (function () {
   try {
@@ -192,6 +192,10 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
   .eq-num { top: auto; bottom: 6px; transform: none; }
 }
 </style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b0e13'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%2322d3ee' font-family='serif' font-size='20' font-weight='bold'>R</text></svg>">
+  <style>/* Keep absolutely positioned KaTeX accessibility spans inside scrolling tables. */
+    .table-wrap { position: relative; }
+  </style>
 </head>
 <body>
 
@@ -223,6 +227,7 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     <a class="toc-pill" href="#path4"><span class="toc-num">04</span><span data-lang="zh">低频模态</span><span data-lang="en">Modal FEM</span></a>
     <a class="toc-pill" href="#path5"><span class="toc-num">05</span><span data-lang="zh">晚期极点尾</span><span data-lang="en">ART &amp; MoD-ART</span></a>
     <a class="toc-pill" href="#path6"><span class="toc-num">06</span><span data-lang="zh">正交 FDN</span><span data-lang="en">Orthogonal FDN</span></a>
+    <a class="toc-pill" href="#scope"><span class="toc-num">07</span><span data-lang="zh">默认与边界</span><span data-lang="en">Scope &amp; Limits</span></a>
     <a class="toc-pill" href="#refs"><span class="toc-num">REF</span><span data-lang="zh">参考文献</span><span data-lang="en">References</span></a>
   </div>
 </div>
@@ -232,32 +237,31 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
   <!-- ═════════════════════ PAGE HEADER ═════════════════════ -->
   <section id="top">
     <div class="hero-meta">
-      <span class="pill pill-cyan">6-Path Hybrid Acoustic Pipeline</span>
+      <span class="pill pill-cyan">6-Path Real-Time Pipeline · Offline KA / UTD / BTM / ART</span>
       <span class="pill pill-amber">1 m Pressure Reference · 6 Octave Bands</span>
-      <span class="pill pill-green">Low-Latency Binaural DSP</span>
+      <span class="pill pill-green">Defaults &amp; Applicability Boundaries</span>
     </div>
     <h1 data-lang="zh">声学原理与六路渲染管线</h1>
     <h1 data-lang="en">Acoustic Theory &amp; Six-Path Rendering Pipeline</h1>
 
     <p class="lead" data-lang="zh">
-      RART 将房间脉冲响应拆解为物理语义正交的<strong>六条声学通路</strong>：
-      直达声、早期镜面反射、早期漫反射（散射）、低频有限元声压模态、基于声学辐射度传递（ART / MoD-ART）的晚期极点衰减统计模型，以及输入驱动的多带正交反馈延迟网络（FDN）。
-      所有通路统一标定于 <strong>1 m 自由场声压参考口径</strong>（$p_{1\,\text{m}} = 1$），并在频域、时域与双耳空间域保持严格能量守恒。
+      RART 将房间与自由场声学计算分为<strong>实时双耳渲染</strong>与<strong>离线烘焙 / 物理求解</strong>两层：
+      实时层把房间脉冲响应拆解为物理语义正交的<strong>六条声学通路</strong>（直达声、早期镜面、早期散射、低频 FEM 声压模态、ART/MoD-ART 晚期极点统计参数与输入驱动的多带正交 FDN），统一标定于 <strong>1 m 自由场声压参考口径</strong>（$p_{1\,\text{m}} = 1$）；
+      离线层（<code>rart-baker</code> / <code>rart-eval</code>）在 ART/MoD-ART 之外提供可选的<strong>有限板单阶/多阶 Kirchhoff 积分（KA）</strong>、<strong>一阶 UTD</strong> 与<strong>二阶平行棱 BTM 衍射</strong>求解器。
     </p>
     <p class="lead" data-lang="en">
-      RART decomposes the room impulse response into <strong>six physically orthogonal acoustic paths</strong>:
-      direct sound, early specular reflections, early diffuse (scattered) reflections, low-frequency finite-element pressure eigenmodes,
-      late reverberation decay statistics from Acoustic Radiance Transfer (ART / MoD-ART), and an input-driven multiband orthogonal Feedback Delay Network (FDN).
-      All six paths share a unified <strong>1 m free-field reference pressure convention</strong> ($p_{1\,\text{m}} = 1$) with strict energy conservation across frequency, time, and binaural space.
+      RART organizes room and free-field acoustics into a <strong>real-time binaural renderer</strong> and an <strong>offline baking / physics solver suite</strong>:
+      the real-time layer decomposes the room impulse response into <strong>six physically orthogonal paths</strong> (direct sound, early specular, early diffuse, low-frequency FEM pressure eigenmodes, ART/MoD-ART late decay statistics, and an input-driven multiband orthogonal FDN) under a unified <strong>1 m free-field reference pressure convention</strong> ($p_{1\,\text{m}} = 1$);
+      the offline layer (<code>rart-baker</code> / <code>rart-eval</code>) extends ART/MoD-ART with opt-in <strong>single- and multi-order finite-plate Kirchhoff integrals (KA)</strong>, <strong>1st-order UTD</strong>, and <strong>2nd-order parallel-edge BTM diffraction</strong>.
     </p>
 
     <div class="note warn">
-      <span data-lang="zh"><b>架构上限与默认开通范围</b>　「六路」描述的是能力天花板，不等于默认全部启用。默认构建与默认烘焙包实际开通<strong>直达声、一阶镜面反射与共享 FDN</strong>三条主干；早期散射抽头在单源 / 多源配置中为空（<code>diffuse</code> 未启用），FEM 低频模态默认关闭（<code>--fem</code> 显式开启，0.25 m 体素、120 Hz 上限），常规烘焙包写出 <code>None</code>。因此本页所列为各通路的物理与数学定义，实现覆盖度须按包与开关核对。</span>
-      <span data-lang="en"><b>Architectural ceiling vs. default scope</b> — “six paths” describes the capability ceiling, not what is on by default. A default build and default bundle actually enable <strong>direct sound, first-order specular reflections and the shared FDN</strong>; early-diffuse taps are empty in the single-source and multi-source configurations (<code>diffuse</code> not enabled), and FEM low-frequency modal paths are off unless <code>--fem</code> is passed (0.25 m voxels, 120 Hz cap), with regular bundles writing <code>None</code>. Everything below therefore defines each path physically and mathematically; actual coverage must be checked per bundle and per switch.</span>
+      <span data-lang="zh"><b>架构上限与默认开通范围</b>　「六路」描述的是能力天花板，不等于默认全部启用。实时默认构建与默认烘焙包实际开通<strong>直达声、一阶镜面反射与共享 6×16 正交 FDN</strong>三条主干；早期散射抽头在单源 / 多源配置中为空（<code>diffuse: Vec::new()</code>），FEM 低频模态默认关闭（<code>rart-baker build --fem</code> 显式开启，0.25 m 体素、120 Hz 上限、60 候选特征对），常规烘焙包写出 <code>fem_modes: None</code>；离线 KA / UTD / BTM 均为按需开启的物理扩展。各模块默认开关与适用边界详见 <a href="#scope">§07 默认与边界</a>。</span>
+      <span data-lang="en"><b>Architectural ceiling vs. default scope</b> — “six paths” describes the capability ceiling, not what is enabled by default. A default real-time build and standard bundle activate <strong>direct sound, 1st-order specular reflections, and the shared 6×16 orthogonal FDN</strong>; early-diffuse taps are empty in single- and multi-source configurations (<code>diffuse: Vec::new()</code>), FEM low-frequency modes are off unless <code>rart-baker build --fem</code> is passed (0.25 m voxels, 120 Hz cap, 60 candidate eigenpairs; regular bundles write <code>fem_modes: None</code>), and offline KA / UTD / BTM solvers are opt-in extensions. See <a href="#scope">§07 Scope &amp; Limits</a> for defaults and guardrails.</span>
     </div>
     <div class="note">
-      <span data-lang="zh"><b>数据与平台说明</b>　本站早期版本引用的房间误差、时延与回调耗时均为历史结果，已不再作为当前精度或性能宣称；当前声学结论请见<a href="rooms.html#retest">新一轮五房 1/1 倍频程 T20 复测</a>。本机仅验证 <code>x86_64-pc-windows-gnu</code>；macOS 走 Accelerate，但 macOS 烘焙、浏览器实时峰值与真实房间响应未测。</span>
-      <span data-lang="en"><b>Data &amp; platform note</b> — room-error, timing and callback-latency figures quoted by earlier versions of this site are historical and are no longer current accuracy or performance claims; see the <a href="rooms.html#retest">new 5-room 1/1-octave T20 retest</a> for current acoustic results. Only <code>x86_64-pc-windows-gnu</code> has been verified locally; macOS uses Accelerate, but macOS baking, in-browser peak load and real-room response are untested.</span>
+      <span data-lang="zh"><b>基准数据与平台说明</b>　本页只阐述物理模型、数值实现与适用边界，不重复罗列各场景跑分；当前五座真实房间（CR2–CR4、SR/SRA）与自由场反射/衍射基准（RS1–RS6）的完整复测指标、分区覆盖率与图表请见<a href="rooms.html#retest">声学基准测试页</a>（及 <a href="rooms.html#rs1">RS1–RS6 分景详情</a>）。本机验证环境为 <code>x86_64-pc-windows-gnu</code>；macOS 走 Accelerate，但 macOS 烘焙、浏览器实时峰值与真实房间听测尚未实测。</span>
+      <span data-lang="en"><b>Benchmarks &amp; platform note</b> — this page covers physical models, numerical formulations, and applicability boundaries without duplicating per-scene scores; see the <a href="rooms.html#retest">Acoustic Benchmarks dashboard</a> (and <a href="rooms.html#rs1">RS1–RS6 scene sections</a>) for current 5-room T20/ISO 3382-1 metrics, per-region scores, and coverage. Local verification covers <code>x86_64-pc-windows-gnu</code>; macOS links Accelerate, while macOS baking, in-browser peak load, and real-room listening tests remain unmeasured.</span>
     </div>
 
     <div class="signal-map">
@@ -508,51 +512,51 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
           <tr>
             <th><span data-lang="zh">通路</span><span data-lang="en">Path</span></th>
             <th><span data-lang="zh">物理模型</span><span data-lang="en">Physical Model</span></th>
-            <th><span data-lang="zh">有效频段</span><span data-lang="en">Active Band</span></th>
+            <th><span data-lang="zh">默认状态</span><span data-lang="en">Default Status</span></th>
             <th><span data-lang="zh">空间化方式</span><span data-lang="en">Spatialization</span></th>
-            <th><span data-lang="zh">核心源码模块</span><span data-lang="en">Core Module</span></th>
+            <th><span data-lang="zh">核心源码模块</span><span data-lang="en">Core / Baker Module</span></th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong><span data-lang="zh">1 · 直达声</span><span data-lang="en">1 · Direct</span></strong></td>
-            <td><span data-lang="zh">球面波 $1/r$ + 指向性 + ISO 9613-1 空气吸收</span><span data-lang="en">Spherical $1/r$ + directivity + ISO 9613-1 air</span></td>
-            <td><span data-lang="zh">全带（或 $f &gt; f_x$）</span><span data-lang="en">Full (or $f &gt; f_x$)</span></td>
-            <td><span data-lang="zh">方向性 HRTF（每块实时刷新）</span><span data-lang="en">Directional HRTF (immediate update)</span></td>
+            <td><span data-lang="zh">球面波 $1/r$ + 标量/复数指向性 + ISO 9613-1 空气吸收</span><span data-lang="en">Spherical $1/r$ + scalar/complex directivity + ISO 9613-1 air</span></td>
+            <td><span class="badge ok"><span data-lang="zh">实时默认</span><span data-lang="en">RT Default</span></span></td>
+            <td><span data-lang="zh">方向性 HRTF（每块实时刷新；超低音可选快路径）</span><span data-lang="en">Directional HRTF (immediate update; opt. sub fast path)</span></td>
             <td><code>render/graph.rs</code>, <code>render/directivity.rs</code></td>
           </tr>
           <tr>
-            <td><strong><span data-lang="zh">2 · 早期镜面</span><span data-lang="en">2 · Early Specular</span></strong></td>
-            <td><span data-lang="zh">平面组 + 镜像源法（ISM）+ BVH 遮挡 + 角度吸声 + 可选 UTD/BTM 衍射</span><span data-lang="en">Plane groups + ISM + BVH occlusion + angular $\alpha(\theta)$ + opt. UTD/BTM</span></td>
-            <td><span data-lang="zh">全带（或 $f &gt; f_x$）</span><span data-lang="en">Full (or $f &gt; f_x$)</span></td>
-            <td><span data-lang="zh">逐路方向性 HRTF</span><span data-lang="en">Per-tap directional HRTF</span></td>
-            <td><code>geom/early.rs</code>, <code>room/absorption.rs</code></td>
+            <td><strong><span data-lang="zh">2 · 早期镜面与离线衍射/KA</span><span data-lang="en">2 · Early Specular &amp; Offline KA/Diff</span></strong></td>
+            <td><span data-lang="zh">实时：一阶 ISM + 接缝桥接 BVH + 角度 $\alpha(\theta)$；离线可选：多阶 ISM + 有限板单/多阶 KA + UTD/二阶 BTM</span><span data-lang="en">RT: 1st-order ISM + seam-bridge BVH + $\alpha(\theta)$; Offline opt-in: multi-order ISM + plate KA + UTD/2nd-order BTM</span></td>
+            <td><span class="badge ok"><span data-lang="zh">一阶默认 · KA/UTD/BTM 离线可选</span><span data-lang="en">1st-Ord Default · KA/UTD/BTM Opt-In</span></span></td>
+            <td><span data-lang="zh">原生逐路 HRTF / WASM 默认 4ch FOA</span><span data-lang="en">Native per-tap HRTF / WASM default 4ch FOA</span></td>
+            <td><code>geom/early.rs</code>, <code>geom/edges.rs</code>, <code>baker/plate_ka.rs</code>, <code>baker/omni.rs</code></td>
           </tr>
           <tr>
             <td><strong><span data-lang="zh">3 · 早期散射</span><span data-lang="en">3 · Early Diffuse</span></strong></td>
-            <td><span data-lang="zh">ISO 17497-1 能量拆分 + 法向半球 Lambert 子瓣</span><span data-lang="en">ISO 17497-1 split + hemisphere Lambertian lobes</span></td>
-            <td><span data-lang="zh">全带（或 $f &gt; f_x$）</span><span data-lang="en">Full (or $f &gt; f_x$)</span></td>
-            <td><span data-lang="zh">逐瓣方向性 HRTF</span><span data-lang="en">Per-lobe directional HRTF</span></td>
+            <td><span data-lang="zh">ISO 17497-1 能量拆分 + 法向半球 Lambert 面元/子瓣</span><span data-lang="en">ISO 17497-1 split + Lambertian facet/hemisphere lobes</span></td>
+            <td><span class="badge dim"><span data-lang="zh">默认关闭（归入 FDN/ART）</span><span data-lang="en">Off by Default (in FDN/ART)</span></span></td>
+            <td><span data-lang="zh">逐瓣方向性 HRTF（启用时）</span><span data-lang="en">Per-lobe directional HRTF (when enabled)</span></td>
             <td><code>render/graph.rs</code>, <code>room/absorption.rs</code></td>
           </tr>
           <tr>
             <td><strong><span data-lang="zh">4 · 低频模态</span><span data-lang="en">4 · Modal FEM</span></strong></td>
-            <td><span data-lang="zh">六面体 FEM 声压本征模态 + 并联二阶谐振器组</span><span data-lang="en">Hex FEM pressure eigenmodes + parallel biquads</span></td>
-            <td>$f \lesssim f_x$</td>
+            <td><span data-lang="zh">六面体 FEM 声压本征模态 + 并联二阶谐振器组（$f \lesssim f_x$）</span><span data-lang="en">Hex FEM pressure eigenmodes + parallel biquads ($f \lesssim f_x$)</span></td>
+            <td><span class="badge warn"><span data-lang="zh">可选（<code>--fem</code>）</span><span data-lang="en">Opt-In (<code>--fem</code>)</span></span></td>
             <td><span data-lang="zh">扩散场 HRIR（不随头动旋转）</span><span data-lang="en">Diffuse-field HRIR (head-invariant)</span></td>
-            <td><code>room/fem/resonator.rs</code>, <code>room/fem/damping.rs</code></td>
+            <td><code>room/fem/resonator.rs</code>, <code>baker/fem_bake.rs</code></td>
           </tr>
           <tr>
             <td><strong><span data-lang="zh">5 · 晚期极点尾</span><span data-lang="en">5 · Late Pole Tail</span></strong></td>
-            <td><span data-lang="zh">ART 形状因子 $D,S$ + 状态空间 MoD-ART 极点 + Schroeder EDC</span><span data-lang="en">ART form factors $D,S$ + SSM MoD-ART poles + EDC</span></td>
-            <td><span data-lang="zh">6 倍频程参数层</span><span data-lang="en">6-band parameter layer</span></td>
+            <td><span data-lang="zh">ART 形状因子 $D,S$ + 状态空间 MoD-ART 极点 + 双闸 Schroeder EDC</span><span data-lang="en">ART form factors $D,S$ + SSM MoD-ART poles + gated EDC</span></td>
+            <td><span class="badge ok"><span data-lang="zh">离线烘焙默认</span><span data-lang="en">Bake Default</span></span></td>
             <td><span data-lang="zh">输出 $T_{60,b}$ 与扣减后 $|H_{\text{late},b}|^2$</span><span data-lang="en">Drives $T_{60,b}$ &amp; conserved $|H_{\text{late},b}|^2$</span></td>
-            <td><code>room/art/kernel.rs</code>, <code>room/modart/ssm.rs</code></td>
+            <td><code>room/art/kernel.rs</code>, <code>room/modart/ssm.rs</code>, <code>edc.rs</code></td>
           </tr>
           <tr>
             <td><strong><span data-lang="zh">6 · 晚期正交 FDN</span><span data-lang="en">6 · Orthogonal FDN</span></strong></td>
-            <td><span data-lang="zh">Butterworth-8 分带 + $6\times 16$ 酉 Hadamard FDN + 相干度混音</span><span data-lang="en">Butter-8 split + $6\times 16$ unitary Hadamard FDN</span></td>
-            <td><span data-lang="zh">全带（或 $f &gt; f_x$）</span><span data-lang="en">Full (or $f &gt; f_x$)</span></td>
+            <td><span data-lang="zh">Butterworth-8 分带 + 共享 $6\times 16$ 酉 Hadamard FDN + 相干度混音</span><span data-lang="en">Butter-8 split + shared $6\times 16$ unitary Hadamard FDN</span></td>
+            <td><span class="badge ok"><span data-lang="zh">实时默认</span><span data-lang="en">RT Default</span></span></td>
             <td><span data-lang="zh">双耳去相关 + 扩散场 HRIR</span><span data-lang="en">Decorrelated stereo + diffuse HRIR</span></td>
             <td><code>render/late.rs</code>, <code>render/spatial.rs</code></td>
           </tr>
@@ -609,14 +613,16 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </div>
     <div class="note">
       <div data-lang="zh">
-        <strong>能量口径 vs 振幅口径与中心频率约定</strong>：
+        <strong>能量口径 vs 振幅口径、声速口径与中心频率约定</strong>：
         能量转移矩阵（ART）与 Eyring 体积吸收项 $4m_b V$ 使用 $e^{-m_b d}$ 与 $m_b$；直达与早期反射作用于<strong>声压波形</strong>，因此必须取平方根因子 $e^{-\frac{1}{2}m_b d}$。
-        此外，倍频程内吸收近似正比于 $f^2$，RART 默认在标准倍频程<strong>中心频率</strong> $f_c \in \{125, 250, 500, 1000, 2000, 4000\}\;\text{Hz}$ 取值（若误用下边界 $f_c/\sqrt{2}$，4 kHz 处的空气吸收会偏低约 $46\%$，在大厅中可导致 4 kHz 混响时间偏差超过 $16\%$）。
+        倍频程空气吸收默认在标准<strong>中心频率</strong> $f_c \in \{125, 250, 500, 1000, 2000, 4000\}\;\text{Hz}$ 与 $p_r = 101.325\;\text{kPa}$ 评估（若误用下边界 $f_c/\sqrt{2}$，4 kHz 处的空气吸收会偏低约 $46\%$）。
+        声速按子系统保持自洽：实时引擎由室温按式 (0.1) $c = 331.3 + 0.606\,T_C$ 计算；ART 传播延迟与可选 FEM 模态使用固定参考 $343.2\;\text{m/s}$；离线 <code>sim-rs</code> / <code>omni.rs</code> 默认 $343.0\;\text{m/s}$，并支持 <code>--sound-speed</code>（可按 ISO 温度公式 $331.3\sqrt{1+T_C/273.15}$ 指定）与 <code>--air-iso T,RH[,atm]</code> 对齐实测大气条件。
       </div>
       <div data-lang="en">
-        <strong>Energy vs. Amplitude Decay &amp; Center-Frequency Convention</strong>:
+        <strong>Energy vs. Amplitude Decay, Sound Speed &amp; Center-Frequency Convention</strong>:
         Energy-domain transport (ART kernels and Eyring's $4m_b V$ term) applies $e^{-m_b d}$ and $m_b$; pressure-domain tap gains (Paths 1–2) operate on <strong>pressure amplitude</strong> and therefore apply $e^{-\frac{1}{2}m_b d}$.
-        Because atmospheric attenuation scales approximately as $f^2$, RART evaluates $\mathrm{dB}(f)$ at octave <strong>center frequencies</strong> $f_c \in \{125, 250, 500, 1000, 2000, 4000\}\;\text{Hz}$ (evaluating at the lower edge $f_c/\sqrt{2}$ underestimates 4 kHz attenuation by $\sim 46\%$, introducing $&gt;16\%$ error in large-hall $T_{60}$).
+        Atmospheric attenuation is evaluated at standard octave <strong>center frequencies</strong> $f_c \in \{125, 250, 500, 1000, 2000, 4000\}\;\text{Hz}$ and $p_r = 101.325\;\text{kPa}$ (evaluating at $f_c/\sqrt{2}$ underestimates 4 kHz attenuation by $\sim 46\%$).
+        Sound speed follows per-subsystem conventions: the real-time renderer computes $c = 331.3 + 0.606\,T_C$ from air temperature; ART flight delays and optional FEM modes use $343.2\;\text{m/s}$; offline <code>sim-rs</code> / <code>omni.rs</code> defaults to $343.0\;\text{m/s}$ with opt-in <code>--sound-speed</code> (e.g., $331.3\sqrt{1+T_C/273.15}$) and <code>--air-iso T,RH[,atm]</code> to match measured atmospheric conditions.
       </div>
     </div>
 
@@ -642,13 +648,15 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <span class="eq-num">(0.4)</span>
     </div>
     <p data-lang="zh">
-      由此在任意频段 $b$ 上，临界距离 $r_{c,b} = \sqrt{R_b / (16\pi)} = \sqrt{A_b / \big(16\pi(1 - \bar{\alpha}_b)\big)}$ 处严格满足直达能量与扩散混响能量的 $1:1$ 平衡：
+      由此在任意频段 $b$ 上，全向源的临界距离 $r_{c,b} = \sqrt{R_b / (16\pi)} = \sqrt{A_b / \big(16\pi(1 - \bar{\alpha}_b)\big)}$ 处严格满足直达能量与扩散混响能量的 $1:1$ 平衡：
       $|H_{\text{dir}}(r_{c,b})|^2 = 1/r_{c,b}^2 = 16\pi/R_b = |H_{\text{diff},b}|^2$。
+      当声源具有非全向指向性 $G(\text{az},\text{el},b)$ 时，<code>Directivity::diffuse_power_ratio</code> 通过 $4\pi$ 球面积分给出辐射到扩散场的功率比 $P_{\text{diff},b} = \frac{1}{4\pi}\iint |G(\text{az},\text{el},b)|^2 \cos(\text{el})\,\mathrm{d}\text{az}\,\mathrm{d}\text{el}$，将扩散混响功率按 $P_{\text{diff},b}$ 缩放，使高指向性音箱自动获得更大的有效临界距离。
       对于互不相关的多条声学路径，能量（$|H|^2$）线性叠加，而各路径的时域滤波器增益始终按声压振幅 $\sqrt{|H|^2}$ 施加。
     </p>
     <p data-lang="en">
-      This calibration guarantees exact $1:1$ direct-to-diffuse energy balance at the room's critical distance $r_{c,b} = \sqrt{R_b / (16\pi)} = \sqrt{A_b / \big(16\pi(1 - \bar{\alpha}_b)\big)}$ in every octave band:
+      This calibration guarantees exact $1:1$ direct-to-diffuse energy balance for an omnidirectional source at the room's critical distance $r_{c,b} = \sqrt{R_b / (16\pi)} = \sqrt{A_b / \big(16\pi(1 - \bar{\alpha}_b)\big)}$ in every octave band:
       $|H_{\text{dir}}(r_{c,b})|^2 = 1/r_{c,b}^2 = 16\pi/R_b = |H_{\text{diff},b}|^2$.
+      For directional sources $G(\text{az},\text{el},b)$, <code>Directivity::diffuse_power_ratio</code> integrates over $4\pi$ steradians to compute $P_{\text{diff},b} = \frac{1}{4\pi}\iint |G(\text{az},\text{el},b)|^2 \cos(\text{el})\,\mathrm{d}\text{az}\,\mathrm{d}\text{el}$, scaling reverberant energy by $P_{\text{diff},b}$ so directional loudspeakers recover their physical critical distance.
       Uncorrelated paths sum linearly in energy ($|H|^2$), while time-domain tap weights always act on pressure amplitude $\sqrt{|H|^2}$.
     </p>
 
@@ -756,13 +764,13 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     <ul class="ul-clean" data-lang="zh">
       <li><strong>去 ITD 对齐插值与 $O(1)$ 球面索引</strong>：离线烘焙的 HRIR 表将各方向脉冲响应剥离耳间延迟（残余延迟 $d_L, d_R$ 独立存储），避免直接插值引发的高频梳状滤波。运行时在 $72\times 36$ 球面经纬网格上 $O(1)$ 检索 $k=4$ 近邻并按球面角距离倒数加权（命中实测点 $\theta &lt; 10^{-4}\;\text{rad}$ 时直接精确返回，保护耳廓陷波特征）。</li>
       <li><strong>Hann 窗控 Sinc 分数延迟重建</strong>：对插值后的双耳 HRIR 施加连续子采样延迟 $d = i + f$，核函数为 $h[n] \propto \operatorname{sinc}(n-f)\cdot\tfrac{1}{2}\!\left(1+\cos\tfrac{\pi(n-f)}{M}\right)$（$|n-f|\le M$，归一化使 $\sum h[n]=1$），再送入分区 overlap-save FFT 卷积器。</li>
-      <li><strong>阈值刷新与转头防尖刺</strong>：头动角位移超过 <code>ir_update_deg</code>（默认 $2^\circ$）时触发无缝交叉淡变；直达路径永远立即刷新，早期路径按角度误差最大优先、每块分摊限流（默认最多 2 条/块）。<b>范围</b>：零堆分配只适用于预分配 FOA 渲染器的稳态回调；非空反射列表的每源收集、JSON 接收与引擎切换不在其内。</li>
+      <li><strong>阈值刷新、空间化档位与零分配范围</strong>：原生桌面默认档位（<code>RenderProfile::native_full</code>，<code>EarlySpatialMode::PerReflectionHrtf</code>）为直达声与每条早期反射分别维护方向性分区 FFT 卷积器；头动角位移超过 <code>ir_update_deg</code>（默认 $2^\circ$）时触发无缝交叉淡变，直达路径立即刷新，早期路径按角度误差优先、每块分摊限流（默认最多 2 条/块）。在可选 / <code>wasm32</code> 默认档位（<code>RenderProfile::wasm_optimized</code>）中：直达声仍保留精确逐路 HRIR，全部早期反射合流编码至 4 通道 1 阶 Ambisonics（<code>EarlySpatialMode::FoAmbisonics</code>，ACN/SN3D），随头姿做一次 $3\times 3$ 旋转并经共享 8 顶点对称立方体 max-$r_E$ 虚拟扬声器双耳解码 <a class="cite" href="#ref-17">[17]</a>（将早反空间化降至 $O(1)$ 且转头零 HRIR 刷新尖刺）；对施加了 <code>Lr4LowPass</code>（$f_c \le 160\;\text{Hz}$）的超低音声源，还可启用 <code>sub_fast_path</code> 跳过 FFT 卷积，改用零分配 Woodworth 球头 ITD（头半径 $8.75\;\text{cm}$）+ 低频头影微调。<b>零分配范围</b>：稳态零堆分配适用于预分配音频渲染热路径（<code>render_block_into</code> / FOA 稳态回调）；非空反射列表的每源重建收集、外部 JSON 接收与引擎热切换不在其内。</li>
       <li><strong>扩散场 HRIR 与耳间相干度（IACC）混合</strong>：无单一方向的低频模态路（Path 4）与晚期混响（Path 6）采用全方向球面平均的<strong>扩散场 HRIR</strong>。对晚期正交双通道输出 $(L_0, L_1)$，按目标相干系数 $c \in [0, 1]$（默认 $c = 0.3$）执行功率守恒混合：</li>
     </ul>
     <ul class="ul-clean" data-lang="en">
       <li><strong>ITD-Stripped Interpolation &amp; $O(1)$ Spherical Grid</strong>: Pre-baked HRIR tables store time-aligned impulse taps separately from per-ear residual delays $(d_L, d_R)$, preventing high-frequency comb filtering during interpolation. A $72\times 36$ spherical grid provides $O(1)$ $k=4$ nearest-neighbor lookup with inverse-angle weights (snapping directly to exact measured directions within $\theta &lt; 10^{-4}\;\text{rad}$ to preserve pinna notches).</li>
       <li><strong>Hann-Windowed Sinc Fractional Delay</strong>: Continuous sub-sample ear delays $d = i + f$ are reconstructed via $h[n] \propto \operatorname{sinc}(n-f)\cdot\tfrac{1}{2}\!\left(1+\cos\tfrac{\pi(n-f)}{M}\right)$ for $|n-f|\le M$ (DC-normalized to $\sum h[n]=1$) before partitioned overlap-save FFT convolution.</li>
-      <li><strong>Hysteresis &amp; Amortized Head-Tracking</strong>: HRIR crossfades trigger only when angular displacement exceeds <code>ir_update_deg</code> (default $2^\circ$). The direct path always updates immediately; early reflections update in priority order of largest angular error (default budget 2 paths/block) with strictly zero heap allocations.</li>
+      <li><strong>Hysteresis, Spatial Profiles &amp; Zero-Allocation Scope</strong>: The native desktop default profile (<code>RenderProfile::native_full</code>, <code>EarlySpatialMode::PerReflectionHrtf</code>) assigns an independent partitioned-FFT <code>BinauralConvolver</code> to direct sound and every early tap; HRIR crossfades trigger only when angular displacement exceeds <code>ir_update_deg</code> (default $2^\circ$), updating direct immediately and amortizing early taps by largest angular error (default 2 paths/block). In the opt-in / <code>wasm32</code> default profile (<code>RenderProfile::wasm_optimized</code>), direct sound keeps exact per-path HRIR while all early taps encode into 4-channel 1st-order Ambisonics (<code>EarlySpatialMode::FoAmbisonics</code>, ACN/SN3D), rotate via a single $3\times 3$ matrix, and decode through a shared 8-vertex symmetric cube max-$r_E$ virtual-speaker binaural decoder <a class="cite" href="#ref-17">[17]</a> ($O(1)$ early cost, zero head-turn HRIR refresh spikes); subwoofer sources with <code>Lr4LowPass</code> ($f_c \le 160\;\text{Hz}$) can also enable <code>sub_fast_path</code> for zero-FFT Woodworth spherical-head ITD ($a = 8.75\;\text{cm}$) + mild low-frequency head-shadow panning. <b>Allocation scope</b>: strict zero heap allocation applies to steady-state pre-allocated audio callbacks (<code>render_block_into</code> / steady-state FOA path), not to per-source reflection rebuilds, external JSON ingestion, or engine swaps.</li>
       <li><strong>Diffuse-Field HRIR &amp; Interaural Coherence Control</strong>: Non-directional standing waves (Path 4) and late reverberation (Path 6) use the spherically averaged <strong>diffuse-field HRIR</strong>. The two orthogonal late FDN outputs $(L_0, L_1)$ are blended with coherence parameter $c \in [0,1]$ (default $c=0.3$) before diffuse HRIR convolution:</li>
     </ul>
     <div class="eq-block">
@@ -795,15 +803,15 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
 
     <div class="grid grid-2">
       <div class="card">
-        <h4 data-lang="zh">发射方向 vs 到达方向</h4>
-        <h4 data-lang="en">Emission Vector vs. Arrival Vector</h4>
+        <h4 data-lang="zh">发射方向、复数指向性与数据格式</h4>
+        <h4 data-lang="en">Emission Vector, Complex Directivity &amp; Input Formats</h4>
         <p class="small" data-lang="zh">
-          声源指向性 $D_{\text{src},b}$ 按<strong>发射方向</strong> $\hat{\mathbf{u}}_{\text{emit}} = (\mathbf{x}_r - \mathbf{x}_s)/r$ 相对声源朝向 $\hat{\mathbf{a}}$ 转换到局部方位/俯仰角并双线性插值（全向源恒为 $1$）；
-          而方向性 HRTF 查询使用相反的<strong>到达方向</strong> $\hat{\mathbf{d}}_{\text{dir}} = (\mathbf{x}_s - \mathbf{x}_r)/r = -\hat{\mathbf{u}}_{\text{emit}}$（听点指向声源）。
+          声源指向性 $D_{\text{src},b}$ 按<strong>发射方向</strong> $\hat{\mathbf{u}}_{\text{emit}} = (\mathbf{x}_r - \mathbf{x}_s)/r$ 相对声源朝向 $\hat{\mathbf{a}}$ 转换到局部方位/俯仰角（支持 Klippel NFS 双平面、ANSI/CTA-2034-A Spinorama 与规范极坐标 JSON；全向源恒为 $1$），而方向性 HRTF 查询使用相反的<strong>到达方向</strong> $\hat{\mathbf{d}}_{\text{dir}} = (\mathbf{x}_s - \mathbf{x}_r)/r = -\hat{\mathbf{u}}_{\text{emit}}$。
+          <code>Directivity</code> 同时支持可选的 <strong>6 带相对相位</strong>（<code>phases_rad</code>，$e^{-j\omega t}$ 口径，正轴为 $0$，负值为因果延迟，经无缠绕单位相量双线性插值）以及<strong>高分辨率子频带复指向性</strong>（<code>sub_freqs_hz</code> / <code>sub_gains_db</code> / <code>sub_phases_rad</code>，如 80–5000 Hz 的 1/3 倍频程，供离线宽带 KA / 衍射在对数频率轴上做对数幅值与最短弧相位插值）。
         </p>
         <p class="small" data-lang="en">
-          Source directivity $D_{\text{src},b}$ is queried along the <strong>emission direction</strong> $\hat{\mathbf{u}}_{\text{emit}} = (\mathbf{x}_r - \mathbf{x}_s)/r$ relative to source aim $\hat{\mathbf{a}}$ via bilinear interpolation on the azimuth–elevation grid (unity for omnidirectional sources).
-          Directional HRTF lookup uses the opposite <strong>arrival direction</strong> $\hat{\mathbf{d}}_{\text{dir}} = (\mathbf{x}_s - \mathbf{x}_r)/r = -\hat{\mathbf{u}}_{\text{emit}}$ (listener $\to$ source).
+          Source directivity $D_{\text{src},b}$ is queried along the <strong>emission direction</strong> $\hat{\mathbf{u}}_{\text{emit}} = (\mathbf{x}_r - \mathbf{x}_s)/r$ relative to source aim $\hat{\mathbf{a}}$ (supporting Klippel NFS H/V planes, ANSI/CTA-2034-A Spinorama, and polar JSON grids; unity for omnidirectional sources), while directional HRTF lookup uses the opposite <strong>arrival direction</strong> $\hat{\mathbf{d}}_{\text{dir}} = (\mathbf{x}_s - \mathbf{x}_r)/r = -\hat{\mathbf{u}}_{\text{emit}}$.
+          <code>Directivity</code> also supports optional <strong>6-band relative phase</strong> (<code>phases_rad</code>, $e^{-j\omega t}$ convention, on-axis $= 0$, negative $=$ causal delay, interpolated via wrap-free unit-phasor bilinear interpolation) and optional <strong>1/3-octave complex subband tables</strong> (<code>sub_freqs_hz</code>, <code>sub_gains_db</code>, <code>sub_phases_rad</code>, e.g. 80–5000 Hz, log-frequency log-amplitude + shortest-arc phase interpolation for offline broadband KA and diffraction).
         </p>
       </div>
       <div class="card card-good">
@@ -856,10 +864,10 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <span class="eq-num">(2.1)</span>
     </div>
     <p data-lang="zh">
-      随后执行三项几何验证：(1) 反射点 $\mathbf{x}_p$ 必须落在组内某三角形 $T \in G$ 中，并<strong>按命中三角形本身取材质</strong>（防止多材质墙面被主材质覆盖）；(2) 使用 BVH 加速结构对入射段 $\mathbf{x}_s \to \mathbf{x}_p$ 与反射段 $\mathbf{x}_p \to \mathbf{x}_r$ 做双段遮挡检测；(3) 总路径延迟 $(d_1+d_2)/c \le \tau_{\max}$（默认 $80\;\text{ms}$）。
+      随后执行三项几何验证：(1) 反射点 $\mathbf{x}_p$ 必须落在组内某三角形 $T \in G$ 中，并<strong>按命中三角形本身取材质</strong>（防止多材质墙面被主材质覆盖）；(2) 使用 BVH 加速结构对入射段 $\mathbf{x}_s \to \mathbf{x}_p$ 与反射段 $\mathbf{x}_p \to \mathbf{x}_r$ 做双段遮挡检测，并在相邻平面接缝处施加<strong>接缝桥接遮挡校验</strong>（防止隔板与地面/墙面交线处的零宽缝隙漏过虚假镜像）；(3) 总路径延迟 $(d_1+d_2)/c \le \tau_{\max}$（实时默认 $80\;\text{ms}$）。离线多阶镜像（<code>image_sources</code>）另设节点预算（默认 <code>node_budget = 200,000</code>），超限时在 provenance 侧车与批处理汇总中显式标记 <code>truncated = true</code>，不将截断作业混入精度对比。
     </p>
     <p data-lang="en">
-      Three geometric checks validate each candidate: (1) $\mathbf{x}_p$ must lie inside a constituent triangle $T \in G$, fetching the material of that <strong>exact hit triangle</strong> (critical for multi-material walls); (2) a BVH ray occluder tests both segments $\mathbf{x}_s \to \mathbf{x}_p$ and $\mathbf{x}_p \to \mathbf{x}_r$ for obstruction; and (3) total arrival time satisfies $(d_1 + d_2)/c \le \tau_{\max}$ (default $80\;\text{ms}$).
+      Three geometric checks validate each candidate: (1) $\mathbf{x}_p$ must lie inside a constituent triangle $T \in G$, fetching the material of that <strong>exact hit triangle</strong> (critical for multi-material walls); (2) a BVH ray occluder tests both segments $\mathbf{x}_s \to \mathbf{x}_p$ and $\mathbf{x}_p \to \mathbf{x}_r$, augmented with <strong>seam-bridge occlusion</strong> so partition–floor/wall junctions do not leak spurious reflections through zero-width seams; and (3) total arrival time satisfies $(d_1 + d_2)/c \le \tau_{\max}$ (real-time default $80\;\text{ms}$). Offline multi-order ISM (<code>image_sources</code>) enforces a search budget (default <code>node_budget = 200,000</code>) and flags <code>truncated = true</code> in provenance sidecars and batch summaries so incomplete jobs are excluded from accuracy evaluations.
     </p>
 
     <h3>
@@ -868,11 +876,11 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </h3>
     <p data-lang="zh">
       早期镜面反射具有确定的入射角 $\theta = \arccos|\hat{\mathbf{u}}_{\text{inc}}\cdot\hat{\mathbf{n}}|$，且侧墙反射多为掠入射。
-      若材质提供实测逐角度吸声表 $\alpha_b(\theta)$，RART 直接线性插值；否则将随机入射吸声系数 $\alpha_{\text{rand},b} \le 0.78$ 经 Paris 积分公式反解为局部反应表面实阻抗比 $\zeta_b \ge 2$，再计算角度吸声（入射角夹限至 $80^\circ$ 以避免掠射奇异假象）<a class="cite" href="#ref-8">[8]</a>：
+      若材质提供实测逐角度吸声表 $\alpha_b(\theta)$，RART 直接线性插值；否则对随机入射吸声系数 $\alpha_{\text{rand},b} \le 0.78$ 经 Paris 积分公式反解为局部反应表面实阻抗比 $\zeta_b \ge 2$，再计算角度吸声（入射角夹限至 $80^\circ$ 以避免掠射奇异假象；$\alpha_{\text{rand},b} &gt; 0.78$ 时退回角度无关的 $\alpha_{\text{rand},b}$；实阻抗比模型只给反射幅值，不产生反射相移）<a class="cite" href="#ref-8">[8]</a>：
     </p>
     <p data-lang="en">
       Early specular taps strike boundaries at known incidence angles $\theta = \arccos|\hat{\mathbf{u}}_{\text{inc}}\cdot\hat{\mathbf{n}}|$, frequently near grazing on side walls.
-      When measured angle-dependent tables $\alpha_b(\theta)$ exist, RART interpolates them directly; otherwise, for $\alpha_{\text{rand},b} \le 0.78$, it inverts Paris's diffuse-incidence integral for a locally reacting real normalized impedance $\zeta_b \ge 2$ (clamping $\theta \le 80^\circ$ to avoid the unphysical $\alpha \to 0$ grazing limit) <a class="cite" href="#ref-8">[8]</a>:
+      When measured angle-dependent tables $\alpha_b(\theta)$ exist, RART interpolates them directly; otherwise, for $\alpha_{\text{rand},b} \le 0.78$, it inverts Paris's diffuse-incidence integral for a locally reacting real normalized impedance $\zeta_b \ge 2$ (clamping $\theta \le 80^\circ$ to avoid the unphysical $\alpha \to 0$ grazing limit; $\alpha_{\text{rand},b} &gt; 0.78$ falls back to angle-independent $\alpha_{\text{rand},b}$, and real $\zeta_b$ models reflection magnitude without phase shift) <a class="cite" href="#ref-8">[8]</a>:
     </p>
     <div class="eq-block">
       $$ \alpha_{\text{rand}}(\zeta) = 2\int_{0}^{\pi/2}\alpha(\theta)\cos\theta\sin\theta\,\mathrm{d}\theta, \qquad R_{\text{abs}}(\theta) = \frac{\zeta\cos\theta - 1}{\zeta\cos\theta + 1}, \qquad \alpha_b(\theta) = 1 - |R_{\text{abs}}(\theta)|^2 $$
@@ -905,24 +913,57 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       </div>
     </div>
 
-    <h3>
-      <span data-lang="zh">2.3 可选边缘衍射扩展（UTD 与 BTM 二阶衍射）</span>
-      <span data-lang="en">2.3 Optional Edge Diffraction (UTD &amp; Second-Order BTM)</span>
+    <h3 id="path2-ka">
+      <span data-lang="zh">2.3 离线有限板 Kirchhoff 近似（单阶与多阶 KA）</span>
+      <span data-lang="en">2.3 Offline Finite-Plate Kirchhoff Approximation (Single- &amp; Multi-Order KA)</span>
     </h3>
     <p data-lang="zh">
-      对于存在障板、柱体或墙角遮挡的场景，RART 在 <code>render/diffraction.rs</code> 与 <code>render/double_diffraction.rs</code> 中实现了两套严谨的边缘衍射模型：
-      (1) <strong>一阶一致几何绕射理论（UTD）</strong><a class="cite" href="#ref-11">[11]</a>：引入球面波距离参数 $L = \frac{s\,r}{s+r}\sin^2\beta_0$ 与 Fresnel 过渡函数 $F(X) = 2j\sqrt{X}\,e^{jX}\int_{\sqrt{X}}^{\infty} e^{-jt^2}\,\mathrm{d}t$，并采用无奇点代换消除影界处 $\cot\theta \to \infty$ 与 $F(X)\to 0$ 的数值病态（刀口影界处精确给出 $-6.02\;\text{dB}$）；
-      (2) <strong>二阶平行棱 BTM / Svensson 二重积分</strong><a class="cite" href="#ref-10">[10]</a>：当第二条棱位于第一条棱的面平面内（如厚障板顶棱）时，级联 UTD 会结构性退化为零场，RART 采用沿两条棱的均匀二重积分求解完整相干传递函数：
+      当反射板尺度小于第一 Fresnel 区半径，或镜面点落在板缘外侧附近时，纯几何镜像（GO）会产生显著高估或阶跃截断，而将闭合板多条棱的 UTD 简单叠加又会重复计数并丢失 GO+UTD 影界抵消。
+      离线求解器（<code>rart-baker/src/plate_ka.rs</code>）在 $e^{-jkr}$ 约定下直接积分 Fresnel–Kirchhoff 面元散射场 <a class="cite" href="#ref-16">[16]</a>（单阶均匀面元网格步长 $\lambda_{4\text{k}}/6$，对数等距子频求复声压后再平均功率）：
     </p>
     <p data-lang="en">
-      For scenes with barriers, pillars, or occluded corners, RART provides two analytic edge-diffraction solvers in <code>render/diffraction.rs</code> and <code>render/double_diffraction.rs</code>:
-      (1) <strong>First-order Uniform Theory of Diffraction (UTD)</strong> <a class="cite" href="#ref-11">[11]</a> with spherical distance parameter $L = \frac{s\,r}{s+r}\sin^2\beta_0$, Fresnel transition function $F(X) = 2j\sqrt{X}\,e^{jX}\int_{\sqrt{X}}^{\infty} e^{-jt^2}\,\mathrm{d}t$, and a singularity-free reformulation of $\cot\theta\cdot F(kLa)$ at shadow boundaries (yielding exact $-6.02\;\text{dB}$ at a knife edge); and
-      (2) <strong>Second-order Biot–Tolstoy–Medwin / Svensson uniform double integral</strong> <a class="cite" href="#ref-10">[10]</a> for parallel edges, solving the structural zero-field breakdown of cascaded UTD when the second edge lies on the face plane of the first:
+      When a reflecting panel is smaller than the first Fresnel zone, or when the specular point falls just outside the plate edge, pure geometric optics (GO) overshoots or drops discontinuously, while naively summing UTD across all edges of a closed plate overcounts the field and misses GO+UTD shadow-boundary cancellation.
+      The offline solver (<code>rart-baker/src/plate_ka.rs</code>) evaluates the Fresnel–Kirchhoff surface integral directly under the $e^{-jkr}$ convention <a class="cite" href="#ref-16">[16]</a> (uniform $\lambda_{4\text{k}}/6$ sampling for single-order plates, integrating complex pressure over log-spaced subband frequencies before power averaging):
     </p>
     <div class="eq-block">
-      $$ F(X) = 2j\sqrt{X}\,e^{jX}\int_{\sqrt{X}}^{\infty} e^{-jt^2}\,\mathrm{d}t, \qquad G_2 = \frac{\nu^2}{16\pi^2}\,w\iint \frac{\beta_1\,\beta_2}{m\,d\,l}\,e^{-jk(m+d+l)}\,\mathrm{d}z_1\,\mathrm{d}z_2 \quad \left(\nu = \frac{\pi}{\theta_w}\right) $$
+      $$ p_{\text{sc}}(P) = \iint_{S} R(\theta_i)\,\frac{+jk}{2\pi}\,\frac{\cos\theta_i + \cos\theta_r}{2}\,\frac{e^{-jk(s+r)}}{s\,r}\,\mathrm{d}S \qquad \Big(\text{infinite plate} \to \frac{R\,e^{-jk(s_0+r_0)}}{s_0 + r_0},\;\;\text{half-plane edge} \to |U| = \tfrac{1}{2}\Big) $$
       <span class="eq-num">(2.4)</span>
     </div>
+    <ul class="ul-clean" data-lang="zh">
+      <li><strong>单阶入口（<code>--plate-ka &lt;margin_m&gt;</code> / <code>--ka-inside</code>）</strong>：对面积 $\le 900\;\text{m}^2$ 的有限板，替换板缘外 <code>margin_m</code> 内的掠射/边界反射；开启 <code>--ka-inside</code> 后一并覆盖板内镜面点（适用于小尺寸悬吊反射板阵列，见 <a href="rooms.html#rs2">RS2</a> 与 <a href="rooms.html#rs4">RS4</a>）。单阶入口对每个平面组输出一条等效正幅值脉冲，用于能量/声压级评估，不保留跨平面组或与直达声之间的相干相位。</li>
+      <li><strong>通用 3D 多阶级联 KA（<code>--plate-ka-multi</code>）</strong>：沿 $1\dots N$ 阶有限板链逐跳级联复声压，采用对称倾角因子 $\sqrt{\cos\theta_{\text{in}}\cos\theta_{\text{out}}}$ 保证任意 3D 倾斜板链的严格互易性；按 Fresnel 相位斜率自适应选择 Gauss–Legendre 阶数（单轴上限 <code>OMNI_KA_NCAP</code> 默认 24，每倍频程 <code>OMNI_KA_SUBBANDS</code> 默认 5 个对数子频），辅以 <code>A↔B</code> 矩阵复用及按任务隔离的三阶及以上前缀缓存（上限 512 项、单项 $\le 1024$ 复节点），解决平行板多次弹跳的有限孔径谐振与泊松亮斑问题（见 <a href="rooms.html#rs3">RS3</a>）。</li>
+      <li><strong>可分离快路径与抗混叠 GO 接管边界</strong>：对对齐平行实心矩形链（填充率 $\ge 0.98$、间距 $d \ge 2\,\text{hw}$、近法向），<code>OMNI_KA_SEPARABLE=1</code> 启用 1D×1D 可分离 Fresnel 快路径，倾斜或多岛板自动退回通用 3D GL。当板尺寸相对波长过大、所需积分阶数超过 <code>n_cap</code>（约 15 个 Fresnel 周期以上）时，为避免 Nyquist 混叠并约束算力，系统按频段自动交由相干 GO 镜像接管；若矩形板镜面点越界且积分阶超限，面积 $\le 12\;\text{m}^2$ 的板仅对超限频段转入既有均匀采样分支，超过 $12\;\text{m}^2$ 的大墙沿用高频裁剪（不能据此推断大墙板外绕射精确）。</li>
+    </ul>
+    <ul class="ul-clean" data-lang="en">
+      <li><strong>Single-order entry (<code>--plate-ka &lt;margin_m&gt;</code> / <code>--ka-inside</code>)</strong>: replaces 1st-order reflections on finite plates ($\text{area} \le 900\;\text{m}^2$) whose specular point falls within <code>margin_m</code> outside the edge; <code>--ka-inside</code> extends coverage to interior specular points on small canopy arrays (see <a href="rooms.html#rs2">RS2</a> and <a href="rooms.html#rs4">RS4</a>). This entry outputs one positive equivalent tap per plane group for band-level estimation and does not preserve cross-group or direct-to-reflected relative phase.</li>
+      <li><strong>General 3D multi-order cascaded KA (<code>--plate-ka-multi</code>)</strong>: cascades complex pressure across reflection chains of order $1\dots N$ with symmetric obliquity $\sqrt{\cos\theta_{\text{in}}\cos\theta_{\text{out}}}$ for exact reciprocity on arbitrary tilted 3D plates; selects adaptive Gauss–Legendre orders from Fresnel phase slope (per-axis cap <code>OMNI_KA_NCAP</code> default 24 across <code>OMNI_KA_SUBBANDS</code> default 5 log-spaced subbands/octave) with shared <code>A↔B</code> transfer matrices and per-job prefix caching for order $\ge 3$ (capped at 512 entries, $\le 1024$ complex nodes each), capturing multi-bounce finite-aperture resonances (see <a href="rooms.html#rs3">RS3</a>).</li>
+      <li><strong>Separable fast path &amp; aliasing-safe GO handoff</strong>: <code>OMNI_KA_SEPARABLE=1</code> activates a 1D×1D separable Fresnel fast path for aligned parallel solid rectangular chains (fill $\ge 0.98$, separation $d \ge 2\,\text{hw}$, near-normal), automatically falling back to general 3D GL otherwise. Whenever a band requires order $&gt; n_{\text{cap}}$ ($&gt;15$ Fresnel cycles), it hands off per band to phase-coherent GO mirror to prevent Nyquist aliasing and bound cost; for exterior specular points exceeding $n_{\text{cap}}$ on rectangular plates $\le 12\;\text{m}^2$, only the overflowing bands fall back to uniform $\lambda/6$ sampling, whereas large architectural walls ($&gt; 12\;\text{m}^2$) keep GO handoff / high-frequency clipping (do not infer accurate exterior diffraction for huge walls).</li>
+    </ul>
+
+    <h3 id="path2-diff">
+      <span data-lang="zh">2.4 离线边缘衍射（UTD、二阶 BTM）与相干合成</span>
+      <span data-lang="en">2.4 Offline Edge Diffraction (UTD, 2nd-Order BTM) &amp; Coherent Synthesis</span>
+    </h3>
+    <p data-lang="zh">
+      对于存在薄隔板、厚障体或墙角遮挡的场景，<code>rart-core</code>（<code>geom/edges.rs</code>、<code>render/diffraction.rs</code>、<code>render/double_diffraction.rs</code>）与 <code>rart-baker/src/omni.rs</code> 提供统一可见性的离线边缘衍射与相干合成求解器（自由场基准见 <a href="rooms.html#rs5">RS5</a> 与 <a href="rooms.html#rs6">RS6</a>）：
+    </p>
+    <p data-lang="en">
+      For scenes with thin barriers, thick solid obstacles, or occluded corners, <code>rart-core</code> (<code>geom/edges.rs</code>, <code>render/diffraction.rs</code>, <code>render/double_diffraction.rs</code>) and <code>rart-baker/src/omni.rs</code> implement unified-visibility offline edge diffraction and coherent arrival synthesis (see <a href="rooms.html#rs5">RS5</a> and <a href="rooms.html#rs6">RS6</a> for validation):
+    </p>
+    <div class="eq-block">
+      $$ F(X) = 2j\sqrt{X}\,e^{jX}\int_{\sqrt{X}}^{\infty} e^{-jt^2}\,\mathrm{d}t, \qquad G_2 = \frac{\nu^2}{16\pi^2}\,w\iint \frac{\beta_1\,\beta_2}{m\,d\,l}\,e^{-jk(m+d+l)}\,\mathrm{d}z_1\,\mathrm{d}z_2 \quad \left(\nu = \frac{\pi}{\theta_w},\; n = 2 - \frac{\beta}{\pi}\right) $$
+      <span class="eq-num">(2.5)</span>
+    </div>
+    <ul class="ul-clean" data-lang="zh">
+      <li><strong>一阶一致几何绕射（UTD，<code>--diffraction</code>）</strong><a class="cite" href="#ref-11">[11]</a>：引入球面波距离参数 $L = \frac{s\,r}{s+r}\sin^2\beta_0$ 与无奇点代换消除影界处 $\cot\theta \cdot F(kLa)$ 病态（刀口影界严格给出 $-6.02\;\text{dB}$）。楔形参数 $n = 2 - \beta/\pi$ 自动区分凸棱（$n = 1.5$）、凹角（$n = 0.5$）与<strong>薄板开口边界棱</strong>（<code>e.boundary == true</code>，$n = 2$）；当源与听点分处薄板两侧时，开口边界棱无需 <code>--diff-lit</code> 即可自动绕射进背面影区，避免在受照薄板上重复叠加 GO+UTD。衍射链两侧可附加反射（<code>--diff-refl</code>）：$\le 32$ 个平面组自动取 1，超过 32 组自动降为 0 以防大礼堂组合爆炸；<code>--diff-lit</code> 仅用于闭合厚障碍物，严禁默认全局开启。</li>
+      <li><strong>二阶平行棱 BTM / Svensson 二重积分（<code>OMNI_DOUBLE</code> / <code>OMNI_DOUBLE_MODE</code>）</strong><a class="cite" href="#ref-10">[10]</a>：当第二条棱贴在第一条棱的面平面内（如厚障板顶棱）时，级联 UTD 会结构性退化为零场。RART 对有限长平行及交错棱采用对称自适应 2D Gauss–Legendre 与 <code>sinh</code> 奇异脊线聚类积分，并对交换序取对称均值 $\tfrac{1}{2}(I_{12}+I_{21})$ 保证严格互易性（远场渐近区与 3D 级联 UTD 严格同口径归一化）。在 <code>OMNI_DOUBLE_MODE=btm-images</code> 下同步计入双端最多 1 阶地面/墙面镜像组合。</li>
+      <li><strong>相干簇合成与频带自适应窗（<code>omni.rs</code>）</strong>：多条反射与衍射路径按到达时间聚类做复相干叠加，支持固定窗（<code>OMNI_WIN_MS</code> 默认 $1.0\;\text{ms}$）与<strong>频带自适应窗</strong>（<code>OMNI_WIN_MODE=band</code>，$\Delta t_b = \min(\Delta t_{\max}, \Delta t_{1\text{k}}\cdot 1000/f_b)$，1 kHz 默认锚点 $\sqrt{2}\;\text{ms}$、低频上限 <code>OMNI_WIN_MAX_MS=3.5 ms</code>），配以倍频程内子频能量平均（<code>OMNI_SUBBANDS</code>，常用 5 或 9）抑制窄带梳状偏差；实验性零相升余弦 FFT 带通合成（<code>OMNI_SYNTH_MODE=bandpass</code>）存在零相前振铃，仅在宽评估时间窗下按需启用。</li>
+    </ul>
+    <ul class="ul-clean" data-lang="en">
+      <li><strong>First-order UTD (<code>--diffraction</code>)</strong> <a class="cite" href="#ref-11">[11]</a>: uses spherical distance parameter $L = \frac{s\,r}{s+r}\sin^2\beta_0$ and a singularity-free reformulation of $\cot\theta\cdot F(kLa)$ at shadow boundaries (exact $-6.02\;\text{dB}$ at a knife edge). Wedge parameter $n = 2 - \beta/\pi$ distinguishes convex corners ($n = 1.5$), concave corners ($n = 0.5$), and <strong>open thin-baffle boundary edges</strong> (<code>e.boundary == true</code>, $n = 2$): when source and receiver lie on opposite sides of a thin plate, open boundary edges diffract automatically into the shadow half-space without <code>--diff-lit</code>, preventing lit-side GO+UTD double counting. Reflections per side of a diffracted path (<code>--diff-refl</code>) auto-default to 1 for $\le 32$ plane groups and 0 above 32 groups to avoid combinatorial blowup in large halls; <code>--diff-lit</code> is strictly opt-in for closed thick solid obstacles.</li>
+      <li><strong>Second-order parallel-edge BTM / Svensson double integral (<code>OMNI_DOUBLE</code> / <code>OMNI_DOUBLE_MODE</code>)</strong> <a class="cite" href="#ref-10">[10]</a>: solves the structural zero-field breakdown of cascaded UTD when edge 2 lies on edge 1's face plane. Finite-segment parallel and staggered edges are integrated via symmetric adaptive 2D Gauss–Legendre with <code>sinh</code> singular-ridge clustering and symmetrized average $\tfrac{1}{2}(I_{12}+I_{21})$ for exact reciprocity (asymptotically normalized to 3D point-source cascaded UTD). <code>OMNI_DOUBLE_MODE=btm-images</code> adds up to one floor/wall reflection per end.</li>
+      <li><strong>Coherent arrival clustering &amp; band-adaptive windows (<code>omni.rs</code>)</strong>: nearby reflection and diffraction arrivals sum coherently using either a fixed window (<code>OMNI_WIN_MS</code>, default $1.0\;\text{ms}$) or a <strong>band-adaptive window</strong> (<code>OMNI_WIN_MODE=band</code>, $\Delta t_b = \min(\Delta t_{\max}, \Delta t_{1\text{k}}\cdot 1000/f_b)$, default 1 kHz anchor $\sqrt{2}\;\text{ms}$, cap <code>OMNI_WIN_MAX_MS=3.5 ms</code>), combined with subband averaging (<code>OMNI_SUBBANDS</code>, typically 5 or 9) to suppress narrowband comb bias; the experimental zero-phase raised-cosine FFT synthesizer (<code>OMNI_SYNTH_MODE=bandpass</code>) exhibits pre-ringing and stays opt-in for wide evaluation gates only.</li>
+    </ul>
   </section>
 
   <!-- ═════════════════════ PATH 3: EARLY DIFFUSE ═════════════════════ -->
@@ -994,11 +1035,11 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
     </h3>
     <p data-lang="zh">
       在 Schroeder 交叉频率 $f_x$ 以下，声波波长与房间尺度相当，几何射线近似失效，房间表现为离散声压驻波模态的叠加 <a class="cite" href="#ref-8">[8]</a>。
-      RART 在三维六面体网格上离散化齐次 Neumann 边界 Helmholtz 方程 $(\nabla^2 + k^2)\psi = 0$，求解广义对称特征问题得到固有频率 $f_n = \omega_n/(2\pi)$、节点振型 $\boldsymbol{\psi}_n$ 及质量范数 $M_n$：
+      RART 在三维六面体网格上离散化齐次 Neumann 边界 Helmholtz 方程 $(\nabla^2 + k^2)\psi = 0$（<code>rart-baker build --fem</code> 按需开启，默认 $0.25\;\text{m}$ 体素网格、$120\;\text{Hz}$ 上限、最多 60 个候选特征对、$c = 343.2\;\text{m/s}$，常规烘焙包写入 <code>fem_modes: None</code>），求解广义对称特征问题得到固有频率 $f_n = \omega_n/(2\pi)$、节点振型 $\boldsymbol{\psi}_n$ 及质量范数 $M_n$：
     </p>
     <p data-lang="en">
       Below the Schroeder crossover $f_x$, acoustic wavelengths are comparable to room dimensions and ray acoustics breaks down <a class="cite" href="#ref-8">[8]</a>.
-      RART discretizes the Neumann-boundary Helmholtz equation $(\nabla^2 + k^2)\psi = 0$ on a 3D hexahedral brick mesh, solving the symmetric generalized eigenproblem for eigenfrequencies $f_n = \omega_n/(2\pi)$, mode shapes $\boldsymbol{\psi}_n$, and modal mass norms $M_n$:
+      RART discretizes the Neumann-boundary Helmholtz equation $(\nabla^2 + k^2)\psi = 0$ on a 3D hexahedral brick mesh (opt-in via <code>rart-baker build --fem</code>: $0.25\;\text{m}$ voxels, $120\;\text{Hz}$ cutoff, up to 60 candidate eigenpairs, $c = 343.2\;\text{m/s}$; standard bundles write <code>fem_modes: None</code>), solving the symmetric generalized eigenproblem for eigenfrequencies $f_n = \omega_n/(2\pi)$, mode shapes $\boldsymbol{\psi}_n$, and modal mass norms $M_n$:
     </p>
     <div class="eq-block">
       $$ \mathbf{K}\,\boldsymbol{\psi}_n = \omega_n^2\,\mathbf{M}\,\boldsymbol{\psi}_n, \qquad K_{ij} = \int_V \nabla\phi_i\cdot\nabla\phi_j\,\mathrm{d}V, \qquad M_{ij} = \frac{1}{c^2}\int_V \phi_i\,\phi_j\,\mathrm{d}V, \qquad M_n = \boldsymbol{\psi}_n^\top \mathbf{M}\,\boldsymbol{\psi}_n = \frac{1}{c^2}\int_V |\psi_n|^2\,\mathrm{d}V $$
@@ -1076,12 +1117,12 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <span data-lang="en">5.1 Acoustic Radiance Transfer (ART) Form Factors &amp; Band Kernels</span>
     </h3>
     <p data-lang="zh">
-      不同于假设吸声均匀分布的扩散场公式，声学辐射度传递（ART）<a class="cite" href="#ref-4">[4]</a> 将房间边界离散为 $N_p$ 个面片（patches），并在可见面片对 $(i,j)$ 构成的“路径空间”上建模多次反射的能量流动。
-      对每片表面的采样点向法向半球发射<strong>均匀立体角采样</strong>射线（$\mathrm{d}\Omega = 2\pi / N_{\text{rays}}$，辅以镜面反射追踪），按 $\cos\theta_{ij}$ 加权积分得到仅依赖几何的列归一化漫射形状因子矩阵 $D_{mn}$、镜面形状因子矩阵 $S_{mn}$、路径平均长度 $L_n$、传播延迟 $\tau_n = L_n/c$ 以及光学扩展量（étendue）$\mathcal{E}_n = \frac{2\pi A_i}{N_{\text{rays}} N_{\text{pts},i}}\sum\cos\theta_{ij}$。
+      不同于假设吸声均匀分布的扩散场公式，声学辐射度传递（ART）<a class="cite" href="#ref-4">[4]</a> 先对输入网格执行拓扑逐连通分量内向法向校验（闭合壳有向体积 + 3 射线奇偶嵌套深度，兼容非凸大厅与悬吊反射板/室内障碍物），将房间边界离散为 $N_p$ 个面片（patches），并在可见面片对 $(i,j)$ 构成的列优先“路径空间”（<code>path_index(i,j) = i + j * N_p</code>）上建模多次反射的能量流动。
+      对每片表面的采样点向法向半球发射<strong>均匀立体角采样</strong>射线（$\mathrm{d}\Omega = 2\pi / N_{\text{rays}}$，辅以镜面反射追踪，且对正反向可见性取交集、按实际命中数平均路径长度以保证转移矩阵物理自洽），按 $\cos\theta_{ij}$ 加权积分得到仅依赖几何的列归一化漫射形状因子矩阵 $D_{mn}$、镜面形状因子矩阵 $S_{mn}$、路径平均长度 $L_n$、传播延迟 $\tau_n = L_n/c$ 以及光学扩展量（étendue）$\mathcal{E}_n = \frac{2\pi A_i}{N_{\text{rays}} N_{\text{pts},i}}\sum\cos\theta_{ij}$。五座真实房间（CR2–CR4、SR/SRA）的 ART 复测曲线与 ISO 3382-1 指标见<a href="rooms.html#retest">声学基准测试页</a>。
     </p>
     <p data-lang="en">
-      Unlike diffuse-field formulas that smear absorption uniformly across all walls, Acoustic Radiance Transfer (ART) <a class="cite" href="#ref-4">[4]</a> discretizes the room boundary into $N_p$ surface patches and tracks multi-bounce energy transport in the space of visible patch-to-patch paths $(i, j)$.
-      Uniform solid-angle hemisphere ray sampling ($\mathrm{d}\Omega = 2\pi / N_{\text{rays}}$, paired with specular ray tracking) weighted by $\cos\theta_{ij}$ yields purely geometric, column-normalized diffuse ($D_{mn}$) and specular ($S_{mn}$) form-factor matrices, mean path lengths $L_n$, propagation delays $\tau_n = L_n/c$, and path étendues $\mathcal{E}_n = \frac{2\pi A_i}{N_{\text{rays}} N_{\text{pts},i}}\sum\cos\theta_{ij}$.
+      Unlike diffuse-field formulas that smear absorption uniformly across all walls, Acoustic Radiance Transfer (ART) <a class="cite" href="#ref-4">[4]</a> first validates topological per-component inward normals (closed-shell signed volume plus 3-ray parity nesting depth, supporting non-convex halls and interior suspended panels/obstacles), discretizes the boundary into $N_p$ surface patches, and tracks multi-bounce energy transport in column-major path space (<code>path_index(i,j) = i + j * N_p</code>).
+      Uniform solid-angle hemisphere ray sampling ($\mathrm{d}\Omega = 2\pi / N_{\text{rays}}$, paired with specular ray tracking, mutual forward/backward visibility intersection, and hit-count averaged path lengths for matrix consistency) weighted by $\cos\theta_{ij}$ yields purely geometric, column-normalized diffuse ($D_{mn}$) and specular ($S_{mn}$) form-factor matrices, mean path lengths $L_n$, propagation delays $\tau_n = L_n/c$, and path étendues $\mathcal{E}_n = \frac{2\pi A_i}{N_{\text{rays}} N_{\text{pts},i}}\sum\cos\theta_{ij}$. See the <a href="rooms.html#retest">Acoustic Benchmarks page</a> for 5-room ART validation (CR2–CR4, SR/SRA).
     </p>
     <p data-lang="zh">
       在每个倍频程 $b$ 上，将出发面片 $p$ 的吸声系数 $\alpha_{p,b}$、散射系数 $s_{p,b}$ 与沿路径 $L_n$ 的 ISO 9613-1 空气吸收合成完整能量转移核 $v_{mn}(f_b)$：
@@ -1146,15 +1187,15 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <span class="eq-num">(5.4)</span>
     </div>
     <p data-lang="zh">
-      在晚期参数组装（<code>LateTail::build_pressure</code>）中，各频段的<strong>衰减率 $T_{60,b}$ 优先取自 ART/MoD-ART 的 EDC 拟合值</strong>（缺失时退回 Sabine），而<strong>稳态扩散能量电平由房间常数功率平衡给出</strong> $|H_{\text{diff},b}|^2 = 16\pi(1 - \bar{\alpha}_b)\,g_{\text{src}}^2 / A_b = 16\pi\,g_{\text{src}}^2 / R_b$。
+      在晚期参数组装（<code>LateTail::build_pressure</code>）中，各频段的<strong>衰减率 $T_{60,b}$ 优先取自 ART/MoD-ART 的 EDC 拟合值</strong>（缺失时退回 Sabine），而<strong>稳态扩散能量电平由房间常数功率平衡与声源扩散功率比 $P_{\text{diff},b}$ 给出</strong> $|H_{\text{diff},b}|^2 = 16\pi(1 - \bar{\alpha}_b)\,P_{\text{diff},b}\,g_{\text{src}}^2 / A_b = 16\pi\,P_{\text{diff},b}\,g_{\text{src}}^2 / R_b$（全向源 $P_{\text{diff},b} \equiv 1$）。
       由于该公式计入了全部反射阶次的混响总能量，凡已由早期路径显式渲染的能量均不能重复计入，<code>conserve_first_order</code> 执行严格的早期能量扣减（默认实时管线未启用通路三散射子瓣，因此仅扣减通路二一阶镜面能量，一阶散射能量 $(1-\alpha_b)s_b$ 保留在晚期 FDN 中；若显式启用通路三面元散射，须将其能量一并计入扣减集合）：
     </p>
     <p data-lang="en">
-      In <code>LateTail::build_pressure</code>, <strong>decay times $T_{60,b}$ come from ART/MoD-ART EDC</strong> (falling back to Sabine when unavailable), while <strong>total reverberant energy comes from room-constant diffuse power balance</strong> $|H_{\text{diff},b}|^2 = 16\pi(1 - \bar{\alpha}_b)\,g_{\text{src}}^2 / A_b = 16\pi\,g_{\text{src}}^2 / R_b$.
+      In <code>LateTail::build_pressure</code>, <strong>decay times $T_{60,b}$ come from ART/MoD-ART EDC</strong> (falling back to Sabine when unavailable), while <strong>total reverberant energy comes from room-constant diffuse power balance scaled by the source diffuse power ratio $P_{\text{diff},b}$</strong>: $|H_{\text{diff},b}|^2 = 16\pi(1 - \bar{\alpha}_b)\,P_{\text{diff},b}\,g_{\text{src}}^2 / A_b = 16\pi\,P_{\text{diff},b}\,g_{\text{src}}^2 / R_b$ ($P_{\text{diff},b} \equiv 1$ for omni sources).
       Because diffuse power balance counts all reflection orders, <code>conserve_first_order</code> subtracts all explicitly rendered early energy to prevent double-counting (in the default real-time pipeline Path 3 facets are off, so only Path 2 specular taps are subtracted while $(1-\alpha_b)s_b$ stays in the FDN; when Path 3 facets are enabled, their energy is deducted alongside specular taps):
     </p>
     <div class="eq-block">
-      $$ |H_{\text{late},b}|^2 = \max\!\left(0,\;\; \frac{16\pi(1 - \bar{\alpha}_b)\,g_{\text{src}}^2}{A_b} - \sum_{j \in \text{early}_{\text{rendered}}} \big|g_{\text{early},j,b}\big|^2\right) $$
+      $$ |H_{\text{late},b}|^2 = \max\!\left(0,\;\; \frac{16\pi(1 - \bar{\alpha}_b)\,P_{\text{diff},b}\,g_{\text{src}}^2}{A_b} - \sum_{j \in \text{early}_{\text{rendered}}} \big|g_{\text{early},j,b}\big|^2\right) $$
       <span class="eq-num">(5.5)</span>
     </div>
   </section>
@@ -1243,15 +1284,133 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
       <span class="eq-num">(6.3)</span>
     </div>
     <p data-lang="zh">
-      <strong>多声源正交注入共享 FDN（非相干功率守恒）</strong>：若将 $K$ 个空间分离声源先混成单声道再注入同一条向量 $\mathbf{b}_0$，同相居中双声道会产生 $+6\;\text{dB}$ 相干能量暴涨，而反相声源（$L = -R$）则会在晚场彻底相消为 $-\infty\;\text{dB}$。
-      在 <code>MultiSourceEngine</code> 中，各声源保持独立的直达声、早反、可选 FEM 模态与逐路头追 HRTF，而共享 16 路正交 FDN 为每个声源 $k \in \{0,\dots,K-1\}$（最多 8 路）分配<strong>两两正交的单位范数 16 维 Walsh–Hadamard 注入向量</strong> $\mathbf{b}_k$（$\mathbf{b}_j^\top\mathbf{b}_k = \delta_{jk}$）。
-      每条延迟线接收 $\sum_k b_{k,i}\,x_{k,b}[n]$，既保持单套 FDN 的 $(K-1)/K$ CPU 节省，又使任意同相或反相多声源的晚期混响严格遵循 $+3.01\;\text{dB}$ 非相干功率叠加。
+      <strong>多声源正交注入共享 FDN 与连续漫游状态移交</strong>：若将 $K$ 个空间分离声源先混成单声道再注入同一条向量 $\mathbf{b}_0$，同相居中双声道会产生 $+6\;\text{dB}$ 相干能量暴涨，而反相声源（$L = -R$）则会在晚场彻底相消为 $-\infty\;\text{dB}$。
+      在 <code>MultiSourceEngine</code> 中，各声源保持独立的直达声、早反、可选前端 <code>SourceDspChain</code>（LR-4 分频、最多 8 节 PEQ 与声程对齐延迟）、可选 FEM 模态与逐路头追 HRTF（或共享 4 通道 FOA 早反解码器），而共享 16 路正交 FDN 为每个声源 $k \in \{0,\dots,K-1\}$（最多 8 路）分配<strong>两两正交的单位范数 16 维 Walsh–Hadamard 注入向量</strong> $\mathbf{b}_k$（$\mathbf{b}_j^\top\mathbf{b}_k = \delta_{jk}$）。
+      每条延迟线接收 $\sum_k b_{k,i}\,x_{k,b}[n]$，既保持单套 FDN 的 $(K-1)/K$ CPU 节省，又使任意同相或反相多声源的晚期混响严格遵循 $+3.01\;\text{dB}$ 非相干功率叠加；同房间听点漫游切换时直接移交 FDN 延迟线、扩散卷积器与直达卷积器状态（<code>carry_over_continuous_state_from</code>），仅对预热后的早期+模态支路执行平滑交叉淡变。
     </p>
     <p data-lang="en">
-      <strong>Orthogonal Multi-Source Shared FDN (Incoherent Power Superposition)</strong>: Naively summing $K$ spatially separated sources into a mono bus before a single injection vector $\mathbf{b}_0$ causes a $+6\;\text{dB}$ coherent blowup for center-panned stereo and $-\infty\;\text{dB}$ cancellation for anti-phase signals ($L = -R$).
-      In <code>MultiSourceEngine</code>, each source maintains its own direct, early specular, optional FEM modal, and directional HRTF buses, while the shared 16-line FDN assigns each source $k \in \{0,\dots,K-1\}$ (up to 8 sources) a <strong>mutually orthogonal unit-norm 16-vector from the Walsh–Hadamard basis</strong> $\mathbf{b}_k$ ($\mathbf{b}_j^\top \mathbf{b}_k = \delta_{jk}$).
-      Injecting $\sum_k b_{k,i}\,x_{k,b}[n]$ into delay line $i$ retains the $(K-1)/K$ CPU savings of a single shared FDN while ensuring exact $+3.01\;\text{dB}$ incoherent power summation for both in-phase and anti-phase multi-source signals.
+      <strong>Orthogonal Multi-Source Shared FDN &amp; Continuous Roaming Handover</strong>: Naively summing $K$ spatially separated sources into a mono bus before a single injection vector $\mathbf{b}_0$ causes a $+6\;\text{dB}$ coherent blowup for center-panned stereo and $-\infty\;\text{dB}$ cancellation for anti-phase signals ($L = -R$).
+      In <code>MultiSourceEngine</code>, each source maintains its own direct sound, early specular reflections, optional front-end <code>SourceDspChain</code> (LR-4 crossover, up to 8 PEQ biquads, propagation alignment delay), optional FEM modal path, and directional HRTF buses (or shared 4-channel FOA early decoder), while the shared 16-line FDN assigns each source $k \in \{0,\dots,K-1\}$ (up to 8 sources) a <strong>mutually orthogonal unit-norm 16-vector from the Walsh–Hadamard basis</strong> $\mathbf{b}_k$ ($\mathbf{b}_j^\top \mathbf{b}_k = \delta_{jk}$).
+      Injecting $\sum_k b_{k,i}\,x_{k,b}[n]$ into delay line $i$ retains the $(K-1)/K$ CPU savings of a single shared FDN while ensuring exact $+3.01\;\text{dB}$ incoherent power summation for both in-phase and anti-phase multi-source signals; during same-room listener roaming, FDN delay lines, diffuse convolvers, and direct convolvers carry over without reset (<code>carry_over_continuous_state_from</code>), crossfading only the pre-warmed early + modal branches.
     </p>
+  </section>
+
+  <!-- ═════════════════════ CHAPTER 7: DEFAULTS, OPTIONS & BOUNDARIES ═════════════════════ -->
+  <section id="scope">
+    <div class="path-head">
+      <span class="path-tag t-amber">CHAPTER 07 · DEFAULTS &amp; APPLICABILITY BOUNDARIES</span>
+      <span class="path-role">Real-Time Profiles · 3-Tier Offline Solver Policy · Known Physical Limits</span>
+    </div>
+    <h2 data-lang="zh">默认配置、可选扩展与适用边界</h2>
+    <h2 data-lang="en">Defaults, Optional Extensions &amp; Applicability Boundaries</h2>
+
+    <p data-lang="zh">
+      为避免把理论能力上限误读为默认开启行为，下表对照当前 <code>rart-core</code>、<code>rart-baker</code> 与 <code>rart-spatial-renderer</code> 源码，明确区分<strong>实时默认与可选路径</strong>以及<strong>离线物理求解器的三级通用性边界</strong>。各场景的实测对比结果与覆盖率请直接查阅<a href="rooms.html#retest">声学基准测试页</a>。
+    </p>
+    <p data-lang="en">
+      To separate architectural capability from default behavior, the tables below summarize <strong>real-time defaults vs. optional paths</strong> and the <strong>three-tier generality &amp; applicability policy</strong> of the offline solvers against current <code>rart-core</code>, <code>rart-baker</code>, and <code>rart-spatial-renderer</code> source. Refer to the <a href="rooms.html#retest">Acoustic Benchmarks page</a> for per-scene measured comparisons and coverage.
+    </p>
+
+    <h3>
+      <span data-lang="zh">7.1 实时双耳渲染：默认开通 vs 可选配置</span>
+      <span data-lang="en">7.1 Real-Time Binaural Renderer: Default vs. Optional</span>
+    </h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="zh">能力 / 模块</span><span data-lang="en">Capability / Module</span></th>
+            <th><span data-lang="zh">默认状态</span><span data-lang="en">Default State</span></th>
+            <th><span data-lang="zh">开启方式 / 条件</span><span data-lang="en">Activation / Condition</span></th>
+            <th><span data-lang="zh">约束与说明</span><span data-lang="en">Scope &amp; Constraints</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><span data-lang="zh">直达声 + 一阶镜面 + 共享 6×16 FDN</span><span data-lang="en">Direct + 1st-Order ISM + Shared 6×16 FDN</span></strong></td>
+            <td><span class="badge ok"><span data-lang="zh">默认开启</span><span data-lang="en">Default ON</span></span></td>
+            <td><span data-lang="zh">所有 <code>BinauralEngine</code> / <code>MultiSourceEngine</code> 均开启</span><span data-lang="en">Always active in <code>BinauralEngine</code> / <code>MultiSourceEngine</code></span></td>
+            <td><span data-lang="zh">一阶反射 <code>tau_max = 80 ms</code>，能量经 <code>conserve_first_order</code> 守恒扣减；多源共享 FDN 最多 8 路正交注入</span><span data-lang="en">1st-order taps capped at <code>tau_max = 80 ms</code>, energy-conserved via <code>conserve_first_order</code>; up to 8 orthogonal sources in shared FDN</span></td>
+          </tr>
+          <tr>
+            <td><strong><span data-lang="zh">早反空间化模式（<code>RenderProfile</code>）</span><span data-lang="en">Early Spatial Mode (<code>RenderProfile</code>)</span></strong></td>
+            <td><span class="badge ok"><span data-lang="zh">原生 <code>PerReflectionHrtf</code> · WASM <code>FoAmbisonics</code></span><span data-lang="en">Native <code>PerReflectionHrtf</code> · WASM <code>FoAmbisonics</code></span></span></td>
+            <td><span data-lang="zh"><code>RenderProfile::for_current_target()</code> 自动按编译目标选择，亦可手动覆盖</span><span data-lang="en">Auto-selected by <code>RenderProfile::for_current_target()</code>; manually overridable</span></td>
+            <td><span data-lang="zh">FOA 模式将所有声源早反合流至共享 4ch ACN/SN3D + 8 顶点 max-$r_E$ 解码器；直达声始终保持精确逐路 HRIR</span><span data-lang="en">FOA folds all early taps into one shared 4ch ACN/SN3D + 8-vertex max-$r_E$ decoder; direct sound always keeps exact per-path HRIR</span></td>
+          </tr>
+          <tr>
+            <td><strong><span data-lang="zh">超低频快路径（<code>sub_fast_path</code>）</span><span data-lang="en">Subwoofer Fast Path (<code>sub_fast_path</code>)</span></strong></td>
+            <td><span class="badge warn"><span data-lang="zh">原生关闭 · WASM 开启</span><span data-lang="en">Native OFF · WASM ON</span></span></td>
+            <td><span data-lang="zh">仅对配置 <code>Lr4LowPass</code>（$f_c \le 160\;\text{Hz}$）的声源生效</span><span data-lang="en">Applies only to sources with <code>Lr4LowPass</code> ($f_c \le 160\;\text{Hz}$)</span></td>
+            <td><span data-lang="zh">跳过 FFT HRTF 卷积，改用零分配 Woodworth 球头 ITD + 低频头影微调；全频段声源不启用</span><span data-lang="en">Bypasses FFT HRTF convolution for zero-alloc Woodworth spherical-head ITD + low-frequency head shadow; inactive on full-range sources</span></td>
+          </tr>
+          <tr>
+            <td><strong><span data-lang="zh">低频 FEM 声压模态（Path 4）</span><span data-lang="en">Low-Freq FEM Modes (Path 4)</span></strong></td>
+            <td><span class="badge warn"><span data-lang="zh">默认关闭</span><span data-lang="en">Default OFF</span></span></td>
+            <td><span data-lang="zh">烘焙时传 <code>rart-baker build --fem</code> 写入 <code>fem_modes.bin</code>，且房间存在 $f_n \le 1.5 f_x$ 有效模态</span><span data-lang="en">Requires <code>rart-baker build --fem</code> producing <code>fem_modes.bin</code> with valid modes below $1.5 f_x$</span></td>
+            <td><span data-lang="zh">0.25 m 体素、120 Hz 上限、最多 60 个候选模态；激活时自动切换 $t_{\text{ref}} = 0$ 与 <code>Butter-3</code> 分频，大礼堂（$f_{\text{Sch}} &lt; 63\;\text{Hz}$）自动旁路</span><span data-lang="en">0.25 m voxels, 120 Hz cap, up to 60 candidates; sets $t_{\text{ref}} = 0$ and <code>Butter-3</code> crossover; bypassed in large halls ($f_{\text{Sch}} &lt; 63\;\text{Hz}$)</span></td>
+          </tr>
+          <tr>
+            <td><strong><span data-lang="zh">显式早期散射抽头（Path 3）</span><span data-lang="en">Explicit Early Diffuse Taps (Path 3)</span></strong></td>
+            <td><span class="badge dim"><span data-lang="zh">默认关闭</span><span data-lang="en">Default OFF</span></span></td>
+            <td><span data-lang="zh">自定义 <code>StreamEngine</code> 管线显式填入 <code>diffuse</code> 列表</span><span data-lang="en">Custom <code>StreamEngine</code> pipelines explicitly populating <code>diffuse</code></span></td>
+            <td><span data-lang="zh">默认将 $(1-\alpha_b)s_b$ 散射能量留在 ART/FDN 中避免重复记账；显式开启时须一并纳入式 (5.5) 扣减</span><span data-lang="en">Defaults leave $(1-\alpha_b)s_b$ in ART/FDN to avoid double counting; custom usage must deduct Path 3 energy in Eq. (5.5)</span></td>
+          </tr>
+          <tr>
+            <td><strong><span data-lang="zh">声源前端 DSP 与 <code>LateTransition</code></span><span data-lang="en">Per-Source DSP &amp; <code>LateTransition</code></span></strong></td>
+            <td><span class="badge dim"><span data-lang="zh">旁路 / 可选</span><span data-lang="en">Bypass / Optional</span></span></td>
+            <td><span data-lang="zh">通过 <code>SourceDspSpec</code>（LR-4 / PEQ / 延迟）或 <code>LateTransition</code> 配置</span><span data-lang="en">Configured via <code>SourceDspSpec</code> (LR-4 / PEQ / delay) or <code>LateTransition</code></span></td>
+            <td><span data-lang="zh">每个声源最多 8 节二阶 PEQ；离线 UTD/BTM/KA 目前不直接运行于实时热路径</span><span data-lang="en">Up to 8 biquads per source; offline UTD/BTM/KA solvers do not execute inside the real-time audio hot path</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>
+      <span data-lang="zh">7.2 离线求解器（ART / KA / UTD / BTM）三级通用性与适用边界</span>
+      <span data-lang="en">7.2 Offline Solvers (ART / KA / UTD / BTM): Three-Tier Generality &amp; Guardrails</span>
+    </h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="zh">分级</span><span data-lang="en">Tier</span></th>
+            <th><span data-lang="zh">求解模块与开关</span><span data-lang="en">Modules &amp; Switches</span></th>
+            <th><span data-lang="zh">推荐策略</span><span data-lang="en">Policy</span></th>
+            <th><span data-lang="zh">适用边界与护栏</span><span data-lang="en">Applicability Boundaries &amp; Guardrails</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge ok">Tier 1</span></td>
+            <td><span data-lang="zh">ART / MoD-ART 烘焙、接缝桥接遮挡、薄板开口边界棱（<code>e.boundary</code>）、对称/交错 BTM 核修正、<code>sim-rs-batch</code>、<strong>6 带复数指向性</strong>（<code>phases_rad</code>）</span><span data-lang="en">ART / MoD-ART bake, seam-bridge occlusion, open-baffle edges (<code>e.boundary</code>), symmetric/staggered BTM kernel, <code>sim-rs-batch</code>, <strong>6-band complex directivity</strong> (<code>phases_rad</code>)</span></td>
+            <td><span data-lang="zh">通用安全（默认启用；含相位文件时自动启用 <code>phases_rad</code>）</span><span data-lang="en">Universally safe (always on; auto-enable <code>phases_rad</code> when provided)</span></td>
+            <td><span data-lang="zh">物理修正或无损加速；对闭合真实房间 ART/MoD-ART/EDC 无回归（见 <a href="rooms.html#retest">5 房复测</a>与 <a href="rooms.html#rs1">RS1–RS6</a>）</span><span data-lang="en">Pure physical correctness or lossless speedup; zero regression on enclosed-room ART/MoD-ART/EDC (see <a href="rooms.html#retest">5-room retest</a> &amp; <a href="rooms.html#rs1">RS1–RS6</a>)</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge warn">Tier 2</span></td>
+            <td><span data-lang="zh">一阶 UTD（<code>--diffraction</code> + <code>--diff-refl</code>）、多阶 KA（<code>--plate-ka-multi</code> + <code>OMNI_KA_SEPARABLE=1</code> + <code>OMNI_KA_NCAP</code>）、<code>OMNI_WIN_MODE=band</code>（+ <code>OMNI_SUBBANDS</code>）、1/3 倍频程复指向性（<code>sub_bands</code>）</span><span data-lang="en">1st-order UTD (<code>--diffraction</code> + <code>--diff-refl</code>), multi-order KA (<code>--plate-ka-multi</code> + <code>OMNI_KA_SEPARABLE=1</code> + <code>OMNI_KA_NCAP</code>), <code>OMNI_WIN_MODE=band</code> (+ <code>OMNI_SUBBANDS</code>), 1/3-oct <code>sub_bands</code></span></td>
+            <td><span data-lang="zh">带几何/成本护栏的按需预设</span><span data-lang="en">Opt-in presets with geometry / cost guardrails</span></td>
+            <td><span data-lang="zh">① UTD <code>diff_refl</code> 在超过 32 个平面组时自动降为 0（防大礼堂组合爆炸），手动提高需核对 <code>truncated</code> 标记；② <code>--plate-ka-multi</code> 靠 <code>n_cap</code> 按频段交由 GO 接管，大墙（$&gt;12\;\text{m}^2$）越界高频裁剪不代表板外绕射精确；③ <code>sub_bands</code> 适合多阶 KA，密网格单阶均匀 KA 优先用 6 带复相位；④ <code>band</code> 窗会将 4 kHz 相干窗收窄至约 $0.35\;\text{ms}$（见 <a href="rooms.html#rs2">RS2–RS5</a>）</span><span data-lang="en">① UTD <code>diff_refl</code> auto-drops from 1 to 0 above 32 plane groups (check <code>truncated</code> if overridden); ② <code>--plate-ka-multi</code> hands off overflowing bands via <code>n_cap</code>, and high-frequency clipping on walls $&gt;12\;\text{m}^2$ does not imply accurate exterior diffraction; ③ prefer 6-band complex phase over 1/3-oct <code>sub_bands</code> on dense 1st-order uniform KA; ④ <code>band</code> mode narrows the 4 kHz coherent window to $\sim 0.35\;\text{ms}$ (see <a href="rooms.html#rs2">RS2–RS5</a>)</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge bad">Tier 3</span></td>
+            <td><span data-lang="zh"><code>--diff-lit</code>、二阶衍射（<code>OMNI_DOUBLE</code> / <code>btm-images</code>）、实验性零相带通合成（<code>OMNI_SYNTH_MODE=bandpass</code>）</span><span data-lang="en"><code>--diff-lit</code>, 2nd-order diffraction (<code>OMNI_DOUBLE</code> / <code>btm-images</code>), experimental zero-phase bandpass (<code>OMNI_SYNTH_MODE=bandpass</code>)</span></td>
+            <td><span data-lang="zh">严格场景专用（禁止全局默认）</span><span data-lang="en">Strict opt-in only (never global default)</span></td>
+            <td><span data-lang="zh">① <code>--diff-lit</code> 仅用于闭合厚障碍物（<a href="rooms.html#rs6">RS6</a>），在受照薄板上会重复计入 GO+UTD；② <code>OMNI_DOUBLE</code> 在密网格大厅开销显著上升且存在正交棱近似阶跃；③ <code>bandpass</code> 具零相前振铃，紧评估窗下会在低频产生能量泄漏</span><span data-lang="en">① <code>--diff-lit</code> is strictly for closed thick obstacles (<a href="rooms.html#rs6">RS6</a>) and double-counts GO+UTD on lit thin plates; ② <code>OMNI_DOUBLE</code> scales sharply on dense halls and retains an orthogonal-edge step; ③ <code>bandpass</code> introduces zero-phase pre-ringing that leaks low-frequency energy under tight gates</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <div data-lang="zh">
+        <strong>已知物理近似与未覆盖项</strong>：(1) 角度吸声反解的实阻抗比 $\zeta_b$ 仅刻画反射幅值、不含多孔材料复阻抗反射相移，且 $\alpha_{\text{rand}} &gt; 0.78$ 退回角度无关口径；(2) 离线全向求解器（<code>omni.rs</code>）按几何声学惯例逐倍频程独立合成脉冲序列，而非先宽带合成再滤波，在窄窗时域波形上与宽带滤波并非数学等价；(3) 实时管线稳态零堆分配仅覆盖预分配回调热路径，不含非空反射列表重建、JSON 解析与引擎切换；(4) 当前验证覆盖 <code>x86_64-pc-windows-gnu</code> 离线与核心测试，macOS 烘焙、浏览器 WASM 峰值负载及真实房间主观听测均未实测。
+      </div>
+      <div data-lang="en">
+        <strong>Known Physical Approximations &amp; Unverified Scope</strong>: (1) Paris-inverted real normalized impedance $\zeta_b$ models reflection magnitude only (no complex-impedance phase shift), and $\alpha_{\text{rand}} &gt; 0.78$ reverts to angle-independent $\alpha_{\text{rand}}$; (2) the offline omnidirectional solver (<code>omni.rs</code>) synthesizes per-octave band IRs directly rather than filtering a single broadband synthesis, which is standard in geometric acoustics but not mathematically identical under tight time gates; (3) real-time zero heap allocation applies only to steady-state pre-allocated callbacks, not to reflection-list rebuilds, JSON ingestion, or engine swaps; (4) local verification covers <code>x86_64-pc-windows-gnu</code>, while macOS baking, browser WASM peak load, and real-room listening tests remain untested.
+      </div>
+    </div>
   </section>
 
   <!-- ═════════════════════ REFERENCES ═════════════════════ -->
@@ -1324,6 +1483,14 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
         <span class="ref-id">[15]</span>
         <div>ISO 17497-1:2004. <span class="ref-title">Acoustics — Sound-scattering properties of surfaces — Part 1: Measurement of the random-incidence scattering coefficient in a reverberation room.</span> International Organization for Standardization, Geneva.</div>
       </li>
+      <li id="ref-16">
+        <span class="ref-id">[16]</span>
+        <div>Born, M., &amp; Wolf, E. (1999). <span class="ref-title">Principles of Optics</span> (7th ed., Ch. 8: Elements of the Theory of Diffraction — Fresnel–Kirchhoff integral). Cambridge University Press.</div>
+      </li>
+      <li id="ref-17">
+        <span class="ref-id">[17]</span>
+        <div>Zotter, F., &amp; Frank, M. (2019). <span class="ref-title">Ambisonics: A Practical 3D Audio Theory for Recording, Studio Production, Sound Reinforcement, and Virtual Reality</span> (max-$r_E$ decoding &amp; binaural rendering). Springer Topics in Signal Processing, Vol. 19.</div>
+      </li>
     </ol>
   </section>
 
@@ -1332,8 +1499,8 @@ a.cite:hover { text-decoration: underline; color: #bae6fd; }
 <footer>
   <div class="wrap">
     <div>
-      <span data-lang="zh">实现参考：<span class="mono">rart-core</span>（声学求解与六路 DSP）· <span class="mono">rart-spatial-renderer</span>（实时双耳引擎）</span>
-      <span data-lang="en">Implementation: <span class="mono">rart-core</span> (acoustics &amp; 6-path DSP) · <span class="mono">rart-spatial-renderer</span> (real-time binaural engine)</span>
+      <span data-lang="zh">实现参考：<span class="mono">rart-core</span>（声学求解与六路 DSP）· <span class="mono">rart-baker</span>（离线烘焙与 KA/UTD/BTM）· <span class="mono">rart-spatial-renderer</span>（实时双耳引擎）</span>
+      <span data-lang="en">Implementation: <span class="mono">rart-core</span> (acoustics &amp; 6-path DSP) · <span class="mono">rart-baker</span> (offline baking &amp; KA/UTD/BTM) · <span class="mono">rart-spatial-renderer</span> (real-time binaural engine)</span>
     </div>
     <div class="faint">
       <span data-lang="zh">公式渲染：KaTeX（本地静态引入）</span>
