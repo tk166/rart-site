@@ -110,7 +110,7 @@
       <div class="card metric">
         <div class="k"><span data-lang="zh">实测脉冲响应</span><span data-lang="en">Measured impulses</span></div>
         <div class="v">1,118</div>
-        <div class="n">SR1-D · 576 / SRA1-D · 512 / BRAS · 30 RIR</div>
+        <div class="n">BRAS · 30 RIR / SR1-D · 576 / SRA1-D · 512</div>
       </div>
       <div class="card metric">
         <div class="k"><span data-lang="zh">纳入统计的频带</span><span data-lang="en">Included room bands</span></div>
@@ -142,7 +142,7 @@
     <p style="margin-top:12px"><a href="rooms.html#retest"><span data-lang="zh">查看全部 11 景 3D 模型、ISO 3382-1 图表与响度时间轴 →</span><span data-lang="en">Explore all 11 3D scenes, ISO 3382-1 charts &amp; ETC timelines →</span></a></p>
     <script src="data/benchmarks.js?v=8"></script>
     <script>
-      document.getElementById("retest-rows").innerHTML = ["sr", "sra", "cr2", "cr3", "cr4"].map(k => [k, window.BENCHMARKS.rooms[k]])
+      document.getElementById("retest-rows").innerHTML = ["cr2", "cr3", "cr4", "sr", "sra"].map(k => [k, window.BENCHMARKS.rooms[k]])
         .map(([k, r]) => {
           let c80 = "—";
           if (r.iso3382) {
