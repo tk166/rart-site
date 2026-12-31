@@ -5,7 +5,7 @@
  * 坐标是 z 向上，与烘焙管线一致。
  */
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js?v=2";
 
 const C = window.COLORS;
 

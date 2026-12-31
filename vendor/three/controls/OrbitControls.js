@@ -494,8 +494,10 @@ class OrbitControls extends EventDispatcher {
 
 		function getZoomScale( delta ) {
 
-			const normalized_delta = Math.abs( delta ) / ( 100 * ( window.devicePixelRatio | 0 ) );
-			return Math.pow( 0.95, scope.zoomSpeed * normalized_delta );
+			// Normalize wheel/dolly delta in CSS pixels without dividing by `(devicePixelRatio | 0)`
+			// (which divides by 0 when browser zoom < 100% and slows down 2x–3x on HiDPI displays).
+			const normalized_delta = Math.min( Math.abs( delta ), 240 ) / 100;
+			return Math.pow( 0.92, scope.zoomSpeed * normalized_delta );
 
 		}
 
@@ -732,13 +734,26 @@ class OrbitControls extends EventDispatcher {
 
 			updateZoomParameters( event.clientX, event.clientY );
 
-			if ( event.deltaY < 0 ) {
+			let deltaPx = event.deltaY;
+			if ( event.deltaMode === 1 ) {
 
-				dollyIn( getZoomScale( event.deltaY ) );
+				// DOM_DELTA_LINE (e.g. Firefox / line-mode mice: ~3 lines per standard notch ≈ 100 px)
+				deltaPx *= 33;
 
-			} else if ( event.deltaY > 0 ) {
+			} else if ( event.deltaMode === 2 ) {
 
-				dollyOut( getZoomScale( event.deltaY ) );
+				// DOM_DELTA_PAGE
+				deltaPx *= 240;
+
+			}
+
+			if ( deltaPx < 0 ) {
+
+				dollyIn( getZoomScale( deltaPx ) );
+
+			} else if ( deltaPx > 0 ) {
+
+				dollyOut( getZoomScale( deltaPx ) );
 
 			}
 

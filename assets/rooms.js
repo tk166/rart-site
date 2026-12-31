@@ -1,5 +1,5 @@
 /* 房间页：两个 3D 模型 + 两张对比图 + 表格（全部从 data/*.js 读） */
-import { mountRoom, meshAreas } from "./room3d.js?v=19";
+import { mountRoom, meshAreas } from "./room3d.js?v=24";
 
 const D = window.SITE_DATA;
 const S = window.SCENE;

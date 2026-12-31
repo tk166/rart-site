@@ -1,5 +1,5 @@
 /* 声学基准测试页：双语图表 + 11 景 3D 几何（5 房 + RS1–RS6）+ CR2–CR4 ISO 3382-1 多指标 + RS1–RS6 响度时间轴 ETC */
-import { mountRoom, meshAreas } from "./room3d.js?v=23";
+import { mountRoom, meshAreas } from "./room3d.js?v=24";
 
 const B = window.BENCHMARKS;
 const S = window.SCENE;
