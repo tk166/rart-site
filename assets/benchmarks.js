@@ -213,7 +213,7 @@ for (const rk of ["rs1", "rs2", "rs3", "rs4", "rs5", "rs6"]) {
 
 /* ─────────────────── 3. 五房 ART T20 + CR2–CR4 ISO 3382-1 多指标/EDC ─────────────────── */
 function renderRetest(en) {
-  const keys = Object.keys(B.rooms);
+  const keys = Array.from(document.querySelectorAll(".scene-section"), el => el.id).filter(k => B.rooms[k]);
   const t = (zh, english) => (en ? english : zh);
   const axes = (x, y) => ({
     ...window.chartTheme,
@@ -352,8 +352,9 @@ function renderCrIso(roomKey, isEn) {
   const mName = isEn ? "Measured Median (10 RIRs)" : "实测中位数（10 测位）";
   const sName = isEn ? "Simulated RT Median (10 pos)" : "射线直方图仿真中位数（10 测位）";
   const iqrName = isEn ? "Measured IQR (P25–P75)" : "实测空间分布（P25–P75）";
+  // Stack the positive IQR width on P25 even when the lower quartile is negative.
   const baseP25 = mObj.p25;
-  const spanIqr = mObj.p75.map((v, i) => (v !== null && baseP25[i] !== null ? +(v - baseP25[i]).toFixed(3) : null));
+  const spanIqr = mObj.p75.map((v, i) => (v !== null && baseP25[i] !== null ? v - baseP25[i] : null));
 
   makeChart(chartId, {
     ...window.chartTheme,
@@ -380,7 +381,7 @@ function renderCrIso(roomKey, isEn) {
     yAxis: { ...window.axisY(`${isEn ? tab.en : tab.zh} (${tab.unit})`), type: "value", scale: true },
     series: [
       { name: "_iqr_base", type: "line", stack: "iqr", data: baseP25, symbol: "none", lineStyle: { opacity: 0 }, silent: true, tooltip: { show: false } },
-      { name: iqrName, type: "line", stack: "iqr", data: spanIqr, symbol: "none", lineStyle: { opacity: 0 }, areaStyle: { color: "rgba(34,211,238,0.16)" }, itemStyle: { color: "rgba(34,211,238,0.45)" } },
+      { name: iqrName, type: "line", stack: "iqr", stackStrategy: "all", data: spanIqr, symbol: "none", lineStyle: { opacity: 0 }, areaStyle: { color: "rgba(34,211,238,0.16)" }, itemStyle: { color: "rgba(34,211,238,0.45)" } },
       { name: mName, type: "line", data: mObj.median, symbolSize: 8, lineStyle: { width: 2.5, color: "#22d3ee" }, itemStyle: { color: "#22d3ee" } },
       { name: sName, type: "line", data: sObj.median, symbolSize: 8, lineStyle: { width: 2.4, color: "#fbbf24" }, itemStyle: { color: "#fbbf24" } },
     ],

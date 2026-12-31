@@ -71,7 +71,22 @@
 
     <div class="sb-group">
       <div class="sb-title">
-        <span><span data-lang="zh">1. BRAS 真实厅堂 (CR)</span><span data-lang="en">1. BRAS Real Rooms (CR)</span></span>
+        <span><span data-lang="zh">1. SRIRACHA 实验室</span><span data-lang="en">1. SRIRACHA Lab</span></span>
+        <span class="mono">2</span>
+      </div>
+      <a class="sb-link" href="#sr">
+        <span><span data-lang="zh">SR · 无吸声板</span><span data-lang="en">SR · No absorber panels</span></span>
+        <span class="sb-tag">T20</span>
+      </a>
+      <a class="sb-link" href="#sra">
+        <span><span data-lang="zh">SRA · 强非均匀吸声</span><span data-lang="en">SRA · Absorber Config</span></span>
+        <span class="sb-tag">T20</span>
+      </a>
+    </div>
+
+    <div class="sb-group">
+      <div class="sb-title">
+        <span><span data-lang="zh">2. BRAS 真实厅堂 (CR)</span><span data-lang="en">2. BRAS Real Rooms (CR)</span></span>
         <span class="mono">3</span>
       </div>
       <a class="sb-link" href="#cr2">
@@ -90,7 +105,7 @@
 
     <div class="sb-group">
       <div class="sb-title">
-        <span><span data-lang="zh">2. BRAS 物理基准 (RS)</span><span data-lang="en">2. BRAS Reference Scenes (RS)</span></span>
+        <span><span data-lang="zh">3. BRAS 物理基准 (RS)</span><span data-lang="en">3. BRAS Reference Scenes (RS)</span></span>
         <span class="mono">6</span>
       </div>
       <a class="sb-link" href="#rs1">
@@ -118,21 +133,6 @@
         <span class="sb-tag">1.14 dB</span>
       </a>
     </div>
-
-    <div class="sb-group">
-      <div class="sb-title">
-        <span><span data-lang="zh">3. SRIRACHA 实验室</span><span data-lang="en">3. SRIRACHA Lab</span></span>
-        <span class="mono">2</span>
-      </div>
-      <a class="sb-link" href="#sr">
-        <span><span data-lang="zh">SR · 无吸声板</span><span data-lang="en">SR · No absorber panels</span></span>
-        <span class="sb-tag">T20</span>
-      </a>
-      <a class="sb-link" href="#sra">
-        <span><span data-lang="zh">SRA · 强非均匀吸声</span><span data-lang="en">SRA · Absorber Config</span></span>
-        <span class="sb-tag">T20</span>
-      </a>
-    </div>
   </aside>
 
   <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
@@ -147,7 +147,52 @@
       <p class="source-note"><a href="https://doi.org/10.14279/depositonce-6726.3">BRAS v3</a> · <a href="https://doi.org/10.14279/depositonce-23943">SRIRACHA</a> · <a href="data/benchmarks.json"><span data-lang="zh">数据及全指标 JSON</span><span data-lang="en">Full benchmark JSON</span> ↓</a> · <a href="data/retest.zip"><span data-lang="zh">仿真输入与日志</span><span data-lang="en">Simulation inputs and logs</span> ↓</a> · <a href="data/scene.json"><span data-lang="zh">3D 几何数据（11 景）</span><span data-lang="en">3D meshes (11 scenes)</span> ↓</a></p>
     </section>
 
-    <!-- ══════════════════ GROUP 1: BRAS CR (CR2 / CR3 / CR4) ══════════════════ -->
+    <!-- ══════════════════ GROUP 1: SRIRACHA (SR / SRA) ══════════════════ -->
+
+    <!-- ── SR ── -->
+    <section id="sr" class="scene-section">
+      <div class="scene-header"><h2>SR · <span data-lang="zh">实验室 · 保留泡棉</span><span data-lang="en">Laboratory · Foam retained</span></h2><span class="scene-cat">SR1-D · <span data-lang="zh">测点子集</span><span data-lang="en">Position subset</span></span></div>
+      <p id="stats-sr"></p>
+      <div class="split">
+        <div><div class="stage" id="stage-sr"><div class="hud" id="hud-sr"></div>
+          <div class="overlay-controls"><button id="stage-sr-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
+        </div></div>
+        <div class="card">
+          <h4 style="margin-top:0"><span data-lang="zh">测量布置与材质</span><span data-lang="en">Measurement setup and materials</span></h4>
+          <div class="legend-box" id="legend-sr"></div><p class="source-note"><span data-lang="zh">阵列按实测相对坐标绘制，在房间中的位置仅作示意。放大可查看声源采样点。</span><span data-lang="en">Measured array coordinates, illustrative room placement. Zoom in for source positions.</span></p>
+          <p id="sampling-sr" class="source-note"></p>
+        </div>
+      </div>
+      <div class="card" style="margin:16px 0">
+        <h4 style="margin-top:0"><span data-lang="zh">逐频带混响时间 T20（秒）</span><span data-lang="en">Octave-band reverberation time T20 (s)</span></h4>
+        <div id="chart-sr-rt" class="chart chart-sm"></div>
+      </div>
+      <div class="table-wrap"><table><thead id="thead-sr"></thead><tbody id="tbody-sr"></tbody></table></div>
+    </section>
+
+    <!-- ── SRA ── -->
+    <section id="sra" class="scene-section">
+      <div class="scene-header"><h2>SRA · <span data-lang="zh">实验室 · 加装吸声板</span><span data-lang="en">Laboratory · Added absorbers</span></h2><span class="scene-cat">SRA1-D · <span data-lang="zh">测点子集</span><span data-lang="en">Position subset</span></span></div>
+      <p id="stats-sra"></p>
+      <div class="split">
+        <div><div class="stage" id="stage-sra"><div class="hud" id="hud-sra"></div>
+          <div class="overlay-controls"><button id="stage-sra-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
+        </div></div>
+        <div class="card">
+          <h4 style="margin-top:0"><span data-lang="zh">测量布置与材质</span><span data-lang="en">Measurement setup and materials</span></h4>
+          <div class="legend-box" id="legend-sra"></div><p class="source-note"><span data-lang="zh">阵列按实测相对坐标绘制，在房间中的位置仅作示意。放大可查看声源采样点。</span><span data-lang="en">Measured array coordinates, illustrative room placement. Zoom in for source positions.</span></p>
+          <p id="sampling-sra" class="source-note"></p>
+        </div>
+      </div>
+      <div class="card" style="margin:16px 0">
+        <h4 style="margin-top:0"><span data-lang="zh">逐频带混响时间 T20（秒）</span><span data-lang="en">Octave-band reverberation time T20 (s)</span></h4>
+        <div id="chart-sra-rt" class="chart chart-sm"></div>
+      </div>
+      <div class="table-wrap"><table><thead id="thead-sra"></thead><tbody id="tbody-sra"></tbody></table></div>
+      <span data-lang="zh">* 125 Hz 的记录只有 0.5 秒，尾部截断影响拟合。此列仅供参考。</span><span data-lang="en">* The 0.5 s record truncates the 125 Hz decay. This column is for reference only.</span>
+    </section>
+
+    <!-- ══════════════════ GROUP 2: BRAS CR (CR2 / CR3 / CR4) ══════════════════ -->
 
     <!-- ── CR2 ── -->
     <section id="cr2" class="scene-section">
@@ -236,7 +281,7 @@
       <div class="table-wrap"><table><thead id="thead-cr4"></thead><tbody id="tbody-cr4"></tbody></table></div>
     </section>
 
-    <!-- ══════════════════ GROUP 2: BRAS RS (RS1–RS6) ══════════════════ -->
+    <!-- ══════════════════ GROUP 3: BRAS RS (RS1–RS6) ══════════════════ -->
 
     <!-- ── RS1 ── -->
     <section id="rs1" class="scene-section">
@@ -455,51 +500,6 @@
       </div>
     </section>
 
-    <!-- ══════════════════ GROUP 3: SRIRACHA (SR / SRA) ══════════════════ -->
-
-    <!-- ── SR ── -->
-    <section id="sr" class="scene-section">
-      <div class="scene-header"><h2>SR · <span data-lang="zh">实验室 · 保留泡棉</span><span data-lang="en">Laboratory · Foam retained</span></h2><span class="scene-cat">SR1-D · <span data-lang="zh">测点子集</span><span data-lang="en">Position subset</span></span></div>
-      <p id="stats-sr"></p>
-      <div class="split">
-        <div><div class="stage" id="stage-sr"><div class="hud" id="hud-sr"></div>
-          <div class="overlay-controls"><button id="stage-sr-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
-        </div></div>
-        <div class="card">
-          <h4 style="margin-top:0"><span data-lang="zh">测量布置与材质</span><span data-lang="en">Measurement setup and materials</span></h4>
-          <div class="legend-box" id="legend-sr"></div><p class="source-note"><span data-lang="zh">阵列按实测相对坐标绘制，在房间中的位置仅作示意。放大可查看声源采样点。</span><span data-lang="en">Measured array coordinates, illustrative room placement. Zoom in for source positions.</span></p>
-          <p id="sampling-sr" class="source-note"></p>
-        </div>
-      </div>
-      <div class="card" style="margin:16px 0">
-        <h4 style="margin-top:0"><span data-lang="zh">逐频带混响时间 T20（秒）</span><span data-lang="en">Octave-band reverberation time T20 (s)</span></h4>
-        <div id="chart-sr-rt" class="chart chart-sm"></div>
-      </div>
-      <div class="table-wrap"><table><thead id="thead-sr"></thead><tbody id="tbody-sr"></tbody></table></div>
-    </section>
-
-    <!-- ── SRA ── -->
-    <section id="sra" class="scene-section">
-      <div class="scene-header"><h2>SRA · <span data-lang="zh">实验室 · 加装吸声板</span><span data-lang="en">Laboratory · Added absorbers</span></h2><span class="scene-cat">SRA1-D · <span data-lang="zh">测点子集</span><span data-lang="en">Position subset</span></span></div>
-      <p id="stats-sra"></p>
-      <div class="split">
-        <div><div class="stage" id="stage-sra"><div class="hud" id="hud-sra"></div>
-          <div class="overlay-controls"><button id="stage-sra-spin"><span data-lang="zh">自动旋转</span><span data-lang="en">Auto-rotate</span></button></div>
-        </div></div>
-        <div class="card">
-          <h4 style="margin-top:0"><span data-lang="zh">测量布置与材质</span><span data-lang="en">Measurement setup and materials</span></h4>
-          <div class="legend-box" id="legend-sra"></div><p class="source-note"><span data-lang="zh">阵列按实测相对坐标绘制，在房间中的位置仅作示意。放大可查看声源采样点。</span><span data-lang="en">Measured array coordinates, illustrative room placement. Zoom in for source positions.</span></p>
-          <p id="sampling-sra" class="source-note"></p>
-        </div>
-      </div>
-      <div class="card" style="margin:16px 0">
-        <h4 style="margin-top:0"><span data-lang="zh">逐频带混响时间 T20（秒）</span><span data-lang="en">Octave-band reverberation time T20 (s)</span></h4>
-        <div id="chart-sra-rt" class="chart chart-sm"></div>
-      </div>
-      <div class="table-wrap"><table><thead id="thead-sra"></thead><tbody id="tbody-sra"></tbody></table></div>
-      <span data-lang="zh">* 125 Hz 的记录只有 0.5 秒，尾部截断影响拟合。此列仅供参考。</span><span data-lang="en">* The 0.5 s record truncates the 125 Hz decay. This column is for reference only.</span>
-    </section>
-
   </main>
 </div>
 
@@ -518,6 +518,6 @@
 <script src="vendor/echarts/echarts.min.js"></script>
 <script src="vendor/katex/katex.min.js"></script>
 <script src="assets/site.js?v=11"></script>
-<script type="module" src="assets/benchmarks.js?v=13"></script>
+<script type="module" src="assets/benchmarks.js?v=14"></script>
 </body>
 </html>
