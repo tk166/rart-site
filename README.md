@@ -4,7 +4,7 @@
 
 Official bilingual (**中文 / English**) GitHub Pages showcase for **RART (Rust Acoustic Radiance Transfer)** — an open-source Rust spatial acoustics & real-time binaural audio ecosystem.
 
-**Live Site**: `https://tk166.github.io/rart-site/`
+**Live Site**: [https://tk166.github.io/rart-site/](https://tk166.github.io/rart-site/)
 
 ## What It Includes
 
